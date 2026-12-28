@@ -854,7 +854,8 @@ function App() {
           />
           <IconBtn
             title={"智能工作台"}
-            className={"agentLaunch" + (dock ? " docked" : "")}
+            className="agentLaunch"
+            aria-pressed={dock}
             onClick={() => {
               if (dock) {
                 setDock(false);

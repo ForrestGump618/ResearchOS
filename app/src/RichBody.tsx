@@ -123,6 +123,12 @@ export default function RichBody(props: Props) {
         if (/(^|\s)#$/.test(line)) p.tag?.();
         p.slash(/(^|\s)\/$/.test(line));
       },
+      onFocus() {
+        repaint((v) => v + 1);
+      },
+      onBlur() {
+        repaint((v) => v + 1);
+      },
       onSelectionUpdate({ editor }) {
         const { from, to } = editor.state.selection;
         latest.current.selected(
@@ -215,7 +221,12 @@ export default function RichBody(props: Props) {
     picked && ed && !ed.isDestroyed
       ? ed.view.coordsAtPos(selection!.from)
       : null;
-  const active = !!picked || ed?.isActive("table");
+  const rect = host.current?.closest(".docScroll8")?.getBoundingClientRect();
+  const left = (rect?.left ?? 0) + 10;
+  const right = (rect?.right ?? innerWidth) - 10;
+  const inView =
+    !pos || !rect || (pos.top >= rect.top && pos.top < rect.bottom);
+  const active = ed?.isFocused && inView && (!!picked || ed.isActive("table"));
   return (
     <div className={"rich6" + (props.inline ? " floating8" : "")}>
       {(!props.inline || active) && (
@@ -228,8 +239,12 @@ export default function RichBody(props: Props) {
             props.inline && pos
               ? {
                   position: "fixed",
-                  left: Math.max(10, Math.min(innerWidth - 520, pos.left - 75)),
-                  top: Math.max(10, pos.top - 54),
+                  left: Math.max(left, Math.min(right - 555, pos.left - 50)),
+                  maxWidth: Math.max(100, right - left),
+                  top:
+                    pos.top - 54 < (rect?.top || 0)
+                      ? pos.bottom + 8
+                      : pos.top - 54,
                 }
               : undefined
           }

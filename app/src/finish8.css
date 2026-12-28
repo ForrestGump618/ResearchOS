@@ -418,3 +418,11 @@ body .os8 .grid7 input[type="checkbox"] {
     display: none;
   }
 }
+
+body .shell.os8 .topbar .agentLaunch[aria-pressed="true"] {
+  color: var(--brand7) !important;
+  background: var(--selected7) !important;
+}
+body .shell.os8 .topbar .agentLaunch[aria-pressed="true"] svg {
+  color: var(--brand7) !important;
+}
