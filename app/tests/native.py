@@ -34,7 +34,7 @@ def session(pw):
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('console',lambda m: print('console',m.text[:220]) if m.type=='error' else None)
   try:
-   p.locator('.calendarTools,.calendar .toolbar').first.wait_for(timeout=12000)
+   p.locator('.work8,.calendarTools,.calendar .toolbar').first.wait_for(timeout=12000)
    print('ready',p.url,p.evaluate('[innerWidth,innerHeight,devicePixelRatio]'))
    yield p
    assert not errors,errors

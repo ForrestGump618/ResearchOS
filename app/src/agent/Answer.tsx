@@ -1,3 +1,6 @@
+import remarkMath from "remark-math";
+import katex from "rehype-katex";
+import "katex/dist/katex.min.css";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { memo, ReactNode, useEffect, useRef, useState } from "react";
@@ -73,14 +76,33 @@ function OutputTable({ children }: { children?: ReactNode }) {
   );
 }
 const components = {
-  img: () => null,
+  img: ({ src, alt }: { src?: string; alt?: string }) =>
+    src && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src) ? (
+      <img src={src} alt={alt} />
+    ) : (
+      <span>{alt}</span>
+    ),
   a: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
   table: OutputTable,
 };
 export const Answer = memo(function Answer({ text }: { text: string }) {
   return (
     <article className="answer7">
-      <Markdown remarkPlugins={[remarkGfm]} components={components}>
+      <Markdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[
+          [
+            katex,
+            { trust: false, strict: "ignore", maxSize: 20, maxExpand: 500 },
+          ],
+        ]}
+        urlTransform={(url, key) =>
+          key === "src" && /^data:image\/(png|jpeg|webp);base64,/.test(url)
+            ? url
+            : ""
+        }
+        components={components}
+      >
         {normalizeAssistantMarkdown(text)}
       </Markdown>
     </article>
@@ -88,6 +110,11 @@ export const Answer = memo(function Answer({ text }: { text: string }) {
 });
 
 export type Exchange = {
+  source8?: string;
+  rev8?: number;
+  sel8?: string;
+  job8?: string;
+  refs8?: { id: string; title: string }[];
   q: string;
   supplements?: string[];
   text: string;

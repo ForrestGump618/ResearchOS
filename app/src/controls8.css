@@ -1,0 +1,447 @@
+/* Shared selection controls and the two nested navigation groups. */
+body .shell.os8 .rail {
+  gap: 12px;
+  padding-block: 12px;
+}
+body .shell.os8 .rail .navGlass {
+  flex: 0 0 auto;
+  background: color-mix(in srgb, var(--paper) 51%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--paper) 69%, transparent) !important;
+  box-shadow:
+    inset 0 1px var(--paper),
+    0 2px 6px #1e3c5205,
+    0 7px 21px #24394907 !important;
+  backdrop-filter: blur(15px) saturate(110%);
+  border-radius: 17px !important;
+}
+body .shell.os8 .rail .projectGlass8 {
+  min-height: 44px;
+  flex: 0 1 auto;
+  max-height: calc(100dvh - 526px);
+  gap: 1px;
+}
+.projectList8 {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  width: 37px;
+  min-height: 0;
+  gap: 2px;
+}
+.projectList8::-webkit-scrollbar {
+  display: none;
+}
+body .shell.os8 .projectList8 button {
+  flex: none;
+  height: 34px;
+}
+.projectList8 i.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #1d324412;
+}
+.projectList8 .active i.dot {
+  outline: 1px solid color-mix(in srgb, var(--brand7) 38%, transparent);
+  outline-offset: 3px;
+}
+.os8 .rail .navGlass button svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.65;
+}
+@media (max-height: 705px) {
+  body .shell.os8 .rail {
+    padding-block: 9px;
+    gap: 8px;
+  }
+  body .shell.os8 .rail .navGlass {
+    gap: 1px;
+  }
+  body .shell.os8 .rail .navGlass button {
+    height: 33px;
+  }
+  body .shell.os8 .rail .projectGlass8 {
+    max-height: calc(100dvh - 453px);
+  }
+}
+.os8 .tree8 > .scroll8 > button,
+.os8 .tree8 h4 button {
+  justify-content: flex-start;
+  text-align: left;
+}
+.os8 .tree8 > .scroll8 > button:not(:has(svg, i)) {
+  padding-left: 13px;
+}
+.os8 .tree8 > .scroll8 > .ros-select {
+  width: 100%;
+  margin-bottom: 12px !important;
+}
+.os8 .tree8 > .scroll8 > .ros-select .ros-trigger {
+  margin: 0 !important;
+  font-weight: 550;
+}
+.os8 .dockAI8 .deskTabs {
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 2px !important;
+}
+.os8 .aiTop8 {
+  gap: 2px;
+  padding-right: 6px;
+}
+.os8 .aiTop8 > .windowButtons {
+  margin-left: 5px;
+}
+.os8 .dockAI8 .replyFoot7 {
+  margin-top: 0;
+}
+.os8 .dockAI8 .intro8 {
+  margin-top: 6vh;
+}
+.os8 .dockAI8 .chatThread {
+  display: block;
+}
+@container assistant8 (width<420px) {
+  .aiTop8 strong {
+    font-size: 14px;
+  }
+  .aiTop8 .icon {
+    width: 24px;
+  }
+  .os8 .aiTop8 {
+    padding-left: 12px;
+  }
+}
+@container assistant8 (width<340px) {
+  .aiTop8 strong {
+    display: none;
+  }
+  .os8 .aiTop8 {
+    padding-left: 4px;
+  }
+}
+/* Keep a single paint surface around each trigger. */
+html body .ros-select.ros-select {
+  min-width: 0;
+  min-height: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  align-items: center;
+  line-height: 1.4;
+}
+html body .ros-select.ros-select > .ros-trigger.ros-trigger,
+html body .ros-date-field.ros-date-field {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  color: var(--body7) !important;
+  border-radius: 8px !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px transparent !important;
+  background: color-mix(in srgb, var(--brand7) 6%, var(--paper)) !important;
+  transition:
+    background-color 0.14s,
+    box-shadow 0.16s;
+  min-height: 34px;
+  padding: 6px 10px;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.4;
+  outline: none !important;
+}
+html body .ros-date-field.ros-date-field {
+  padding: 0 4px 0 9px !important;
+}
+html body .ros-date-field.ros-date-field input {
+  background: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding-inline: 0 !important;
+}
+html body .ros-select.ros-select > .ros-trigger:hover,
+html body .ros-date-field.ros-date-field:hover {
+  background: color-mix(in srgb, var(--brand7) 9%, var(--paper)) !important;
+}
+html
+  body
+  .ros-select.ros-select
+  > .ros-trigger:is([aria-expanded="true"], :focus-visible),
+html body .ros-date-field.ros-date-field:focus-within {
+  background: var(--paper) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--brand7) 42%, var(--paper)),
+    0 0 0 3px color-mix(in srgb, var(--brand7) 8%, transparent) !important;
+}
+html body .ros-trigger.ros-trigger > svg {
+  width: 14px;
+  height: 14px;
+  color: var(--quiet);
+  stroke-width: 1.8;
+  transition: transform 0.19s cubic-bezier(0.25, 0.7, 0.24, 1);
+}
+html body .ros-menu.ros-menu,
+html body .ros-date-float.ros-date-float {
+  background: color-mix(in srgb, var(--paper) 97%, transparent) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--divider) !important;
+  box-shadow:
+    0 16px 44px #182e4015,
+    0 2px 8px #182e400b !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(18px);
+  animation: showChoices8 0.16s ease-out;
+}
+@keyframes showChoices8 {
+  from {
+    opacity: 0.3;
+    scale: 0.99;
+  }
+}
+html body .ros-menu.ros-menu .ros-list {
+  background: transparent !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--divider) transparent;
+}
+html body .ros-menu.ros-menu .ros-option {
+  color: var(--body7);
+  line-height: 1.45;
+  min-height: 34px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  font-size: 14px;
+  transition: background-color 0.1s;
+}
+html body .ros-menu.ros-menu .ros-option[aria-selected="true"] {
+  color: var(--brand7) !important;
+  font-weight: 550;
+  background: var(--selected7) !important;
+}
+html
+  body
+  .ros-menu.ros-menu
+  .ros-option[data-active="true"]:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--brand7) 9%, var(--paper)) !important;
+}
+html body .ros-menu.ros-menu .ros-option[aria-disabled="true"] {
+  opacity: 0.48;
+}
+html body .ros-menu.ros-menu .ros-option svg {
+  color: var(--brand7);
+  stroke-width: 2.2;
+}
+html body .ros-menu.ros-menu .ros-find {
+  background: var(--weak) !important;
+  border: none !important;
+  border-radius: 7px !important;
+  margin-bottom: 4px;
+}
+html body .ros-menu.ros-menu .ros-find input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 14px;
+  outline: none !important;
+}
+html
+  body
+  .dockAI8
+  .composerModel71
+  .ros-select.ros-select
+  .ros-trigger.ros-trigger {
+  padding: 4px !important;
+  background: transparent !important;
+  min-height: 28px;
+  border-radius: 6px !important;
+  gap: 4px;
+}
+/* Selection, partial selection and persistent switches have distinct silhouettes. */
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="checkbox"][type="checkbox"],
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="radio"][type="radio"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: inline-grid !important;
+  place-items: center;
+  position: relative;
+  flex: 0 0 17px !important;
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 17px !important;
+  min-height: 17px !important;
+  margin: 0 5px 0 0;
+  padding: 0 !important;
+  box-sizing: border-box;
+  vertical-align: -3px;
+  border: 1.3px solid color-mix(in srgb, var(--quiet) 44%, var(--paper)) !important;
+  border-radius: 5px !important;
+  background: var(--paper) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition:
+    background-color 0.14s,
+    border-color 0.14s,
+    box-shadow 0.16s;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="radio"][type="radio"] {
+  border-radius: 50% !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input:is([type="checkbox"], [type="radio"])[type]::before {
+  content: none !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input:is([type="checkbox"], [type="radio"])[type]:hover {
+  border-color: var(--brand7) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand7) 8%, transparent) !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input:is([type="checkbox"], [type="radio"])[type]:is(
+    :checked,
+    :indeterminate
+  ) {
+  background: var(--brand7) !important;
+  border-color: var(--brand7) !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input:is([type="checkbox"], [type="radio"])[type]::after {
+  content: "" !important;
+  position: static !important;
+  display: block !important;
+  box-sizing: border-box;
+  width: 10px !important;
+  height: 6px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-left: 1.8px solid var(--paper) !important;
+  border-bottom: 1.8px solid var(--paper) !important;
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: translateY(-1px) rotate(-45deg) scale(0.45) !important;
+  opacity: 0;
+  transition:
+    opacity 0.12s,
+    transform 0.16s cubic-bezier(0.18, 0.81, 0.22, 1.22);
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="checkbox"][type="checkbox"]:checked::after {
+  opacity: 1;
+  transform: translateY(-1px) rotate(-45deg) scale(1) !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="checkbox"][type="checkbox"]:indeterminate::after {
+  height: 2px !important;
+  border: 0 !important;
+  background: var(--paper) !important;
+  opacity: 1;
+  transform: none !important;
+  border-radius: 2px !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="radio"][type="radio"]:checked::after {
+  height: 7px !important;
+  width: 7px !important;
+  border: none !important;
+  background: var(--paper) !important;
+  opacity: 1;
+  transform: none !important;
+  border-radius: 50% !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input:is([type="checkbox"], [type="radio"])[type]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand7) 58%, var(--paper)) !important;
+  outline-offset: 3px;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input:is([type="checkbox"], [type="radio"])[type]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="checkbox"][type="checkbox"][role="switch"] {
+  width: 33px !important;
+  min-width: 33px !important;
+  flex-basis: 33px !important;
+  height: 19px !important;
+  min-height: 19px !important;
+  border: none !important;
+  background: color-mix(in srgb, var(--quiet) 29%, var(--paper)) !important;
+  border-radius: 20px !important;
+  justify-items: start;
+  vertical-align: middle;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="checkbox"][type="checkbox"][role="switch"]::after {
+  opacity: 1;
+  transform: translateX(2px) !important;
+  width: 15px !important;
+  height: 15px !important;
+  background: var(--paper) !important;
+  box-shadow: 0 1px 3px #11263522 !important;
+  border-radius: 50% !important;
+  border: none !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="checkbox"][type="checkbox"][role="switch"]:checked {
+  background: var(--brand7) !important;
+}
+html
+  body
+  :is(.os8, .modal, .popover, .scrim)
+  input[type="checkbox"][type="checkbox"][role="switch"]:checked::after {
+  transform: translateX(16px) !important;
+}
+.os8 .sheet8 .compare8 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.os8 .sheet8 .compare8 pre {
+  min-width: 0;
+  font: inherit;
+  font-size: 13px;
+  background: var(--paper);
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

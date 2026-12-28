@@ -215,7 +215,7 @@ export const specs: Record<string, [string, string[], string[]]> = {
   ...extra,
   search: ["本地搜索", ["query"], []],
   record_create: [
-    "新建记录",
+    "新建记录，kind 可用 task、event、meeting、note、experiment、paper、idea、method、analysis、dataset、sourcefile、reference、sample",
     ["kind", "title"],
     ["body", "date", "time", "endTime", "lead", "project", "projectRev","attachment","folder","localId"],
   ],
@@ -344,7 +344,7 @@ export function plan(
         "idea",
         "method",
         "analysis",
-        "dataset","sourcefile","reference",
+        "dataset","sourcefile","reference","sample",
       ].includes(v.kind) ||
       !v.title.trim() ||
       v.title.length > 256

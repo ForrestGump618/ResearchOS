@@ -354,6 +354,32 @@ async fn show_folder(state: State<'_, Session>, workspace_id: String) -> Result<
         .await
 }
 
+#[tauri::command]
+async fn open_window(app: tauri::AppHandle, id: String, ai: bool) -> Result<()> {
+    if id.len() > 100
+        || !id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return Err("无效记录".into());
+    }
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    let label = format!(
+        "view-{}",
+        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    );
+    let data = serde_json::json!({"id":id,"ai":ai});
+    tauri::WebviewWindowBuilder::new(&app, label, tauri::WebviewUrl::App("index.html".into()))
+        .initialization_script(format!("window.__researchView={data}"))
+        .title("Research OS")
+        .decorations(false)
+        .disable_drag_drop_handler()
+        .inner_size(if ai { 820.0 } else { 1180.0 }, 810.0)
+        .min_inner_size(720.0, 570.0)
+        .build()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -379,6 +405,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            open_window,
             locate_source,
             directory::connect_directory,
             directory::directory_file,

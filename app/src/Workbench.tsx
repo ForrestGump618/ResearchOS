@@ -1,0 +1,922 @@
+import { useState, useEffect, ReactNode, useRef } from "react";
+import {
+  Sun,
+  Folder,
+  BookOpen,
+  FlaskConical,
+  CalendarDays,
+  Database,
+  PenLine,
+  Plus,
+  LayoutList,
+  LayoutGrid,
+  Search,
+  Check,
+  Circle,
+  ChevronRight,
+  Orbit,
+  Columns2,
+  PanelLeft,
+  PanelRight,
+  Archive,
+  FolderPlus,
+  FilePlus,
+  Clock,
+  Rows3,
+  X,
+} from "lucide-react";
+import { Item, dateKey, makeItem, searchable, labels, refOf } from "./model";
+import { Actions } from "./types";
+import { Select } from "./Select";
+import { IconBtn, Glyph, Pop } from "./ui";
+import { Overview } from "./Overview";
+import { TimeMap } from "./TimeMap";
+import { Doc8, Thumb8 } from "./Doc8";
+import {
+  liveRows,
+  phase,
+  phases,
+  isExperiment,
+  category,
+  inToday,
+  setPhase,
+  quickTask,
+  useMethod,
+} from "./studio";
+import { ResourceTable } from "./ResourceTable";
+import { asset } from "./results";
+export const menus8 = [
+  ["today", "今日", Sun],
+  ["projects", "项目", Folder],
+  ["papers", "文献", BookOpen],
+  ["experiments", "实验", FlaskConical],
+  ["calendar", "日历", CalendarDays],
+  ["assets", "数据", Database],
+  ["writing", "写作", PenLine],
+] as const;
+const groups: Record<string, string[]> = {
+  today: ["今日", "近七天", "待办", "等待与跟进", "提醒", "已完成"],
+  projects: ["所有项目", "最近记录", "收件箱", "时间线", "讨论"],
+  notes: ["最近记录", "收件箱", "讨论", "时间线"],
+  project: [
+    "总览",
+    "任务",
+    "时间线",
+    "讨论",
+    "项目记录",
+    "实验",
+    "文献",
+    "数据集",
+    "论文",
+    "方法",
+  ],
+  papers: ["全部文献", "检索与发现", "阅读笔记", "已标注", "系统综述"],
+  experiments: ["实验看板", "全部实验", "方法", "模板", "样本"],
+  calendar: ["日历", "时间线"],
+  assets: ["数据与分析", "文件", "全部资产", "分析结果"],
+  writing: ["全部文稿", "论文", "报告", "投稿与修订"],
+};
+export function Resize8({
+  name,
+  min,
+  max,
+  initial,
+  right = false,
+}: {
+  name: string;
+  min: number;
+  max: number;
+  initial: number;
+  right?: boolean;
+}) {
+  const key = "research.panel." + name;
+  const set = (n: number) => {
+    const v = Math.max(min, Math.min(max, n));
+    document.documentElement.style.setProperty("--" + name + "8", v + "px");
+    localStorage.setItem(key, String(v));
+  };
+  const get = () => Number(localStorage.getItem(key)) || initial;
+  useEffect(() => {
+    if (localStorage.getItem(key)) set(get());
+  }, []);
+  const start = useRef(0);
+  return (
+    <div
+      className="resize8"
+      tabIndex={0}
+      role="separator"
+      aria-label="调整分栏宽度"
+      aria-orientation="vertical"
+      onDoubleClick={() => set(initial)}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        start.current = get() + (right ? 1 : -1) * e.clientX;
+      }}
+      onPointerMove={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId))
+          set(start.current + (right ? -1 : 1) * e.clientX);
+      }}
+      onKeyDown={(e) => {
+        if (["ArrowLeft", "ArrowRight"].includes(e.key))
+          set(get() + (right ? -1 : 1) * (e.key === "ArrowLeft" ? -12 : 12));
+      }}
+    />
+  );
+}
+function New8({
+  a,
+  row,
+  cancel,
+}: {
+  a: Actions;
+  row: Item;
+  cancel: () => void;
+}) {
+  const [x, change] = useState(row),
+    [method, pick] = useState(""),
+    [copy, duplicate] = useState(false),
+    [busy, lock] = useState(false);
+  const isProject = x.kind === "project",
+    exp = x.kind === "experiment",
+    idea = x.kind === "idea";
+  const choices = a.items.filter(
+    (t) =>
+      t.kind === "method" &&
+      !t.deleted &&
+      (!t.projectId || t.projectId === x.projectId),
+  );
+  async function submit() {
+    if (busy || !x.title.trim()) return;
+    lock(true);
+    try {
+      let next: Item = { ...x, title: x.title.trim() };
+      if (exp) {
+        next = {
+          ...next,
+          kind: "task",
+          activity: "实验",
+          ...setPhase(x.stage8 || phases[0]),
+        };
+        const m = choices.find((t) => t.id === method);
+        if (m) next = useMethod(next, m, copy || m.template8);
+      }
+      if (idea)
+        next = {
+          ...next,
+          body: x.title.trim(),
+          title: x.title.trim().split("\n")[0].slice(0, 64),
+        };
+      await a.save([next], "");
+      const created = a.verify?.([next])[0] || next;
+      cancel();
+      if (!idea) a.open(created);
+    } catch (e) {
+      a.error(e);
+    } finally {
+      lock(false);
+    }
+  }
+  return (
+    <form
+      className="new8"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") cancel();
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <div className="bar8">
+        <h3>
+          {idea ? "随手记" : "新建" + (x.template8 ? "模板" : labels[x.kind])}
+        </h3>
+        <span className="spacer" />
+        <IconBtn title="取消新建" onClick={cancel}>
+          <X />
+        </IconBtn>
+      </div>
+      {idea ? (
+        <textarea
+          autoFocus
+          placeholder="记下灵感…"
+          value={x.title}
+          onChange={(e) => change({ ...x, title: e.target.value })}
+        />
+      ) : (
+        <input
+          autoFocus
+          aria-label="名称"
+          placeholder={labels[x.kind] + "名称"}
+          value={x.title}
+          onChange={(e) => change({ ...x, title: e.target.value })}
+        />
+      )}
+      {isProject ? (
+        <>
+          <textarea
+            placeholder="简介（选填）"
+            value={x.body}
+            onChange={(e) => change({ ...x, body: e.target.value })}
+          />
+          <div className="bar8">
+            {["#6b8796", "#688479", "#9a8066", "#8b809c", "#6e7783"].map(
+              (c) => (
+                <button
+                  key={c}
+                  className="dot8"
+                  type="button"
+                  aria-label={"项目颜色 " + c}
+                  style={{ background: c }}
+                  onClick={() => change({ ...x, color: c })}
+                >
+                  {x.color === c && <Check />}
+                </button>
+              ),
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <Select
+            aria-label="所属项目"
+            value={x.projectId || ""}
+            onChange={(e) => {
+              change({ ...x, projectId: e.target.value || undefined });
+              pick("");
+            }}
+          >
+            <option value="">不归入项目</option>
+            {a.projects
+              .filter((t) => !t.archived)
+              .map((t) => (
+                <option value={t.id} key={t.id}>
+                  {t.title}
+                </option>
+              ))}
+          </Select>
+          {exp && !!choices.length && (
+            <>
+              <Select
+                aria-label="采用方法或模板"
+                value={method}
+                onChange={(e) => pick(e.target.value)}
+              >
+                <option value="">空白实验</option>
+                {choices.map((t) => (
+                  <option value={t.id} key={t.id}>
+                    {t.title} · v{t.rev}
+                  </option>
+                ))}
+              </Select>
+              {method && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={copy}
+                    onChange={(e) => duplicate(e.target.checked)}
+                  />{" "}
+                  复制方法正文
+                </label>
+              )}
+            </>
+          )}
+        </>
+      )}
+      <button
+        type="submit"
+        className="btn primary"
+        disabled={busy || !x.title.trim()}
+      >
+        {idea ? "记下" : "创建"}
+      </button>
+    </form>
+  );
+}
+type Props = {
+  a: Actions;
+  doc?: Item;
+  start?: Item;
+  cancel: () => void;
+  close: () => void;
+  page: string;
+  entry: string;
+  pid?: string;
+  go: (to: string, tab?: string, pid?: string) => void;
+  project?: Item;
+  collapsed: boolean;
+  setCollapsed: (v: boolean) => void;
+  dock: boolean;
+  children: ReactNode;
+};
+export function Workbench({
+  a,
+  page,
+  entry,
+  pid,
+  project: p,
+  go,
+  children,
+  doc,
+  close,
+  collapsed,
+  setCollapsed,
+  start,
+  cancel,
+  dock,
+}: Props) {
+  const area = p ? "project" : page === "explore" ? "papers" : page;
+  const tabs = groups[area] || groups.today;
+  const tab =
+    page === "explore"
+      ? "检索与发现"
+      : entry === "看板"
+        ? "任务"
+        : entry || tabs[0];
+  const [focus, expand] = useState(false),
+    [query, filter] = useState(""),
+    [grid, tiles] = useState(false),
+    [quick, type] = useState(""),
+    [other, pair] = useState(""),
+    [sorting, drag] = useState(""),
+    [name, label] = useState(""),
+    [writing, outline] = useState(false);
+  const key = "stages8." + a.ws;
+  const [stages, custom] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key) || "null") || phases;
+    } catch {
+      return phases;
+    }
+  });
+  const live = liveRows(a.items),
+    projects = live.filter((x) => x.kind === "project"),
+    scope = live.filter((x) => !pid || x.projectId === pid);
+  const parallel = live.find((x) => x.id === other && x.id !== doc?.id);
+  useEffect(() => {
+    filter("");
+    tiles(false);
+    type("");
+  }, [page, entry, pid]);
+  useEffect(() => {
+    if (!doc) {
+      expand(false);
+      pair("");
+      outline(false);
+    }
+  }, [doc?.id]);
+  const match = (x: Item) =>
+    !query || searchable(x).toLowerCase().includes(query.toLowerCase());
+  const records = scope.filter(
+    (x) => !["project", "event", "task", "delivery"].includes(x.kind),
+  );
+  const data = area === "assets",
+    all = tab === "全部资产",
+    timeline = tab === "时间线",
+    rec = ["最近记录", "项目记录", "收件箱"].includes(tab);
+  const kind =
+    tab === "讨论"
+      ? "meeting"
+      : rec
+        ? "note"
+        : tab === "方法" || tab === "模板"
+          ? "method"
+          : tab === "样本"
+            ? "sample"
+            : area === "papers"
+              ? "reference"
+              : area === "writing"
+                ? "paper"
+                : area === "experiments"
+                  ? "experiment"
+                  : data
+                    ? tab === "文件"
+                      ? "sourcefile"
+                      : "dataset"
+                    : area === "today" || tab === "任务" || timeline
+                      ? "task"
+                      : "project";
+  const list = scope
+    .filter((x) => {
+      if (timeline) return x.kind === "task";
+      if (area === "today") return inToday(x, tab);
+      if (rec)
+        return (
+          !["project", "event", "task", "delivery"].includes(x.kind) &&
+          (tab !== "收件箱" || !x.projectId)
+        );
+      if (data)
+        return all
+          ? asset(x)
+          : tab === "文件"
+            ? x.kind === "sourcefile"
+            : tab === "分析结果"
+              ? x.kind === "run"
+              : ["analysis", "dataset", "run"].includes(x.kind);
+      if (area === "papers")
+        return tab === "阅读笔记"
+          ? x.kind === "note" && (x.quote || x.origin?.kind === "reference")
+          : x.kind === "reference" &&
+              (tab !== "已标注" || x.annotations?.length || x.body) &&
+              (tab !== "系统综述" || x.screening);
+      if (kind === "experiment") return isExperiment(x);
+      if (kind === "paper")
+        return (
+          x.kind === "paper" &&
+          (tab === "全部文稿" || tab === "投稿与修订" || category(x) === tab)
+        );
+      if (kind === "method")
+        return x.kind === "method" && (tab !== "模板" || x.template8);
+      return x.kind === kind;
+    })
+    .filter(match);
+  if (kind === "task")
+    list.sort((x, y) =>
+      ((x.dueOn || x.date || "z") + (x.time || "")).localeCompare(
+        (y.dueOn || y.date || "z") + (y.time || ""),
+      ),
+    );
+  function choose(t: string) {
+    const link: Record<string, string[]> = {
+      文献: ["papers"],
+      实验: ["experiments"],
+      论文: ["writing"],
+      数据集: ["assets"],
+      方法: ["experiments", "方法"],
+      讨论: ["", "讨论"],
+      看板: ["", "任务"],
+      甘特图: ["", "时间线"],
+    };
+    if (t === "检索与发现") go("explore", "", pid);
+    else if (p && link[t]) go(link[t][0] || page, link[t][1], pid);
+    else go(page === "explore" ? "papers" : page, t, pid);
+  }
+  function create() {
+    a.create(kind, {
+      projectId: kind === "project" || tab === "收件箱" ? undefined : pid,
+      ...(kind === "paper"
+        ? { writingType: tab === "报告" ? "报告" : "论文" }
+        : {}),
+      ...(tab === "模板" ? { template8: true } : {}),
+    });
+  }
+  function done(x: Item) {
+    void a
+      .save(
+        [
+          {
+            ...x,
+            ...(isExperiment(x)
+              ? setPhase(x.status === "done" ? phases[0] : phases[4])
+              : { status: x.status === "done" ? "todo" : "done" }),
+          },
+        ],
+        "",
+      )
+      .catch(a.error);
+  }
+  function row(x: Item) {
+    const task = x.kind === "task",
+      pic = x.files?.find((f) => /\.(png|jpe?g|webp)$/i.test(f.name)),
+      parent = projects.find((p) => p.id === x.projectId);
+    return (
+      <div
+        key={x.id}
+        className={"entry8" + (doc?.id === x.id ? " chosen8" : "")}
+      >
+        {task && !x.locked8 && (
+          <IconBtn
+            title={x.status === "done" ? "重新打开" : "完成任务"}
+            onClick={() => done(x)}
+          >
+            {x.status === "done" ? <Check /> : <Circle />}
+          </IconBtn>
+        )}
+        <button className="line8" onClick={() => a.open(x)}>
+          {pic ? (
+            <Thumb8 f={pic} />
+          ) : x.kind === "project" ? (
+            <i className="dot" style={{ background: x.color || "#77919e" }} />
+          ) : !task ? (
+            <Glyph kind={x.kind} />
+          ) : null}
+          <span className="grow">
+            <strong className="crop">{x.title}</strong>
+            {(rec || kind === "reference" || x.kind === "project" || grid) &&
+              x.body && (
+                <span className="excerpt8">
+                  {x.body.replace(/[#*>_]/g, "").slice(0, 130)}
+                </span>
+              )}
+          </span>
+          {isExperiment(x) && <span className="chip8">{phase(x)}</span>}
+          {x.tags?.slice(0, 2).map((t: string) => (
+            <span key={t} className="chip8">
+              {t}
+            </span>
+          ))}
+          {!pid && parent && <span className="meta8 crop">{parent.title}</span>}
+          <time>
+            {task || x.kind === "event"
+              ? [x.date || x.dueOn, x.time].join(" ")
+              : x.updatedAt.slice(5, 10)}
+          </time>
+        </button>
+      </div>
+    );
+  }
+  const byMonth = Array.from(new Set(list.map((x) => x.updatedAt.slice(0, 7))));
+  const outline8 = doc?.kind === "paper" && writing && !dock;
+  const active = !!(
+    doc &&
+    (focus ||
+      dock ||
+      parallel ||
+      outline8 ||
+      doc.kind === "reference" ||
+      doc.kind === "paper")
+  );
+  const details = (x: Item, second = false) => (
+    <Doc8
+      key={x.id}
+      item={x}
+      a={a}
+      stages={stages}
+      close={() => (second ? pair("") : close())}
+      open={a.open}
+      expanded={focus}
+      expand={() => {
+        pair("");
+        expand(!focus);
+      }}
+      columns={!active}
+      compare={second ? undefined : () => pair("pick")}
+    />
+  );
+  const head = (
+    <div className="bar8 head8">
+      <h2 className="crop">{tab}</h2>
+      <span className="spacer" />
+      <label className="find8">
+        <Search />
+        <input
+          placeholder="搜索"
+          value={query}
+          onChange={(e) => filter(e.target.value)}
+        />
+      </label>
+      {(data || rec) && (
+        <IconBtn title={grid ? "列表" : "缩略图"} onClick={() => tiles(!grid)}>
+          {grid ? <LayoutList /> : <LayoutGrid />}
+        </IconBtn>
+      )}
+      {data && (
+        <IconBtn title="新建分析" onClick={() => a.create("analysis")}>
+          <Rows3 />
+        </IconBtn>
+      )}
+      <button className="btn primary" onClick={create}>
+        <Plus />
+        {tab === "模板" ? "模板" : labels[kind]}
+      </button>
+    </div>
+  );
+  const groups8 = rec ? (
+    <>
+      {byMonth.map((month, i) => (
+        <details key={month} open={i < 2}>
+          <summary>{month}</summary>
+          {[...projects, undefined].map((p) => {
+            const rows = list.filter(
+              (t) => t.updatedAt.startsWith(month) && t.projectId === p?.id,
+            );
+            return rows.length ? (
+              <details key={p?.id || "none"} open>
+                <summary>
+                  {p?.title || "未归档"}　{rows.length}
+                </summary>
+                <div className={grid ? "grid8" : ""}>{rows.map(row)}</div>
+              </details>
+            ) : null;
+          })}
+        </details>
+      ))}
+    </>
+  ) : null;
+  const board = (
+    <div className="board8">
+      {[...new Set([...stages, ...list.map(phase)])].map((s) => (
+        <section
+          key={s}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const x = list.find((t) => t.id === sorting);
+            if (x && !x.locked8)
+              void a.save([{ ...x, ...setPhase(s) }], "").catch(a.error);
+            drag("");
+          }}
+        >
+          <h4>
+            {s}　{list.filter((x) => phase(x) === s).length}
+            <IconBtn
+              title={"新增 · " + s}
+              onClick={() => a.create("experiment", { stage8: s })}
+            >
+              <Plus />
+            </IconBtn>
+          </h4>
+          {list
+            .filter((x) => phase(x) === s)
+            .map((x) => (
+              <button
+                className="tile8"
+                key={x.id}
+                draggable={!x.locked8}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData("text/plain", x.id);
+                  drag(x.id);
+                }}
+                onDragEnd={() => drag("")}
+                onClick={() => a.open(x)}
+              >
+                {x.title}
+                <time>
+                  {x.date || projects.find((t) => t.id === x.projectId)?.title}
+                </time>
+              </button>
+            ))}
+        </section>
+      ))}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const next = [...new Set([...stages, name.trim()])];
+          if (name.trim()) {
+            localStorage.setItem(key, JSON.stringify(next));
+            custom(next);
+            label("");
+          }
+        }}
+      >
+        <input
+          value={name}
+          placeholder="+ 添加状态"
+          onChange={(e) => label(e.target.value)}
+        />
+      </form>
+    </div>
+  );
+  const left = (
+    <aside className="tree8 stack8">
+      <div className="scroll8">
+        {!p && area !== "projects" && area !== "notes" && (
+          <Select
+            aria-label="项目范围"
+            value={pid || ""}
+            onChange={(e) => go(page, entry, e.target.value)}
+          >
+            <option value="">全部项目</option>
+            {projects.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.title}
+              </option>
+            ))}
+          </Select>
+        )}
+        {p && (
+          <button onClick={() => go("projects")}>
+            <Folder />
+            所有项目
+          </button>
+        )}
+        {tabs.map((t) => (
+          <button
+            key={t}
+            aria-current={t === tab ? "page" : undefined}
+            onClick={() => choose(t)}
+          >
+            {t === "时间线" ? (
+              <Clock />
+            ) : t === "检索与发现" ? (
+              <Search />
+            ) : t === "收件箱" ? (
+              <Archive />
+            ) : null}
+            {t}
+          </button>
+        ))}
+        {(p || area === "projects" || area === "notes") && (
+          <>
+            <h4>项目</h4>
+            {projects.map((x) => (
+              <button
+                key={x.id}
+                aria-current={x.id === p?.id ? "page" : undefined}
+                onClick={() => go(x.id)}
+              >
+                <i className="dot" style={{ background: x.color }} />
+                <span className="crop">{x.title}</span>
+              </button>
+            ))}
+          </>
+        )}
+        {active && (
+          <>
+            <h4>工作列表</h4>
+            {list.slice(0, 50).map((x) => (
+              <button
+                key={x.id}
+                aria-current={doc?.id === x.id ? "page" : undefined}
+                onClick={() => a.open(x)}
+              >
+                <Glyph kind={x.kind} />
+                <span className="crop">{x.title}</span>
+              </button>
+            ))}
+          </>
+        )}
+      </div>
+      <Resize8 name="tree" initial={222} min={200} max={260} />
+    </aside>
+  );
+  return (
+    <div
+      className={
+        "work8" +
+        (active ? " active8" : "") +
+        (doc ? " withDoc8" : "") +
+        (dock ? " dock8" : "")
+      }
+    >
+      {!collapsed && !focus && left}
+      {!active && (
+        <div
+          className="center8 stack8"
+          onDragOver={(e) => {
+            if (data) e.preventDefault();
+          }}
+          onDrop={(e) => {
+            if (data && e.dataTransfer.files.length) {
+              e.preventDefault();
+              e.stopPropagation();
+              a.file?.(e.dataTransfer.files[0]);
+            }
+          }}
+        >
+          {children ||
+            (timeline ? (
+              <TimeMap a={a} rows={scope} p={p} />
+            ) : p && tab === "总览" ? (
+              <div className="scroll8">
+                <Overview a={a} rows={scope} p={p} choose={choose} />
+              </div>
+            ) : (
+              <>
+                {head}
+                {kind === "task" && (
+                  <form
+                    className="bar8 fast8"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        const t = quickTask(
+                          quick,
+                          pid,
+                          dateKey(),
+                          tab === "今日" ? dateKey() : undefined,
+                        );
+                        await a.save([t], "");
+                        type("");
+                      } catch (err) {
+                        a.error(err);
+                      }
+                    }}
+                  >
+                    <Plus />
+                    <input
+                      aria-label="快速添加任务"
+                      value={quick}
+                      onChange={(e) => type(e.target.value)}
+                      placeholder="添加任务，例 明天下午3点 整理记录 #随访"
+                    />
+                  </form>
+                )}
+                {tab === "实验看板" ? (
+                  board
+                ) : data && !grid ? (
+                  <div className="library data8 stack8">
+                    <ResourceTable
+                      key={tab + pid}
+                      a={a}
+                      rows={list}
+                      local={!all}
+                    />
+                  </div>
+                ) : (
+                  <div className="scroll8 content8">
+                    {rec ? (
+                      groups8
+                    ) : (
+                      <div className={grid ? "grid8" : ""}>{list.map(row)}</div>
+                    )}
+                    {!list.length && !query && (
+                      <button className="blank8" onClick={create}>
+                        <FilePlus />
+                        新建{labels[kind]}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </>
+            ))}
+        </div>
+      )}
+      {start ? <New8 key={start.id} a={a} row={start} cancel={cancel} /> : null}
+      {doc && (
+        <div className="details8 stack8">
+          {!active && (
+            <Resize8 name="detail" initial={455} min={345} max={900} right />
+          )}
+          {doc.kind === "paper" && !dock && (
+            <button className="sideToggle8" onClick={() => outline(!writing)}>
+              <PanelRight />
+              大纲与证据
+            </button>
+          )}
+          {details(doc)}
+        </div>
+      )}
+      {other === "pick" && (
+        <div className="new8">
+          <div className="bar8">
+            <h3>并排查看</h3>
+            <span className="spacer" />
+            <IconBtn title="返回" onClick={() => pair("")}>
+              <X />
+            </IconBtn>
+          </div>
+          <div className="scroll8">
+            {records
+              .filter(
+                (t) =>
+                  t.id !== doc?.id &&
+                  ["reference", "paper", "note", "method", "idea"].includes(
+                    t.kind,
+                  ),
+              )
+              .map((t) => (
+                <button key={t.id} className="line8" onClick={() => pair(t.id)}>
+                  {t.title}
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+      {parallel && doc && (
+        <div className="details8 stack8">{details(parallel, true)}</div>
+      )}
+      {outline8 && (
+        <div className="outline8 scroll8">
+          <h4>章节</h4>
+          {doc.body
+            .split("\n")
+            .filter((s) => /^#+ /.test(s))
+            .map((s, i) => (
+              <button
+                key={i}
+                onClick={() =>
+                  document
+                    .querySelectorAll(
+                      ".doc8 .ProseMirror :is(h1,h2,h3,h4,h5,h6)",
+                    )
+                    [i]?.scrollIntoView({ block: "center" })
+                }
+              >
+                {s.replace(/^#+ /, "")}
+              </button>
+            ))}
+          <h4>证据</h4>
+          {live
+            .filter((t) => doc.evidence?.some((v: any) => v.id === t.id))
+            .map((t) => (
+              <button key={t.id} onClick={() => a.open(t)}>
+                {t.title}
+              </button>
+            ))}
+          <button
+            onClick={() =>
+              a.agent?.(
+                "逐条复核本文与引用证据、统计数字及版本差异，标出来源和待核实项。",
+                doc,
+              )
+            }
+          >
+            <Orbit />
+            审阅文稿
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

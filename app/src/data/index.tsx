@@ -1,3 +1,4 @@
+import {Derived8} from "./Derived8"
 import {runNumber,nextRun,resultLabel,why} from "../results";
 import { Estimate } from "./Estimate";
 import { testText } from "./contrast";
@@ -320,6 +321,7 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
   );
   const [draft, setDraft] = useState<Lab | undefined>(saved);
   const [staged, setStaged] = useState<File>();
+  const [editing8,edit8]=useState(false)
   const [sheet, setSheet] = useState<Sheet>();
   const [busy, setBusy] = useState(false);
   const [picker, setPicker] = useState(!saved);
@@ -584,12 +586,15 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
     );
 
   const header = draft?.source;
+  const editable=!!(sheet&&item.kind==="dataset"&&header?.hash&&!!item.files?.some(f=>f.hash===header.hash)&&sheet.rows.every(t=>t.cells.length===sheet.headers.length))
+  if(editable&&editing8&&sheet&&header)return <Derived8 key={header.hash} sheet={sheet} source={item} hash={header.hash} save={save} close={()=>edit8(false)} open={open}/>
   const candidates = (item.files || []).filter(
     (f) => /\.(csv|tsv)$/i.test(f.name) && f.size <= MAX_BYTES,
   );
   return (
     <div className="dl-lab" aria-busy={busy}>
       <div className="dl-flex dl-top">
+        {editable&&<button className="btn" onClick={()=>edit8(true)}>编辑副本</button>}
         {agent && <button className="btn" onClick={agent}>用助手分析</button>}
       {run && owner && (
           <button className="btn" type="button" onClick={() => open(owner)}>

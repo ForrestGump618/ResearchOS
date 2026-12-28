@@ -258,7 +258,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   }
   const selected = focused ? id + "-option-" + focused.index : undefined;
   return (
-    <span className={"ros-select " + className} style={style}>
+    <span data-multiple={!!multiple} className={"ros-select " + className} style={style}>
       <span
         ref={(n) => {
           trigger.current = n;

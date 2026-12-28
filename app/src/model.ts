@@ -87,7 +87,7 @@ export const plannable = (x: Item) =>
   );
 export const labKind = (x: Item) =>
   ["dataset", "analysis", "run"].includes(x.kind);
-export const frozen = (x: Item) => ["run", "snapshot"].includes(x.kind);
+export const frozen = (x: Item) => !!x.locked8||["run", "snapshot"].includes(x.kind);
 export const byUpdated = (a: Item, b: Item) =>
   b.updatedAt.localeCompare(a.updatedAt);
 export const display = (x: Item) => x.title || labels[x.kind] || "记录";

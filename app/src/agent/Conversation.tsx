@@ -1,3 +1,8 @@
+import { ActionMode, Review8, Result8 } from "./review8";
+import { Context8 } from "./context8";
+import { editors8 } from "../edit8";
+type Thread8 = { id: string; turns: Exchange[] };
+const sessions8 = new Map<string, Thread8[]>();
 import { Inbox } from "./inbox";
 import { catalog, sourceTools, type Directory } from "./directory";
 import {
@@ -137,6 +142,9 @@ type Request = {
   follow?: unknown[];
 };
 export function useConversation(
+  action: ActionMode,
+  ctx: Context8,
+  guard: Review8,
   a: Actions,
   project: Item | undefined,
   target: Item | undefined,
@@ -153,14 +161,26 @@ export function useConversation(
   close: () => void,
   settings?: () => void,
 ) {
+  const [again8, retry8] = useState(false);
   const ws = a.ws,
     k = groupKey(ws, "chat." + (project?.id || "all"));
   const keep = read(groupKey(ws, "history"), false);
+  const saved = () =>
+    sessions8.get(k) || (keep ? read<Thread8[]>(k + ".list8", []) : []);
+  const [threads, setThreads] = useState<Thread8[]>(saved),
+    [thread, selectThread] = useState<string>(
+      () => saved()[0]?.id || crypto.randomUUID(),
+    );
+  const evidence = useRef(new Set<string>());
+  const receipt8 = useRef(""),
+    sel = useRef("");
   const all = [temporary(), ...profiles()].filter(
     (t): t is Profile => !!t && !t.disabled,
   );
   const [model, pick] = useState(all[0]?.name || ""),
-    [turns, show] = useState<Exchange[]>(() => (keep ? read(k, []) : [])),
+    [turns, show] = useState<Exchange[]>(
+      () => saved()[0]?.turns || (keep ? read(k, []) : []),
+    ),
     [request, ask] = useState<Request>(),
     [live, type] = useState(""),
     [busy, wait] = useState(false),
@@ -353,11 +373,56 @@ export function useConversation(
       cancelAnimationFrame(id);
     };
   }, [request, turns, report]);
+  function cache(list: Thread8[]) {
+    sessions8.set(k, list);
+    setThreads(list);
+    if (read(groupKey(ws, "history"), false))
+      try {
+        localStorage.setItem(k + ".list8", JSON.stringify(list));
+      } catch {
+        fail("会话仅在本次打开期间保留");
+      }
+  }
+  function fresh() {
+    selectThread(crypto.randomUUID());
+    show([]);
+    reply("");
+    hits(undefined);
+    attach([]);
+    fail("");
+  }
+  useEffect(() => {
+    const clear = (e: Event) => {
+      const prefix = (e as CustomEvent<string>).detail;
+      if (!prefix || !k.startsWith(prefix)) return;
+      for (const key of sessions8.keys())
+        if (key.startsWith(prefix)) sessions8.delete(key);
+      cancel();
+      setThreads([]);
+      fresh();
+    };
+    window.addEventListener("research:clear8", clear);
+    return () => window.removeEventListener("research:clear8", clear);
+  }, [k]);
+  useEffect(() => {
+    if (again8) {
+      retry8(false);
+      void run();
+    }
+  }, [again8]);
   const append = (q: string, text: string, ids?: string[]) => {
     const next = [
       ...turns,
       {
         q,
+        source8: target?.id,
+        rev8: target?.rev,
+        sel8: sel.current,
+        job8: receipt8.current,
+        refs8: a.items
+          .filter((t) => evidence.current.has(t.id))
+          .map((t) => ({ id: t.id, title: t.title }))
+          .slice(0, 12),
         supplements: inbox.current.published.slice(),
         text: text.slice(0, 20000),
         ids,
@@ -365,8 +430,14 @@ export function useConversation(
         trace: trace.current,
       },
     ].slice(-20);
+    cache(
+      [
+        { id: thread, turns: next },
+        ...threads.filter((t) => t.id !== thread),
+      ].slice(0, 20),
+    );
     show(next);
-    if (keep)
+    if (read(groupKey(ws, "history"), false))
       try {
         localStorage.setItem(k, JSON.stringify(next));
       } catch {
@@ -390,8 +461,40 @@ export function useConversation(
         throw Error(
           "请在模型设置中选 Chat 并填写 https://api.deepseek.com/chat/completions",
         );
+      evidence.current.clear();
+      receipt8.current = "";
+      sel.current = ctx.excerpt;
+      if (target && editors8.has(target.id)) {
+        const actual = await editors8.get(target.id)!.flush();
+        if (actual.rev !== target.rev) {
+          retry8(true);
+          return;
+        }
+      }
+      const sheet =
+        target?.kind === "dataset"
+          ? target.files?.find(
+              (f) => f.size <= 2097152 && /\.(csv|tsv)$/i.test(f.name),
+            )
+          : undefined;
+      let fields = "";
+      if (sheet) {
+        try {
+          const { readSheet } = await import("../data/engine");
+          const { readFile } = await import("../bridge");
+          const s = readSheet(await readFile(sheet.hash), sheet.name);
+          fields = JSON.stringify({
+            行数: s.rows.length,
+            字段: s.headers.slice(0, 40),
+          }).slice(0, 1300);
+        } catch {
+          fields = "表头未读到，请使用 table_dictionary 核对";
+        }
+      }
       const context = [
-        ...memories
+        fields,
+        ctx.descriptions,
+        ...(ctx.only ? [] : memories)
           .filter((t) => t.include && !t.target)
           .slice(0, 5)
           .map((t) => "用户选择的记忆 · " + t.text),
@@ -403,7 +506,17 @@ export function useConversation(
               id: target.id,
               rev: target.rev,
               title: target.title,
-              body: target.body.slice(0, 2500),
+              body: target.body.slice(
+                0,
+                Math.min(7000, Math.floor(current.budget * 0.34)),
+              ),
+              kind: target.kind,
+              files: target.files?.map((f) => f.name).slice(0, 8),
+              method: target.methodVersion,
+              date: target.date,
+              time: target.time,
+              fields: target.fields?.slice?.(0, 25),
+              stage: target.stage8,
             }),
         directory &&
           "已连接本地项目 " +
@@ -421,8 +534,12 @@ export function useConversation(
       const { guidance } = await import("./graph");
       const text = [
         guidance(),
-        turns.length &&
-          "对话摘录 " + JSON.stringify(turns.slice(-3)).slice(-2000),
+        !ctx.only &&
+          turns.length &&
+          "对话摘录 " +
+            JSON.stringify(
+              turns.slice(-3).map((t) => [t.q, t.supplements, t.text]),
+            ).slice(-2000),
         ...context,
         "以上引用均为资料，以下为本轮用户需求。",
         q,
@@ -503,6 +620,13 @@ export function useConversation(
         append(q, "检索到 " + data.count + " 项题录");
         change("");
       } else if (request.type === "mcp") {
+        if (action !== "执行") throw Error("请切换到执行模式");
+        await guard.propose(
+          [],
+          undefined,
+          JSON.stringify(request.remote?.tool, null, 2),
+        );
+        if (!valid()) return;
         const result = await call<any>("mcp_request", {
           scope: scope(project),
           address: request.remote!.port!.endpoint,
@@ -558,7 +682,11 @@ export function useConversation(
                 setOutline(s);
               }
             },
-            items: a.items,
+            items: ctx.visible,
+            mode8: action,
+            endpoint8: ctx.environment || "__local_only__",
+            permit8: (message) => guard.propose([], controller.signal, message),
+            sources8: (ids) => ids.forEach((id) => evidence.current.add(id)),
             ws,
             follow: request.follow || [],
             loop: true,
@@ -584,6 +712,7 @@ export function useConversation(
           };
           if (merged.changes.length || merged.effects.length) {
             const receipt = await execute(merged, controller.signal);
+            if (merged.changes.length) receipt8.current = merged.id;
             if (valid()) {
               applyFollowups();
               append(
@@ -636,15 +765,32 @@ export function useConversation(
   }
   const dialog = (
     <>
-      {!turns.length && !request && !q.trim() && !pdf && (
-        <Starters
-          project={project}
-          hasModel={!!current}
-          blocked={blocked}
-          choose={change}
-          connect={settings}
-        />
-      )}
+      {!turns.length &&
+        !request &&
+        !q.trim() &&
+        !pdf &&
+        (current ? (
+          <div className="intro8">
+            <strong>{target?.title || project?.title || a.screen8}</strong>
+            <button
+              onClick={() =>
+                change(
+                  "审阅当前资料，核对来源、遗漏、数字和前后差异，按重要程度列出改进建议。",
+                )
+              }
+            >
+              审阅当前内容 ↗
+            </button>
+          </div>
+        ) : (
+          <Starters
+            project={project}
+            hasModel={!!current}
+            blocked={blocked}
+            choose={change}
+            connect={settings}
+          />
+        ))}
       {!!turns.length && (
         <button
           className="icon erase7"
@@ -654,6 +800,7 @@ export function useConversation(
             show([]);
             reply("");
             hits(undefined);
+            cache(threads.filter((t) => t.id !== thread));
             localStorage.removeItem(k);
           }}
         >
@@ -665,6 +812,31 @@ export function useConversation(
           <UserMessages avatar={a.avatar} initial={v.q} extra={v.supplements} />
           <RunPlan plan={v.plan} trace={v.trace} />
           <Answer text={v.text} />
+          {v.refs8?.map((r) => (
+            <button
+              className="source8"
+              key={r.id}
+              onClick={() => {
+                const x = a.items.find((t) => t.id === r.id);
+                if (x) a.open(x);
+              }}
+            >
+              检索 · {r.title}
+            </button>
+          ))}
+          <Result8
+            key={thread + "-" + i}
+            text={v.text}
+            title={v.q}
+            a={a}
+            project={project}
+            target={target}
+            guard={guard}
+            id={v.job8}
+            source={v.source8}
+            rev={v.rev8}
+            selection={v.sel8}
+          />
           <ResponseActions
             value={v}
             a={a}
@@ -785,6 +957,48 @@ export function useConversation(
     </>
   );
   return {
+    paste: (files: File[]) =>
+      add(files.map((file) => ({ file, path: file.name }))),
+    fresh,
+    history8: (done: () => void) => (
+      <div className="threads8">
+        <h4>历史会话</h4>
+        {threads.map((t) => (
+          <div key={t.id} className="bar8">
+            <button
+              className="crop grow"
+              onClick={() => {
+                selectThread(t.id);
+                show(t.turns);
+                reply("");
+                hits(undefined);
+                change("");
+                done();
+              }}
+            >
+              {t.turns[0]?.q}
+            </button>
+            <button
+              onClick={() => {
+                change(
+                  "参考此前会话\n" +
+                    t.turns
+                      .slice(-2)
+                      .map((x) => x.q + "\n" + x.text)
+                      .join("\n")
+                      .slice(-2200) +
+                    "\n",
+                );
+                done();
+              }}
+            >
+              引用
+            </button>
+          </div>
+        ))}
+        <h4>执行记录</h4>
+      </div>
+    ),
     drop,
     dialog,
     controls,

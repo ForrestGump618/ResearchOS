@@ -1,10 +1,11 @@
 <div align="center">
   <img src="app/icon.svg" alt="Research OS" width="76">
   <h1>Research OS</h1>
+<p><a href="docs/studio-0.8.md"><strong>0.8.0 开发版 · 工作空间、文档修订与助手</strong></a></p>
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>
-    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.7.1"><strong>下载 0.7.1</strong></a> ·
+    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.7.1"><strong>上一个公开版 0.7.1</strong></a> ·
     <a href="docs/quick-start.md">跟做示例</a> ·
     <a href="使用与升级.md">使用手册</a> ·
     <a href="app/README.md">开发指南</a> ·

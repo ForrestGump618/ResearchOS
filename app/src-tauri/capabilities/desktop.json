@@ -2,7 +2,7 @@
   "identifier": "desktop",
   "description": "Research OS main window title controls and local event handling",
   "windows": [
-    "main"
+    "main","view-*"
   ],
   "permissions": [
     "core:window:allow-minimize",

@@ -1,0 +1,420 @@
+/* Thin separators for continuous work, frosted layers for controls above it. */
+.os8 {
+  --frost8: color-mix(in srgb, var(--paper) 75%, transparent);
+  --hair8: color-mix(in srgb, var(--quiet) 15%, transparent);
+}
+body .shell.os8 .rail {
+  background: linear-gradient(
+    158deg,
+    var(--side) 8%,
+    color-mix(in srgb, #a6bdc9 23%, var(--side)) 58%,
+    color-mix(in srgb, #c2b7ad 12%, var(--side))
+  );
+}
+body .shell.os8 .rail .navGlass {
+  border-radius: 16px !important;
+  box-shadow:
+    inset 0 1px 1px var(--frost8),
+    0 4px 10px #203a5305 !important;
+}
+body .shell.os8 .rail .navGlass button {
+  flex-shrink: 0;
+  transition:
+    background-color 0.16s,
+    box-shadow 0.16s,
+    color 0.16s;
+}
+body .shell.os8 .rail .navGlass button:not(.active) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body .shell.os8 .rail .navGlass button:not(.active):hover {
+  background: var(--frost8) !important;
+}
+body .shell.os8 .rail .navGlass button svg {
+  stroke-width: 1.55;
+}
+.os8 .rail .navGlass button.active:before {
+  height: 15px;
+  width: 2px;
+}
+body .shell.os8 .topbar,
+.os8 .aiTop8 {
+  background: linear-gradient(108deg, var(--weak), var(--frame)) !important;
+  border-bottom: 1px solid var(--hair8);
+}
+.os8 .tree8 {
+  background: color-mix(in srgb, var(--weak) 64%, var(--paper));
+}
+.os8 .tree8 > .scroll8 {
+  padding-top: 15px;
+}
+.os8 .tree8 > .scroll8 > button {
+  border-radius: 7px;
+  margin-bottom: 2px;
+  font-weight: 450;
+  line-height: 1.55;
+  padding: 8px 12px;
+}
+.os8 .tree8 > .scroll8 > button[aria-current="page"] {
+  font-weight: 600;
+}
+.os8 .tree8 > .scroll8 > button[aria-current="page"] svg {
+  color: var(--brand7);
+}
+.os8 .tree8 > .scroll8 > button:not(:has(svg, i)) {
+  padding-left: 13px;
+}
+.os8 .tree8 > .scroll8 > .ros-select {
+  padding-bottom: 11px !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--hair8) !important;
+}
+.os8
+  .tree8
+  > .scroll8
+  > .ros-select.ros-select
+  > .ros-trigger.ros-trigger:not(:hover, [aria-expanded="true"]) {
+  background: transparent !important;
+  font-size: 14px;
+}
+.os8 .tree8 h4 {
+  font-weight: 500;
+}
+.os8 .head8 {
+  padding-top: 20px;
+  padding-bottom: 17px;
+}
+.os8 .head8 h2 {
+  font-size: 22px;
+  letter-spacing: -0.3px;
+}
+.os8 .entry8:hover {
+  background: var(--weak);
+}
+.os8 .entry8 .line8:hover {
+  background: none;
+}
+.os8 .entry8 .icon svg,
+.os8 .tree8 svg,
+.os8 .doc8 svg,
+.os8 .dockAI8 button svg {
+  stroke-width: 1.6;
+}
+.os8 .entry8 button.icon {
+  color: var(--quiet);
+}
+.os8 .tile8 {
+  background: none;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  line-height: 1.6;
+  padding: 12px 6px;
+  transition: background-color 0.14s;
+}
+.os8 .tile8:hover {
+  background: var(--soft8);
+  border-radius: 7px;
+}
+.os8 .board8 > section {
+  border-top-width: 2px;
+}
+.os8 .board8 h4 {
+  font-size: 14px;
+  padding: 6px;
+  border-bottom: 1px solid var(--hair8);
+  margin: 0;
+  color: var(--nav7);
+}
+.os8 .sheet8 .docMeta8 {
+  margin: 6px 0 22px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--hair8);
+  font-size: 13px;
+  color: var(--quiet);
+}
+html body .os8 .sheet8 .docMeta8 .ros-date-field.ros-date-field {
+  flex: 0 1 128px !important;
+  width: 128px !important;
+  max-width: 128px !important;
+  min-height: 30px !important;
+  gap: 2px !important;
+  padding: 0 4px 0 8px !important;
+  border-radius: 6px !important;
+}
+html
+  body
+  .os8
+  .sheet8
+  .docMeta8
+  .ros-date-field.ros-date-field:has([data-date-type="time"]) {
+  flex-basis: 94px !important;
+  width: 94px !important;
+}
+html body .os8 .sheet8 .docMeta8 .ros-date-field.ros-date-field input {
+  min-width: 0 !important;
+  width: 0 !important;
+  flex: 1 !important;
+  height: 30px !important;
+  min-height: 0 !important;
+  font-size: 13px !important;
+}
+html body .os8 .sheet8 .docMeta8 .ros-date-toggle {
+  height: 26px;
+  width: 23px;
+  flex: 0 0 23px;
+  min-width: 0;
+  padding: 1px;
+}
+html body .os8 .sheet8 .docMeta8 .ros-date-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+.os8 .doc8 .chip8 {
+  font-size: 12px;
+  color: var(--brand7);
+  background: var(--soft8);
+  padding: 4px 7px;
+}
+.os8 .doc8 .chip8 svg {
+  height: 12px;
+  width: 12px;
+}
+.os8 .doc8 .refList8 {
+  margin-top: 30px;
+  border-top: 1px solid var(--divider);
+}
+.os8 .doc8 .refList8 h4 {
+  font-size: 14px;
+  color: var(--quiet);
+  margin: 14px 0;
+}
+.os8 .doc8 .pick8 {
+  display: flex;
+  flex-direction: column;
+  max-height: 295px;
+  overflow: auto;
+}
+.os8 .pick8 button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 35px;
+  padding: 6px;
+  text-align: left;
+}
+.os8 .pick8 button:hover {
+  background: var(--paper);
+}
+.os8 .sheet8 .floating8 .ProseMirror p {
+  font-size: 15px;
+  line-height: 1.9;
+}
+.os8 .sheet8 .floating8 .ProseMirror :is(h1, h2, h3) {
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 16px 0 8px;
+  letter-spacing: 0;
+}
+.os8 .sheet8 .floating8 .ProseMirror h1 {
+  font-size: 21px;
+}
+.os8 .sheet8 .floating8 .ProseMirror h3 {
+  font-size: 16px;
+}
+.os8 .link8 {
+  padding: 6px;
+  flex-wrap: wrap;
+  background: var(--weak);
+  border-radius: 8px;
+}
+.os8 .link8 input {
+  flex: 1;
+  min-width: 110px;
+}
+.os8 .new8,
+.os8 .sheet8 .floating8 .bar6,
+.os8 .dockAI8 .agentInput {
+  background: color-mix(in srgb, var(--paper) 91%, transparent);
+  backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid var(--divider);
+}
+.os8 .dockAI8 .agentInput {
+  box-shadow: 0 2px 8px #16344407;
+  background: linear-gradient(132deg, var(--paper), var(--weak));
+  border-radius: 15px;
+  padding: 10px 12px;
+}
+.os8 .dockAI8 .agentInput:focus-within {
+  border-color: color-mix(in srgb, var(--brand7) 40%, var(--paper));
+  box-shadow: 0 2px 12px #21374f0b;
+}
+body .os8 .dockAI8 .deskTabs {
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--divider) !important;
+}
+body .os8 .aiTop8 > .windowButtons {
+  height: 100%;
+  align-items: center;
+}
+body .os8 .aiTop8 > .windowButtons button {
+  width: 25px;
+}
+body .os8 .aiTop8 > .windowButtons svg {
+  height: 14px;
+  width: 14px;
+}
+body .os8 .dockAI8 .ref8 {
+  background: var(--selected7);
+}
+body .os8 .aiTop8 > button:not(:hover) {
+  background: none !important;
+  box-shadow: none !important;
+}
+body .os8 .grid7 input[type="checkbox"] {
+  margin: auto;
+}
+.os8 .line8 .chip8 {
+  background: var(--soft8);
+}
+.os8 .new8 input:not([type="checkbox"]),
+.os8 .new8 textarea {
+  min-height: 38px;
+  padding: 10px 12px;
+}
+.os8 .new8 textarea {
+  min-height: 90px;
+}
+.os8 .new8 .ros-select {
+  width: 100%;
+}
+.os8 .bar8 .btn.primary {
+  min-height: 34px;
+  padding: 6px 13px;
+}
+.os8 .dockAI8 .result8 button {
+  padding: 4px 9px;
+  min-height: 28px;
+}
+@media (max-height: 660px) {
+  .os8 .sheet8 {
+    padding-top: 12px;
+  }
+  .os8 .head8 {
+    padding-block: 14px;
+  }
+  .os8 .docCommands8 {
+    padding: 7px 10px;
+  }
+  .os8 .docHeadline8 input {
+    font-size: 21px !important;
+  }
+}
+
+.derive8 {
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  gap: 12px;
+}
+.derive8 .bar8 {
+  flex-wrap: wrap;
+}
+.derive8 table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+}
+.derive8 thead {
+  position: sticky;
+  top: 0;
+}
+.derive8 :is(th, td) {
+  border: 1px solid var(--divider);
+  padding: 0;
+}
+.derive8 th {
+  padding: 8px 11px;
+  background: var(--weak);
+  font-weight: 500;
+}
+.derive8 .scroll8 input {
+  width: 100%;
+  min-width: 135px;
+  border-radius: 0 !important;
+  border: none !important;
+  padding: 8px !important;
+  background: var(--paper) !important;
+  color: var(--ink);
+}
+.derive8 .scroll8 input:focus {
+  background: var(--selected7) !important;
+}
+
+@media (max-width: 890px) {
+  body .os8.showDock8 .topbar .path7 {
+    display: flex !important;
+    flex: 1;
+    max-width: 44% !important;
+  }
+}
+@container assistant8 (width<340px) {
+  .os8 .aiTop8 strong {
+    display: block;
+  }
+  .os8 .aiTop8 > .icon {
+    padding: 2px;
+  }
+}
+.os8 .sheet8 .docCommands8 button,
+.os8 .doc8 .chip8,
+.os8 .ros-trigger,
+.os8 .dockAI8 .refs8 button {
+  font-weight: 450;
+}
+.os8 .new8 {
+  background: color-mix(in srgb, var(--paper) 87%, transparent);
+  backdrop-filter: blur(28px);
+}
+.os8 .formCheck8 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.os8 .sheet8 .floating8 .bar6 {
+  width: max-content;
+  max-width: min(95vw, 620px);
+  padding: 4px;
+  overflow: auto;
+  flex-wrap: nowrap;
+}
+.os8 .floating8 .bar6 button {
+  flex-shrink: 0;
+}
+
+@container dataset (width < 845px) {
+  .os8 .data8 .grid7 .gridRow7 {
+    grid-template-columns: 38px minmax(0, 1fr) 108px 136px 117px;
+    min-width: 0;
+    width: 100%;
+  }
+  .os8 .data8 .gridRow7 > div:nth-child(6) {
+    display: none;
+  }
+}
+@container dataset (width < 655px) {
+  .os8 .data8 .grid7 .gridRow7 {
+    grid-template-columns: 36px minmax(0, 1fr) 124px;
+  }
+  .os8 .data8 .gridRow7 > div:is(:nth-child(3), :nth-child(4)) {
+    display: none;
+  }
+}
+@container dataset (width < 355px) {
+  .os8 .data8 .grid7 .gridRow7 {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .os8 .data8 .gridRow7 > div:nth-child(5) {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
-﻿Research OS 0.7.1  |  第三方组件与许可  |  Third-party notices
+﻿Research OS 0.8.0  |  第三方组件与许可  |  Third-party notices
 
-清单含 537 个组件版本及 265 份去重文本。
+清单含 559 个组件版本及 272 份去重文本。
 前端按 package-lock.json 与已安装的非开发依赖核对。Rust 按 Cargo.lock 和三个目标的正常及构建依赖树核对。
 构建用组件与未进入最终二进制的依赖也可能列入。许可表达式取自组件元数据。原文编号可在下文搜索。
 同仓库同许可的补充文本标注了出处。各组件的上游包地址可用于获取对应版本的原码与声明。
@@ -2089,6 +2089,11 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/@types/json-schema/v/7.0.15
   https://github.com/DefinitelyTyped/DefinitelyTyped
 
+[npm] @types/katex 0.16.8   |   MIT   |   L181
+  前端
+  https://www.npmjs.com/package/@types/katex/v/0.16.8
+  https://github.com/DefinitelyTyped/DefinitelyTyped
+
 [npm] @types/mdast 4.0.4   |   MIT   |   L181
   前端
   https://www.npmjs.com/package/@types/mdast/v/4.0.4
@@ -2191,141 +2196,200 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/comma-separated-tokens/v/2.0.3
   wooorm/comma-separated-tokens
 
-[npm] csstype 3.2.3   |   MIT   |   L209
+[npm] commander 15.1.0   |   MIT   |   L209
+  前端
+  TJ Holowaychuk <tj@vision-media.ca>
+  https://www.npmjs.com/package/commander/v/15.1.0
+  https://github.com/tj/commander.js
+
+[npm] commander 8.3.0   |   MIT   |   L209
+  前端
+  TJ Holowaychuk <tj@vision-media.ca>
+  https://www.npmjs.com/package/commander/v/8.3.0
+  https://github.com/tj/commander.js
+
+[npm] csstype 3.2.3   |   MIT   |   L210
   前端
   Fredrik Nicol <fredrik.nicol@gmail.com>
   https://www.npmjs.com/package/csstype/v/3.2.3
   https://github.com/frenic/csstype
 
-[npm] date-fns 4.2.1   |   MIT   |   L210
+[npm] date-fns 4.2.1   |   MIT   |   L211
   前端
   https://www.npmjs.com/package/date-fns/v/4.2.1
   https://github.com/date-fns/date-fns
 
-[npm] date-fns-jalali 4.1.0-0   |   MIT   |   L210
+[npm] date-fns-jalali 4.1.0-0   |   MIT   |   L211
   前端
   https://www.npmjs.com/package/date-fns-jalali/v/4.1.0-0
   https://github.com/date-fns-jalali/date-fns-jalali
 
-[npm] debug 4.4.3   |   MIT   |   L211
+[npm] debug 4.4.3   |   MIT   |   L212
   前端
   Josh Junon (https://github.com/qix-)
   https://www.npmjs.com/package/debug/v/4.4.3
   git://github.com/debug-js/debug
 
-[npm] decode-named-character-reference 1.3.0   |   MIT   |   L212
+[npm] decode-named-character-reference 1.3.0   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/decode-named-character-reference/v/1.3.0
   wooorm/decode-named-character-reference
 
-[npm] dequal 2.0.3   |   MIT   |   L213
+[npm] dequal 2.0.3   |   MIT   |   L214
   前端
   Luke Edwards
   https://www.npmjs.com/package/dequal/v/2.0.3
   lukeed/dequal
 
-[npm] detect-node-es 1.1.0   |   MIT   |   L214
+[npm] detect-node-es 1.1.0   |   MIT   |   L215
   前端
   Ilya Kantor
   https://www.npmjs.com/package/detect-node-es/v/1.1.0
   https://github.com/thekashey/detect-node
 
-[npm] devlop 1.1.0   |   MIT   |   L215
+[npm] devlop 1.1.0   |   MIT   |   L216
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/devlop/v/1.1.0
   wooorm/devlop
 
-[npm] embla-carousel 8.6.0   |   MIT   |   L216
+[npm] diff 10.0.1   |   BSD-3-Clause   |   L217
+  前端
+  https://www.npmjs.com/package/diff/v/10.0.1
+  https://github.com/kpdecker/jsdiff
+
+[npm] embla-carousel 8.6.0   |   MIT   |   L218
   前端
   David Jerleke
   https://www.npmjs.com/package/embla-carousel/v/8.6.0
   https://github.com/davidjerleke/embla-carousel
 
-[npm] embla-carousel-react 8.6.0   |   MIT   |   L216
+[npm] embla-carousel-react 8.6.0   |   MIT   |   L218
   前端
   David Jerleke
   https://www.npmjs.com/package/embla-carousel-react/v/8.6.0
   https://github.com/davidjerleke/embla-carousel
 
-[npm] embla-carousel-reactive-utils 8.6.0   |   MIT   |   L216
+[npm] embla-carousel-reactive-utils 8.6.0   |   MIT   |   L218
   前端
   David Jerleke
   https://www.npmjs.com/package/embla-carousel-reactive-utils/v/8.6.0
   https://github.com/davidjerleke/embla-carousel
 
-[npm] escape-string-regexp 5.0.0   |   MIT   |   L217
+[npm] entities 9.0.0   |   BSD-2-Clause   |   L219
+  前端
+  Felix Boehm <me@feedic.com>
+  https://www.npmjs.com/package/entities/v/9.0.0
+  https://github.com/fb55/entities
+
+[npm] escape-string-regexp 5.0.0   |   MIT   |   L220
   前端
   Sindre Sorhus
   https://www.npmjs.com/package/escape-string-regexp/v/5.0.0
   sindresorhus/escape-string-regexp
 
-[npm] esm-env 1.2.2   |   MIT   |   L218
+[npm] esm-env 1.2.2   |   MIT   |   L221
   前端
   Ben McCann (https://www.benmccann.com)
   https://www.npmjs.com/package/esm-env/v/1.2.2
   https://github.com/benmccann/esm-env
 
-[npm] estree-util-is-identifier-name 3.0.0   |   MIT   |   L219
+[npm] estree-util-is-identifier-name 3.0.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/estree-util-is-identifier-name/v/3.0.0
   syntax-tree/estree-util-is-identifier-name
 
-[npm] eventemitter3 4.0.7   |   MIT   |   L220
+[npm] eventemitter3 4.0.7   |   MIT   |   L223
   前端
   Arnout Kazemier
   https://www.npmjs.com/package/eventemitter3/v/4.0.7
   git://github.com/primus/eventemitter3
 
-[npm] eventemitter3 5.0.4   |   MIT   |   L220
+[npm] eventemitter3 5.0.4   |   MIT   |   L223
   前端
   Arnout Kazemier
   https://www.npmjs.com/package/eventemitter3/v/5.0.4
   git://github.com/primus/eventemitter3
 
-[npm] eventsource-parser 4.1.4   |   MIT   |   L221
+[npm] eventsource-parser 4.1.4   |   MIT   |   L224
   前端
   Espen Hovlandsdal <espen@hovlandsdal.com>
   https://www.npmjs.com/package/eventsource-parser/v/4.1.4
   ssh://git@github.com/rexxars/eventsource-parser
 
-[npm] extend 3.0.2   |   MIT   |   L222
+[npm] extend 3.0.2   |   MIT   |   L225
   前端
   Stefan Thomas <justmoon@members.fsf.org> (http://www.justmoon.net)
   https://www.npmjs.com/package/extend/v/3.0.2
   https://github.com/justmoon/node-extend
 
-[npm] fflate 0.8.2   |   MIT   |   L223
+[npm] fflate 0.8.2   |   MIT   |   L226
   前端
   Arjun Barrett <arjunbarrett@gmail.com>
   https://www.npmjs.com/package/fflate/v/0.8.2
   https://github.com/101arrowz/fflate
 
-[npm] file-selector 2.1.2   |   MIT   |   L224
+[npm] file-selector 2.1.2   |   MIT   |   L227
   前端
   Roland Groza
   https://www.npmjs.com/package/file-selector/v/2.1.2
   https://github.com/react-dropzone/file-selector
 
-[npm] framer-motion 12.43.0   |   MIT   |   L225
+[npm] framer-motion 12.43.0   |   MIT   |   L228
   前端
   Matt Perry
   https://www.npmjs.com/package/framer-motion/v/12.43.0
   https://github.com/motiondivision/motion
 
-[npm] get-nonce 1.0.1   |   MIT   |   L226
+[npm] get-nonce 1.0.1   |   MIT   |   L229
   前端
   Anton Korzunov <thekashey@gmail.com>
   https://www.npmjs.com/package/get-nonce/v/1.0.1
   git@github.com:theKashey/get-nonce
 
-[npm] hast-util-to-jsx-runtime 2.3.6   |   MIT   |   L212
+[npm] hast-util-from-dom 5.0.1   |   ISC   |   L230
+  前端
+  Keith McKnight <keith@mcknig.ht> (https://keith.mcknig.ht)
+  https://www.npmjs.com/package/hast-util-from-dom/v/5.0.1
+  syntax-tree/hast-util-from-dom
+
+[npm] hast-util-from-html 2.1.0   |   MIT   |   L213
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/hast-util-from-html/v/2.1.0
+  syntax-tree/hast-util-from-html
+
+[npm] hast-util-from-html-isomorphic 2.0.0   |   MIT   |   L231
+  前端
+  Remco Haszing <remcohaszing@gmail.com>
+  https://www.npmjs.com/package/hast-util-from-html-isomorphic/v/2.0.0
+  syntax-tree/hast-util-from-html-isomorphic
+
+[npm] hast-util-from-parse5 8.0.4   |   MIT   |   L213
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/hast-util-from-parse5/v/8.0.4
+  syntax-tree/hast-util-from-parse5
+
+[npm] hast-util-parse-selector 4.0.0   |   MIT   |   L208
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/hast-util-parse-selector/v/4.0.0
+  syntax-tree/hast-util-parse-selector
+
+[npm] hast-util-to-jsx-runtime 2.3.6   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/hast-util-to-jsx-runtime/v/2.3.6
   syntax-tree/hast-util-to-jsx-runtime
+
+[npm] hast-util-to-text 4.0.5   |   MIT   |   L213
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/hast-util-to-text/v/4.0.5
+  syntax-tree/hast-util-to-text
 
 [npm] hast-util-whitespace 3.0.0   |   MIT   |   L208
   前端
@@ -2333,13 +2397,19 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/hast-util-whitespace/v/3.0.0
   syntax-tree/hast-util-whitespace
 
-[npm] html-url-attributes 3.0.1   |   MIT   |   L227
+[npm] hastscript 9.0.3   |   MIT   |   L213
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/hastscript/v/9.0.3
+  syntax-tree/hastscript
+
+[npm] html-url-attributes 3.0.1   |   MIT   |   L232
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/html-url-attributes/v/3.0.1
   https://github.com/rehypejs/rehype-minify/tree/main/packages/html-url-attributes
 
-[npm] inline-style-parser 0.2.7   |   MIT   |   L228
+[npm] inline-style-parser 0.2.7   |   MIT   |   L233
   前端
   https://www.npmjs.com/package/inline-style-parser/v/0.2.7
   https://github.com/remarkablemark/inline-style-parser
@@ -2368,13 +2438,13 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/is-hexadecimal/v/2.0.1
   wooorm/is-hexadecimal
 
-[npm] is-network-error 1.3.2   |   MIT   |   L217
+[npm] is-network-error 1.3.2   |   MIT   |   L220
   前端
   Sindre Sorhus
   https://www.npmjs.com/package/is-network-error/v/1.3.2
   sindresorhus/is-network-error
 
-[npm] is-plain-obj 4.1.0   |   MIT   |   L217
+[npm] is-plain-obj 4.1.0   |   MIT   |   L220
   前端
   Sindre Sorhus
   https://www.npmjs.com/package/is-plain-obj/v/4.1.0
@@ -2385,121 +2455,137 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/js-tiktoken/v/1.0.21
   https://github.com/dqbd/tiktoken
 
-[npm] js-tokens 4.0.0   |   MIT   |   L229
+[npm] js-tokens 4.0.0   |   MIT   |   L234
   前端
   Simon Lydell
   https://www.npmjs.com/package/js-tokens/v/4.0.0
   lydell/js-tokens
 
-[npm] langsmith 0.16.2   |   MIT   |   L230
+[npm] katex 0.16.47   |   MIT   |   L235
+  前端
+  https://www.npmjs.com/package/katex/v/0.16.47
+  https://github.com/KaTeX/KaTeX
+
+[npm] katex 0.19.4   |   MIT   |   L235
+  前端
+  https://www.npmjs.com/package/katex/v/0.19.4
+  https://github.com/KaTeX/KaTeX
+
+[npm] langsmith 0.16.2   |   MIT   |   L236
   前端
   LangChain <>
   https://www.npmjs.com/package/langsmith/v/0.16.2
   github:langchain-ai/langsmith-javascript
 
-[npm] linkifyjs 4.4.0   |   MIT   |   L231
+[npm] linkifyjs 4.4.0   |   MIT   |   L237
   前端
   Nick Frasser (https://nfrasser.com)
   https://www.npmjs.com/package/linkifyjs/v/4.4.0
   https://github.com/nfrasser/linkifyjs
 
-[npm] longest-streak 3.1.0   |   MIT   |   L232
+[npm] longest-streak 3.1.0   |   MIT   |   L238
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/longest-streak/v/3.1.0
   wooorm/longest-streak
 
-[npm] loose-envify 1.4.0   |   MIT   |   L233
+[npm] loose-envify 1.4.0   |   MIT   |   L239
   前端
   Andres Suarez <zertosh@gmail.com>
   https://www.npmjs.com/package/loose-envify/v/1.4.0
   git://github.com/zertosh/loose-envify
 
-[npm] lucide-react 0.562.0   |   ISC   |   L234
+[npm] lucide-react 0.562.0   |   ISC   |   L240
   前端
   Eric Fennis
   https://www.npmjs.com/package/lucide-react/v/0.562.0
   https://github.com/lucide-icons/lucide
 
-[npm] markdown-table 3.0.4   |   MIT   |   L212
+[npm] markdown-table 3.0.4   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/markdown-table/v/3.0.4
   wooorm/markdown-table
 
-[npm] marked 17.0.6   |   MIT   |   L235
+[npm] marked 17.0.6   |   MIT   |   L241
   前端
   Christopher Jeffrey
   https://www.npmjs.com/package/marked/v/17.0.6
   git://github.com/markedjs/marked
 
-[npm] mdast-util-find-and-replace 3.0.2   |   MIT   |   L212
+[npm] mdast-util-find-and-replace 3.0.2   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-find-and-replace/v/3.0.2
   syntax-tree/mdast-util-find-and-replace
 
-[npm] mdast-util-from-markdown 2.0.3   |   MIT   |   L212
+[npm] mdast-util-from-markdown 2.0.3   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-from-markdown/v/2.0.3
   syntax-tree/mdast-util-from-markdown
 
-[npm] mdast-util-gfm 3.1.0   |   MIT   |   L212
+[npm] mdast-util-gfm 3.1.0   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-gfm/v/3.1.0
   syntax-tree/mdast-util-gfm
 
-[npm] mdast-util-gfm-autolink-literal 2.0.1   |   MIT   |   L219
+[npm] mdast-util-gfm-autolink-literal 2.0.1   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-gfm-autolink-literal/v/2.0.1
   syntax-tree/mdast-util-gfm-autolink-literal
 
-[npm] mdast-util-gfm-footnote 2.1.0   |   MIT   |   L212
+[npm] mdast-util-gfm-footnote 2.1.0   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-gfm-footnote/v/2.1.0
   syntax-tree/mdast-util-gfm-footnote
 
-[npm] mdast-util-gfm-strikethrough 2.0.0   |   MIT   |   L219
+[npm] mdast-util-gfm-strikethrough 2.0.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-gfm-strikethrough/v/2.0.0
   syntax-tree/mdast-util-gfm-strikethrough
 
-[npm] mdast-util-gfm-table 2.0.0   |   MIT   |   L219
+[npm] mdast-util-gfm-table 2.0.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-gfm-table/v/2.0.0
   syntax-tree/mdast-util-gfm-table
 
-[npm] mdast-util-gfm-task-list-item 2.0.0   |   MIT   |   L219
+[npm] mdast-util-gfm-task-list-item 2.0.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-gfm-task-list-item/v/2.0.0
   syntax-tree/mdast-util-gfm-task-list-item
 
-[npm] mdast-util-mdx-expression 2.0.1   |   MIT   |   L219
+[npm] mdast-util-math 3.0.0   |   MIT   |   L222
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/mdast-util-math/v/3.0.0
+  syntax-tree/mdast-util-math
+
+[npm] mdast-util-mdx-expression 2.0.1   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-mdx-expression/v/2.0.1
   syntax-tree/mdast-util-mdx-expression
 
-[npm] mdast-util-mdx-jsx 3.2.0   |   MIT   |   L219
+[npm] mdast-util-mdx-jsx 3.2.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-mdx-jsx/v/3.2.0
   syntax-tree/mdast-util-mdx-jsx
 
-[npm] mdast-util-mdxjs-esm 2.0.1   |   MIT   |   L219
+[npm] mdast-util-mdxjs-esm 2.0.1   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-mdxjs-esm/v/2.0.1
   syntax-tree/mdast-util-mdxjs-esm
 
-[npm] mdast-util-phrasing 4.1.0   |   MIT   |   L236
+[npm] mdast-util-phrasing 4.1.0   |   MIT   |   L242
   前端
   Victor Felder <victor@draft.li> (https://draft.li)
   https://www.npmjs.com/package/mdast-util-phrasing/v/4.1.0
@@ -2511,7 +2597,7 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/mdast-util-to-hast/v/13.2.1
   syntax-tree/mdast-util-to-hast
 
-[npm] mdast-util-to-markdown 2.1.2   |   MIT   |   L212
+[npm] mdast-util-to-markdown 2.1.2   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/mdast-util-to-markdown/v/2.1.2
@@ -2523,198 +2609,204 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/mdast-util-to-string/v/4.0.0
   syntax-tree/mdast-util-to-string
 
-[npm] micromark 4.0.2   |   MIT   |   L212
+[npm] micromark 4.0.2   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark/v/4.0.2
   https://github.com/micromark/micromark/tree/main/packages/micromark
 
-[npm] micromark-core-commonmark 2.0.3   |   MIT   |   L212
+[npm] micromark-core-commonmark 2.0.3   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-core-commonmark/v/2.0.3
   https://github.com/micromark/micromark/tree/main/packages/micromark-core-commonmark
 
-[npm] micromark-extension-gfm 3.0.0   |   MIT   |   L219
+[npm] micromark-extension-gfm 3.0.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-extension-gfm/v/3.0.0
   micromark/micromark-extension-gfm
 
-[npm] micromark-extension-gfm-autolink-literal 2.1.0   |   MIT   |   L219
+[npm] micromark-extension-gfm-autolink-literal 2.1.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-extension-gfm-autolink-literal/v/2.1.0
   micromark/micromark-extension-gfm-autolink-literal
 
-[npm] micromark-extension-gfm-footnote 2.1.0   |   MIT   |   L237
+[npm] micromark-extension-gfm-footnote 2.1.0   |   MIT   |   L243
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-extension-gfm-footnote/v/2.1.0
   micromark/micromark-extension-gfm-footnote
 
-[npm] micromark-extension-gfm-strikethrough 2.1.0   |   MIT   |   L219
+[npm] micromark-extension-gfm-strikethrough 2.1.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-extension-gfm-strikethrough/v/2.1.0
   micromark/micromark-extension-gfm-strikethrough
 
-[npm] micromark-extension-gfm-table 2.1.1   |   MIT   |   L212
+[npm] micromark-extension-gfm-table 2.1.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-extension-gfm-table/v/2.1.1
   micromark/micromark-extension-gfm-table
 
-[npm] micromark-extension-gfm-tagfilter 2.0.0   |   MIT   |   L219
+[npm] micromark-extension-gfm-tagfilter 2.0.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-extension-gfm-tagfilter/v/2.0.0
   micromark/micromark-extension-gfm-tagfilter
 
-[npm] micromark-extension-gfm-task-list-item 2.1.0   |   MIT   |   L219
+[npm] micromark-extension-gfm-task-list-item 2.1.0   |   MIT   |   L222
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-extension-gfm-task-list-item/v/2.1.0
   micromark/micromark-extension-gfm-task-list-item
 
-[npm] micromark-factory-destination 2.0.1   |   MIT   |   L212
+[npm] micromark-extension-math 3.1.0   |   MIT   |   L222
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/micromark-extension-math/v/3.1.0
+  micromark/micromark-extension-math
+
+[npm] micromark-factory-destination 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-factory-destination/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-destination
 
-[npm] micromark-factory-label 2.0.1   |   MIT   |   L212
+[npm] micromark-factory-label 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-factory-label/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-label
 
-[npm] micromark-factory-space 2.0.1   |   MIT   |   L212
+[npm] micromark-factory-space 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-factory-space/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-space
 
-[npm] micromark-factory-title 2.0.1   |   MIT   |   L212
+[npm] micromark-factory-title 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-factory-title/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-title
 
-[npm] micromark-factory-whitespace 2.0.1   |   MIT   |   L212
+[npm] micromark-factory-whitespace 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-factory-whitespace/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-whitespace
 
-[npm] micromark-util-character 2.1.1   |   MIT   |   L212
+[npm] micromark-util-character 2.1.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-character/v/2.1.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-character
 
-[npm] micromark-util-chunked 2.0.1   |   MIT   |   L212
+[npm] micromark-util-chunked 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-chunked/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-chunked
 
-[npm] micromark-util-classify-character 2.0.1   |   MIT   |   L212
+[npm] micromark-util-classify-character 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-classify-character/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-classify-character
 
-[npm] micromark-util-combine-extensions 2.0.1   |   MIT   |   L212
+[npm] micromark-util-combine-extensions 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-combine-extensions/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-combine-extensions
 
-[npm] micromark-util-decode-numeric-character-reference 2.0.2   |   MIT   |   L212
+[npm] micromark-util-decode-numeric-character-reference 2.0.2   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-decode-numeric-character-reference/v/2.0.2
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-numeric-character-reference
 
-[npm] micromark-util-decode-string 2.0.1   |   MIT   |   L212
+[npm] micromark-util-decode-string 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-decode-string/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-string
 
-[npm] micromark-util-encode 2.0.1   |   MIT   |   L212
+[npm] micromark-util-encode 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-encode/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-encode
 
-[npm] micromark-util-html-tag-name 2.0.1   |   MIT   |   L212
+[npm] micromark-util-html-tag-name 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-html-tag-name/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-html-tag-name
 
-[npm] micromark-util-normalize-identifier 2.0.1   |   MIT   |   L212
+[npm] micromark-util-normalize-identifier 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-normalize-identifier/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-normalize-identifier
 
-[npm] micromark-util-resolve-all 2.0.1   |   MIT   |   L212
+[npm] micromark-util-resolve-all 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-resolve-all/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-resolve-all
 
-[npm] micromark-util-sanitize-uri 2.0.1   |   MIT   |   L212
+[npm] micromark-util-sanitize-uri 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-sanitize-uri/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-sanitize-uri
 
-[npm] micromark-util-subtokenize 2.1.0   |   MIT   |   L212
+[npm] micromark-util-subtokenize 2.1.0   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-subtokenize/v/2.1.0
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-subtokenize
 
-[npm] micromark-util-symbol 2.0.1   |   MIT   |   L212
+[npm] micromark-util-symbol 2.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-symbol/v/2.0.1
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-symbol
 
-[npm] micromark-util-types 2.0.2   |   MIT   |   L212
+[npm] micromark-util-types 2.0.2   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/micromark-util-types/v/2.0.2
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-types
 
-[npm] motion 12.43.0   |   MIT   |   L238
+[npm] motion 12.43.0   |   MIT   |   L244
   前端
   Matt Perry
   https://www.npmjs.com/package/motion/v/12.43.0
   https://github.com/motiondivision/motion
 
-[npm] motion-dom 12.43.0   |   MIT   |   L238
+[npm] motion-dom 12.43.0   |   MIT   |   L244
   前端
   Matt Perry
   https://www.npmjs.com/package/motion-dom/v/12.43.0
   https://github.com/motiondivision/motion
 
-[npm] motion-utils 12.39.0   |   MIT   |   L238
+[npm] motion-utils 12.39.0   |   MIT   |   L244
   前端
   Matt Perry
   https://www.npmjs.com/package/motion-utils/v/12.39.0
   https://github.com/motiondivision/motion
 
-[npm] ms 2.1.3   |   MIT   |   L239
+[npm] ms 2.1.3   |   MIT   |   L245
   前端
   https://www.npmjs.com/package/ms/v/2.1.3
   vercel/ms
 
-[npm] mustache 4.2.0   |   MIT   |   L240
+[npm] mustache 4.2.0   |   MIT   |   L246
   前端
   mustache.js Authors <http://github.com/janl/mustache.js>
   https://www.npmjs.com/package/mustache/v/4.2.0
@@ -2726,173 +2818,179 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/number-flow/v/0.5.12
   https://github.com/barvian/number-flow
 
-[npm] object-assign 4.1.1   |   MIT   |   L241
+[npm] object-assign 4.1.1   |   MIT   |   L247
   前端
   Sindre Sorhus
   https://www.npmjs.com/package/object-assign/v/4.1.1
   sindresorhus/object-assign
 
-[npm] orderedmap 2.1.1   |   MIT   |   L242
+[npm] orderedmap 2.1.1   |   MIT   |   L248
   前端
   Marijn Haverbeke <marijn@haverbeke.berlin>
   https://www.npmjs.com/package/orderedmap/v/2.1.1
   https://github.com/marijnh/orderedmap
 
-[npm] p-finally 1.0.0   |   MIT   |   L241
+[npm] p-finally 1.0.0   |   MIT   |   L247
   前端
   Sindre Sorhus
   https://www.npmjs.com/package/p-finally/v/1.0.0
   sindresorhus/p-finally
 
-[npm] p-queue 6.6.2   |   MIT   |   L217
+[npm] p-queue 6.6.2   |   MIT   |   L220
   前端
   https://www.npmjs.com/package/p-queue/v/6.6.2
   sindresorhus/p-queue
 
-[npm] p-queue 9.3.5   |   MIT   |   L217
+[npm] p-queue 9.3.5   |   MIT   |   L220
   前端
   https://www.npmjs.com/package/p-queue/v/9.3.5
   sindresorhus/p-queue
 
-[npm] p-retry 7.1.1   |   MIT   |   L217
+[npm] p-retry 7.1.1   |   MIT   |   L220
   前端
   Sindre Sorhus
   https://www.npmjs.com/package/p-retry/v/7.1.1
   sindresorhus/p-retry
 
-[npm] p-timeout 3.2.0   |   MIT   |   L243
+[npm] p-timeout 3.2.0   |   MIT   |   L249
   前端
   Sindre Sorhus
   https://www.npmjs.com/package/p-timeout/v/3.2.0
   sindresorhus/p-timeout
 
-[npm] p-timeout 7.0.2   |   MIT   |   L217
+[npm] p-timeout 7.0.2   |   MIT   |   L220
   前端
   Sindre Sorhus
   https://www.npmjs.com/package/p-timeout/v/7.0.2
   sindresorhus/p-timeout
 
-[npm] papaparse 5.5.3   |   MIT   |   L244
+[npm] papaparse 5.5.3   |   MIT   |   L250
   前端
   Matthew Holt
   https://www.npmjs.com/package/papaparse/v/5.5.3
   https://github.com/mholt/PapaParse
 
-[npm] parse-entities 4.0.2   |   MIT   |   L245
+[npm] parse-entities 4.0.2   |   MIT   |   L251
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/parse-entities/v/4.0.2
   wooorm/parse-entities
+
+[npm] parse5 8.1.1   |   MIT   |   L252
+  前端
+  Ivan Nikulin <ifaaan@gmail.com> (https://github.com/inikulin)
+  https://www.npmjs.com/package/parse5/v/8.1.1
+  git://github.com/inikulin/parse5
 
 [npm] pdfjs-dist 4.10.38   |   Apache-2.0   |   L059
   前端
   https://www.npmjs.com/package/pdfjs-dist/v/4.10.38
   https://github.com/mozilla/pdf.js
 
-[npm] prop-types 15.8.1   |   MIT   |   L246
+[npm] prop-types 15.8.1   |   MIT   |   L253
   前端
   https://www.npmjs.com/package/prop-types/v/15.8.1
   facebook/prop-types
 
-[npm] property-information 7.1.0   |   MIT   |   L245
+[npm] property-information 7.1.0   |   MIT   |   L251
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/property-information/v/7.1.0
   wooorm/property-information
 
-[npm] prosemirror-changeset 2.5.0   |   MIT   |   L247
+[npm] prosemirror-changeset 2.5.0   |   MIT   |   L254
   前端
   https://www.npmjs.com/package/prosemirror-changeset/v/2.5.0
   https://code.haverbeke.berlin/prosemirror/prosemirror-changeset
 
-[npm] prosemirror-commands 1.7.3   |   MIT   |   L248
+[npm] prosemirror-commands 1.7.3   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-commands/v/1.7.3
   https://code.haverbeke.berlin/prosemirror/prosemirror-commands
 
-[npm] prosemirror-dropcursor 1.8.4   |   MIT   |   L248
+[npm] prosemirror-dropcursor 1.8.4   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-dropcursor/v/1.8.4
   https://code.haverbeke.berlin/prosemirror/prosemirror-dropcursor
 
-[npm] prosemirror-gapcursor 1.4.1   |   MIT   |   L248
+[npm] prosemirror-gapcursor 1.4.1   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-gapcursor/v/1.4.1
   git://github.com/prosemirror/prosemirror-gapcursor
 
-[npm] prosemirror-history 1.5.3   |   MIT   |   L248
+[npm] prosemirror-history 1.5.3   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-history/v/1.5.3
   https://code.haverbeke.berlin/prosemirror/prosemirror-history
 
-[npm] prosemirror-inputrules 1.7.0   |   MIT   |   L248
+[npm] prosemirror-inputrules 1.7.0   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-inputrules/v/1.7.0
   https://code.haverbeke.berlin/prosemirror/prosemirror-inputrules
 
-[npm] prosemirror-keymap 1.2.3   |   MIT   |   L248
+[npm] prosemirror-keymap 1.2.3   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-keymap/v/1.2.3
   git://github.com/prosemirror/prosemirror-keymap
 
-[npm] prosemirror-model 1.26.0   |   MIT   |   L248
+[npm] prosemirror-model 1.26.0   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-model/v/1.26.0
   https://code.haverbeke.berlin/prosemirror/prosemirror-model
 
-[npm] prosemirror-schema-list 1.6.1   |   MIT   |   L248
+[npm] prosemirror-schema-list 1.6.1   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-schema-list/v/1.6.1
   https://code.haverbeke.berlin/prosemirror/prosemirror-schema-list
 
-[npm] prosemirror-state 1.4.4   |   MIT   |   L248
+[npm] prosemirror-state 1.4.4   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-state/v/1.4.4
   git://github.com/prosemirror/prosemirror-state
 
-[npm] prosemirror-tables 1.8.5   |   MIT   |   L249
+[npm] prosemirror-tables 1.8.5   |   MIT   |   L256
   前端
   https://www.npmjs.com/package/prosemirror-tables/v/1.8.5
   https://github.com/ProseMirror/prosemirror-tables
 
-[npm] prosemirror-transform 1.13.1   |   MIT   |   L248
+[npm] prosemirror-transform 1.13.1   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-transform/v/1.13.1
   https://code.haverbeke.berlin/prosemirror/prosemirror-transform
 
-[npm] prosemirror-view 1.45.0   |   MIT   |   L248
+[npm] prosemirror-view 1.45.0   |   MIT   |   L255
   前端
   https://www.npmjs.com/package/prosemirror-view/v/1.45.0
   https://code.haverbeke.berlin/prosemirror/prosemirror-view
 
-[npm] react 19.2.6   |   MIT   |   L250
+[npm] react 19.2.6   |   MIT   |   L257
   前端
   https://www.npmjs.com/package/react/v/19.2.6
   https://github.com/facebook/react
 
-[npm] react-day-picker 9.14.0   |   MIT   |   L251
+[npm] react-day-picker 9.14.0   |   MIT   |   L258
   前端
   Giampaolo Bellavite <io@gpbl.dev>
   https://www.npmjs.com/package/react-day-picker/v/9.14.0
   https://github.com/gpbl/react-day-picker
 
-[npm] react-dom 19.2.6   |   MIT   |   L250
+[npm] react-dom 19.2.6   |   MIT   |   L257
   前端
   https://www.npmjs.com/package/react-dom/v/19.2.6
   https://github.com/facebook/react
 
-[npm] react-dropzone 14.4.1   |   MIT   |   L252
+[npm] react-dropzone 14.4.1   |   MIT   |   L259
   前端
   Param Aggarwal
   https://www.npmjs.com/package/react-dropzone/v/14.4.1
   https://github.com/react-dropzone/react-dropzone
 
-[npm] react-is 16.13.1   |   MIT   |   L253
+[npm] react-is 16.13.1   |   MIT   |   L260
   前端
   https://www.npmjs.com/package/react-is/v/16.13.1
   https://github.com/facebook/react
 
-[npm] react-markdown 10.1.0   |   MIT   |   L254
+[npm] react-markdown 10.1.0   |   MIT   |   L261
   前端
   Espen Hovlandsdal <espen@hovlandsdal.com>
   https://www.npmjs.com/package/react-markdown/v/10.1.0
@@ -2916,42 +3014,54 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/react-style-singleton/v/2.2.3
   https://github.com/theKashey/react-style-singleton
 
-[npm] remark-gfm 4.0.1   |   MIT   |   L212
+[npm] rehype-katex 7.0.1   |   MIT   |   L020
+  前端
+  Junyoung Choi <fluke8259@gmail.com> (https://rokt33r.github.io)
+  https://www.npmjs.com/package/rehype-katex/v/7.0.1
+  https://github.com/remarkjs/remark-math/tree/main/packages/rehype-katex
+
+[npm] remark-gfm 4.0.1   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/remark-gfm/v/4.0.1
   remarkjs/remark-gfm
 
-[npm] remark-parse 11.0.0   |   MIT   |   L255
+[npm] remark-math 6.0.0   |   MIT   |   L020
+  前端
+  Junyoung Choi <fluke8259@gmail.com> (https://rokt33r.github.io)
+  https://www.npmjs.com/package/remark-math/v/6.0.0
+  https://github.com/remarkjs/remark-math/tree/main/packages/remark-math
+
+[npm] remark-parse 11.0.0   |   MIT   |   L262
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/remark-parse/v/11.0.0
   https://github.com/remarkjs/remark/tree/main/packages/remark-parse
 
-[npm] remark-rehype 11.1.2   |   MIT   |   L212
+[npm] remark-rehype 11.1.2   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/remark-rehype/v/11.1.2
   remarkjs/remark-rehype
 
-[npm] remark-stringify 11.0.0   |   MIT   |   L255
+[npm] remark-stringify 11.0.0   |   MIT   |   L262
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/remark-stringify/v/11.0.0
   https://github.com/remarkjs/remark/tree/main/packages/remark-stringify
 
-[npm] rope-sequence 1.3.4   |   MIT   |   L256
+[npm] rope-sequence 1.3.4   |   MIT   |   L263
   前端
   Marijn Haverbeke <marijn@haverbeke.berlin>
   https://www.npmjs.com/package/rope-sequence/v/1.3.4
   https://github.com/marijnh/rope-sequence
 
-[npm] scheduler 0.27.0   |   MIT   |   L250
+[npm] scheduler 0.27.0   |   MIT   |   L257
   前端
   https://www.npmjs.com/package/scheduler/v/0.27.0
   https://github.com/facebook/react
 
-[npm] sonner 2.0.7   |   MIT   |   L257
+[npm] sonner 2.0.7   |   MIT   |   L264
   前端
   Emil Kowalski <e@emilkowal.ski>
   https://www.npmjs.com/package/sonner/v/2.0.7
@@ -2963,55 +3073,55 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/space-separated-tokens/v/2.0.2
   wooorm/space-separated-tokens
 
-[npm] stringify-entities 4.0.4   |   MIT   |   L232
+[npm] stringify-entities 4.0.4   |   MIT   |   L238
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/stringify-entities/v/4.0.4
   wooorm/stringify-entities
 
-[npm] style-to-js 1.1.21   |   MIT   |   L258
+[npm] style-to-js 1.1.21   |   MIT   |   L265
   前端
   Mark <mark@remarkablemark.org>
   https://www.npmjs.com/package/style-to-js/v/1.1.21
   https://github.com/remarkablemark/style-to-js
 
-[npm] style-to-object 1.0.14   |   MIT   |   L259
+[npm] style-to-object 1.0.14   |   MIT   |   L266
   前端
   Mark <mark@remarkablemark.org>
   https://www.npmjs.com/package/style-to-object/v/1.0.14
   https://github.com/remarkablemark/style-to-object
 
-[npm] tabbable 6.4.0   |   MIT   |   L260
+[npm] tabbable 6.4.0   |   MIT   |   L267
   前端
   David Clark
   https://www.npmjs.com/package/tabbable/v/6.4.0
   https://github.com/focus-trap/tabbable
 
-[npm] trim-lines 3.0.1   |   MIT   |   L232
+[npm] trim-lines 3.0.1   |   MIT   |   L238
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/trim-lines/v/3.0.1
   wooorm/trim-lines
 
-[npm] trough 2.2.0   |   MIT   |   L261
+[npm] trough 2.2.0   |   MIT   |   L268
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/trough/v/2.2.0
   wooorm/trough
 
-[npm] tslib 2.8.1   |   0BSD   |   L262
+[npm] tslib 2.8.1   |   0BSD   |   L269
   前端
   Microsoft Corp.
   https://www.npmjs.com/package/tslib/v/2.8.1
   https://github.com/Microsoft/tslib
 
-[npm] unified 11.0.5   |   MIT   |   L263
+[npm] unified 11.0.5   |   MIT   |   L270
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/unified/v/11.0.5
   unifiedjs/unified
 
-[npm] unist-util-is 6.0.1   |   MIT   |   L264
+[npm] unist-util-is 6.0.1   |   MIT   |   L271
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/unist-util-is/v/6.0.1
@@ -3022,6 +3132,12 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/unist-util-position/v/5.0.0
   syntax-tree/unist-util-position
+
+[npm] unist-util-remove-position 5.0.0   |   MIT   |   L208
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/unist-util-remove-position/v/5.0.0
+  syntax-tree/unist-util-remove-position
 
 [npm] unist-util-stringify-position 4.0.0   |   MIT   |   L208
   前端
@@ -3053,25 +3169,37 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/use-sidecar/v/1.1.3
   https://github.com/theKashey/use-sidecar
 
-[npm] vfile 6.0.3   |   MIT   |   L263
+[npm] vfile 6.0.3   |   MIT   |   L270
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/vfile/v/6.0.3
   vfile/vfile
 
-[npm] vfile-message 4.0.3   |   MIT   |   L212
+[npm] vfile-location 5.0.4   |   MIT   |   L213
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/vfile-location/v/5.0.4
+  vfile/vfile-location
+
+[npm] vfile-message 4.0.3   |   MIT   |   L213
   前端
   Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
   https://www.npmjs.com/package/vfile-message/v/4.0.3
   vfile/vfile-message
 
-[npm] w3c-keyname 2.2.8   |   MIT   |   L242
+[npm] w3c-keyname 2.2.8   |   MIT   |   L248
   前端
   Marijn Haverbeke <marijn@haverbeke.berlin>
   https://www.npmjs.com/package/w3c-keyname/v/2.2.8
   https://github.com/marijnh/w3c-keyname
 
-[npm] zod 4.6.7   |   MIT   |   L265
+[npm] web-namespaces 2.0.1   |   MIT   |   L208
+  前端
+  Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)
+  https://www.npmjs.com/package/web-namespaces/v/2.0.1
+  wooorm/web-namespaces
+
+[npm] zod 4.6.7   |   MIT   |   L272
   前端
   Colin McDonnell <zod@colinhacks.com>
   https://www.npmjs.com/package/zod/v/4.6.7
@@ -4680,24 +4808,26 @@ objc2-web-kit 0.3.2 · SPDX 标准文本补充 · https://raw.githubusercontent.
 @cfworker/json-schema 4.2.0 · SPDX 标准文本补充 · https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/MIT.txt
 js-tiktoken 1.0.21 · SPDX 标准文本补充 · https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/MIT.txt
 react-remove-scroll-bar 2.3.8 · SPDX 标准文本补充 · https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/MIT.txt
+rehype-katex 7.0.1 · SPDX 标准文本补充 · https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/MIT.txt
+remark-math 6.0.0 · SPDX 标准文本补充 · https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/MIT.txt
 
 MIT License
 
 Copyright (c) <year> <copyright holders>
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and 
-associated documentation files (the "Software"), to deal in the Software without restriction, including 
-without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell 
-copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the 
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
 following conditions:
 
-The above copyright notice and this permission notice shall be included in all copies or substantial 
+The above copyright notice and this permission notice shall be included in all copies or substantial
 portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT 
-LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO 
-EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER 
-IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
@@ -6358,7 +6488,7 @@ Mozilla Public License Version 2.0
     means any form of the work other than Source Code Form.
 
 1.7. "Larger Work"
-    means a work that combines Covered Software with other material, in 
+    means a work that combines Covered Software with other material, in
     a separate file or files, that is not Covered Software.
 
 1.8. "License"
@@ -7294,8 +7424,8 @@ SOFTWARE.
 
 ---
 
-This project contains portions of code and architectural concepts originally 
-derived from the "nipper" project (https://github.com/importcjj/nipper), 
+This project contains portions of code and architectural concepts originally
+derived from the "nipper" project (https://github.com/importcjj/nipper),
 developed by Chen Jiaju, licensed under the MIT License and the Apache License 2.0 (dual licensed).
 
 ------------------------------------------------------------------------------
@@ -10842,7 +10972,7 @@ Mozilla Public License Version 2.0
     means any form of the work other than Source Code Form.
 
 1.7. "Larger Work"
-    means a work that combines Covered Software with other material, in 
+    means a work that combines Covered Software with other material, in
     a separate file or files, that is not Covered Software.
 
 1.8. "License"
@@ -14653,6 +14783,7 @@ windows_x86_64_msvc 0.52.6 · license-mit
 @types/estree-jsx 1.0.5 · LICENSE
 @types/hast 3.0.4 · LICENSE
 @types/json-schema 7.0.15 · LICENSE
+@types/katex 0.16.8 · LICENSE
 @types/mdast 4.0.4 · LICENSE
 @types/ms 2.1.0 · LICENSE
 @types/react 19.2.15 · LICENSE
@@ -15416,6 +15547,7 @@ SOFTWARE.
 L208
 
 comma-separated-tokens 2.0.3 · license
+hast-util-parse-selector 4.0.0 · license
 hast-util-whitespace 3.0.0 · license
 is-alphabetical 2.0.1 · license
 is-alphanumerical 2.0.1 · license
@@ -15423,8 +15555,10 @@ is-decimal 2.0.1 · license
 is-hexadecimal 2.0.1 · license
 mdast-util-to-hast 13.2.1 · license
 space-separated-tokens 2.0.2 · license
+unist-util-remove-position 5.0.0 · license
 unist-util-stringify-position 4.0.0 · license
 unist-util-visit-parents 6.0.2 · license
+web-namespaces 2.0.1 · license
 zwitch 2.0.4 · license
 
 (The MIT License)
@@ -15453,6 +15587,35 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 L209
 
+commander 15.1.0 · LICENSE
+commander 8.3.0 · LICENSE
+
+(The MIT License)
+
+Copyright (c) 2011 TJ Holowaychuk <tj@vision-media.ca>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------
+L210
+
 csstype 3.2.3 · LICENSE
 
 Copyright (c) 2017-2018 Fredrik Nicol
@@ -15476,7 +15639,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L210
+L211
 
 date-fns 4.2.1 · LICENSE.md
 date-fns-jalali 4.1.0-0 · LICENSE.md
@@ -15504,7 +15667,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L211
+L212
 
 debug 4.4.3 · LICENSE
 
@@ -15529,10 +15692,14 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN 
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L212
+L213
 
 decode-named-character-reference 1.3.0 · license
+hast-util-from-html 2.1.0 · license
+hast-util-from-parse5 8.0.4 · license
 hast-util-to-jsx-runtime 2.3.6 · license
+hast-util-to-text 4.0.5 · license
+hastscript 9.0.3 · license
 markdown-table 3.0.4 · license
 mdast-util-find-and-replace 3.0.2 · license
 mdast-util-from-markdown 2.0.3 · license
@@ -15563,6 +15730,7 @@ micromark-util-symbol 2.0.1 · license
 micromark-util-types 2.0.2 · license
 remark-gfm 4.0.1 · license
 remark-rehype 11.1.2 · license
+vfile-location 5.0.4 · license
 vfile-message 4.0.3 · license
 
 (The MIT License)
@@ -15589,7 +15757,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L213
+L214
 
 dequal 2.0.3 · license
 
@@ -15616,7 +15784,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L214
+L215
 
 detect-node-es 1.1.0 · LICENSE
 
@@ -15643,7 +15811,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L215
+L216
 
 devlop 1.1.0 · license
 
@@ -15671,7 +15839,42 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L216
+L217
+
+diff 10.0.1 · LICENSE
+
+BSD 3-Clause License
+
+Copyright (c) 2009-2015, Kevin Decker <kpdecker@gmail.com>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+L218
 
 embla-carousel 8.6.0 · https://raw.githubusercontent.com/davidjerleke/embla-carousel/v8.6.0/LICENSE
 embla-carousel-react 8.6.0 · https://raw.githubusercontent.com/davidjerleke/embla-carousel/v8.6.0/LICENSE
@@ -15700,7 +15903,24 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L217
+L219
+
+entities 9.0.0 · LICENSE
+
+Copyright (c) Felix Böhm
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+THIS IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+L220
 
 escape-string-regexp 5.0.0 · license
 is-network-error 1.3.2 · license
@@ -15721,7 +15941,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L218
+L221
 
 esm-env 1.2.2 · LICENSE
 
@@ -15734,13 +15954,14 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L219
+L222
 
 estree-util-is-identifier-name 3.0.0 · license
 mdast-util-gfm-autolink-literal 2.0.1 · license
 mdast-util-gfm-strikethrough 2.0.0 · license
 mdast-util-gfm-table 2.0.0 · license
 mdast-util-gfm-task-list-item 2.0.0 · license
+mdast-util-math 3.0.0 · license
 mdast-util-mdx-expression 2.0.1 · license
 mdast-util-mdx-jsx 3.2.0 · license
 mdast-util-mdxjs-esm 2.0.1 · license
@@ -15749,6 +15970,7 @@ micromark-extension-gfm-autolink-literal 2.1.0 · license
 micromark-extension-gfm-strikethrough 2.1.0 · license
 micromark-extension-gfm-tagfilter 2.0.0 · license
 micromark-extension-gfm-task-list-item 2.1.0 · license
+micromark-extension-math 3.1.0 · license
 
 (The MIT License)
 
@@ -15774,7 +15996,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L220
+L223
 
 eventemitter3 4.0.7 · LICENSE
 eventemitter3 5.0.4 · LICENSE
@@ -15802,7 +16024,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L221
+L224
 
 eventsource-parser 4.1.4 · LICENSE
 
@@ -15829,7 +16051,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L222
+L225
 
 extend 3.0.2 · LICENSE
 
@@ -15857,7 +16079,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L223
+L226
 
 fflate 0.8.2 · LICENSE
 
@@ -15884,7 +16106,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L224
+L227
 
 file-selector 2.1.2 · LICENSE
 
@@ -15911,7 +16133,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L225
+L228
 
 framer-motion 12.43.0 · LICENSE.md
 
@@ -15938,7 +16160,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L226
+L229
 
 get-nonce 1.0.1 · LICENSE
 
@@ -15965,7 +16187,56 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L227
+L230
+
+hast-util-from-dom 5.0.1 · license
+
+(ISC License)
+
+Copyright (c) Keith McKnight <keith@mcknig.ht>
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+------------------------------------------------------------------------------
+L231
+
+hast-util-from-html-isomorphic 2.0.0 · license
+
+(The MIT License)
+
+Copyright (c) 2023 Remco Haszing <remcohaszing@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------
+L232
 
 html-url-attributes 3.0.1 · license
 
@@ -15992,7 +16263,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L228
+L233
 
 inline-style-parser 0.2.7 · LICENSE
 
@@ -16007,7 +16278,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L229
+L234
 
 js-tokens 4.0.0 · LICENSE
 
@@ -16034,7 +16305,35 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L230
+L235
+
+katex 0.16.47 · LICENSE
+katex 0.19.4 · LICENSE
+
+The MIT License (MIT)
+
+Copyright (c) 2013-2020 Khan Academy and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+L236
 
 langsmith 0.16.2 · LICENSE
 
@@ -16047,7 +16346,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L231
+L237
 
 linkifyjs 4.4.0 · LICENSE
 
@@ -16072,7 +16371,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L232
+L238
 
 longest-streak 3.1.0 · license
 stringify-entities 4.0.4 · license
@@ -16102,7 +16401,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L233
+L239
 
 loose-envify 1.4.0 · LICENSE
 
@@ -16129,7 +16428,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L234
+L240
 
 lucide-react 0.562.0 · LICENSE
 
@@ -16174,7 +16473,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L235
+L241
 
 marked 17.0.6 · LICENSE.md
 
@@ -16224,7 +16523,7 @@ Redistribution and use in source and binary forms, with or without modification,
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 
 ------------------------------------------------------------------------------
-L236
+L242
 
 mdast-util-phrasing 4.1.0 · license
 
@@ -16253,7 +16552,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L237
+L243
 
 micromark-extension-gfm-footnote 2.1.0 · license
 
@@ -16281,7 +16580,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L238
+L244
 
 motion 12.43.0 · LICENSE.md
 motion-dom 12.43.0 · LICENSE.md
@@ -16310,7 +16609,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L239
+L245
 
 ms 2.1.3 · license.md
 
@@ -16337,7 +16636,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L240
+L246
 
 mustache 4.2.0 · LICENSE
 
@@ -16354,7 +16653,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L241
+L247
 
 object-assign 4.1.1 · license
 p-finally 1.0.0 · license
@@ -16382,7 +16681,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L242
+L248
 
 orderedmap 2.1.1 · LICENSE
 w3c-keyname 2.2.8 · LICENSE
@@ -16408,7 +16707,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L243
+L249
 
 p-timeout 3.2.0 · license
 
@@ -16423,7 +16722,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L244
+L250
 
 papaparse 5.5.3 · LICENSE
 
@@ -16449,7 +16748,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L245
+L251
 
 parse-entities 4.0.2 · license
 property-information 7.1.0 · license
@@ -16478,7 +16777,32 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L246
+L252
+
+parse5 8.1.1 · LICENSE
+
+Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------------
+L253
 
 prop-types 15.8.1 · LICENSE
 
@@ -16505,7 +16829,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L247
+L254
 
 prosemirror-changeset 2.5.0 · LICENSE
 
@@ -16530,7 +16854,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L248
+L255
 
 prosemirror-commands 1.7.3 · LICENSE
 prosemirror-dropcursor 1.8.4 · LICENSE
@@ -16565,7 +16889,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L249
+L256
 
 prosemirror-tables 1.8.5 · LICENSE
 
@@ -16590,7 +16914,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L250
+L257
 
 react 19.2.6 · LICENSE
 react-dom 19.2.6 · LICENSE
@@ -16619,7 +16943,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L251
+L258
 
 react-day-picker 9.14.0 · LICENSE
 
@@ -16646,7 +16970,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L252
+L259
 
 react-dropzone 14.4.1 · LICENSE
 
@@ -16673,7 +16997,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L253
+L260
 
 react-is 16.13.1 · LICENSE
 
@@ -16700,7 +17024,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L254
+L261
 
 react-markdown 10.1.0 · license
 
@@ -16727,7 +17051,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L255
+L262
 
 remark-parse 11.0.0 · license
 remark-stringify 11.0.0 · license
@@ -16755,7 +17079,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L256
+L263
 
 rope-sequence 1.3.4 · LICENSE
 
@@ -16780,7 +17104,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L257
+L264
 
 sonner 2.0.7 · LICENSE.md
 
@@ -16807,7 +17131,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L258
+L265
 
 style-to-js 1.1.21 · LICENSE
 
@@ -16835,7 +17159,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L259
+L266
 
 style-to-object 1.0.14 · LICENSE
 
@@ -16863,7 +17187,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L260
+L267
 
 tabbable 6.4.0 · LICENSE
 
@@ -16890,7 +17214,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------------
-L261
+L268
 
 trough 2.2.0 · license
 
@@ -16917,7 +17241,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L262
+L269
 
 tslib 2.8.1 · LICENSE.txt
 
@@ -16935,7 +17259,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-L263
+L270
 
 unified 11.0.5 · license
 vfile 6.0.3 · license
@@ -16963,7 +17287,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L264
+L271
 
 unist-util-is 6.0.1 · license
 
@@ -16991,7 +17315,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-L265
+L272
 
 zod 4.6.7 · LICENSE
 

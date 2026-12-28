@@ -1,0 +1,344 @@
+body .shell .dockAI8 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--paper);
+  border-left: 1px solid var(--divider);
+  color: var(--ink);
+  container: assistant8 / inline-size;
+  animation: reveal8 0.23s ease-out;
+}
+.aiTop8 {
+  height: 57px;
+  flex: none;
+  padding: 0 12px 0 18px;
+  background: var(--frame);
+  border-bottom: 1px solid var(--divider);
+  gap: 4px;
+}
+.aiTop8 strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.aiTop8 .titleDrag {
+  height: 94%;
+}
+body .shell .dockAI8 .ra-inner,
+.dockAI8 .desk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: none;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  gap: 0;
+  overflow: auto;
+}
+.dockAI8 .desk {
+  width: 100%;
+  max-width: 920px;
+  align-self: center;
+  padding: 0 15px 14px;
+  overflow: auto;
+}
+.dockAI8 .deskTabs {
+  gap: 4px;
+  min-height: 50px;
+  flex: none;
+  font-size: 13px;
+  color: var(--quiet);
+  border-bottom: 1px solid var(--divider);
+}
+.dockAI8 .deskTabs .seg8 {
+  background: none;
+}
+.dockAI8 .deskTabs .seg8 button {
+  padding: 5px 9px;
+}
+.dockAI8 .chatThread {
+  position: relative;
+  min-height: 45px;
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 9px;
+  scrollbar-width: thin;
+}
+.dockAI8 .turn {
+  margin: 0 0 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dockAI8 .turn .answer7,
+.dockAI8 .answer7 p {
+  font-size: 15px;
+  color: var(--body7);
+  line-height: 1.78;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.dockAI8 .answer7 :is(img, pre, .katex-display) {
+  max-width: 100%;
+  overflow: auto;
+}
+.dockAI8 .answer7 pre {
+  background: var(--weak);
+  padding: 12px;
+  border-radius: 7px;
+}
+.dockAI8 .turn footer,
+.replyFoot7,
+.dockAI8 .replyFoot7 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dockAI8 .entry7 {
+  padding: 28px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.dockAI8 .entry7 :is(.orbit7, p, small) {
+  display: none;
+}
+.dockAI8 .intro8 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 8vh 6px 0;
+  gap: 18px;
+  font-size: 18px;
+}
+.intro8 button,
+.result8 button,
+.source8,
+.threads8 button {
+  color: var(--brand7);
+  font-size: 13px;
+}
+.result8 {
+  flex-wrap: wrap;
+}
+.result8 button {
+  background: var(--weak);
+}
+.dockAI8 .agentInput {
+  flex: none;
+  position: relative;
+  margin: 5px 0 0;
+  border-radius: 17px;
+  background: var(--weak);
+  padding: 10px 12px 9px;
+  border: 1px solid var(--divider);
+  transition: border-color 0.18s;
+  max-height: 58vh;
+  overflow: auto;
+}
+.dockAI8 .agentInput:focus-within {
+  border-color: color-mix(in srgb, var(--brand7) 36%, var(--divider));
+}
+.dockAI8 .agentInput textarea {
+  width: 100%;
+  resize: none;
+  padding: 9px 4px;
+  line-height: 1.6;
+  font-size: 14px;
+  min-height: 57px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.dockAI8 .composerActions71 {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  min-height: 33px;
+}
+.dockAI8 .composerActions71 :is(button.icon, .toolsChip71) {
+  padding: 5px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  width: 28px;
+  height: 30px;
+  color: var(--quiet);
+  font-size: 0;
+}
+.dockAI8 .composerActions71 button:hover {
+  background: var(--selected7);
+  color: var(--brand7);
+}
+.dockAI8 .composerActions71 .send7 {
+  border-radius: 50% !important;
+  height: 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+}
+.dockAI8 .composerModel71 {
+  display: flex;
+  max-width: min(54%, 250px);
+  align-items: center;
+  min-width: 0;
+  gap: 3px;
+}
+.dockAI8 .composerModel71 :is(.ros-trigger, button) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px;
+  background: transparent !important;
+  border: none !important;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 13px;
+}
+.dockAI8 .composerModel71 > * {
+  min-width: 0;
+}
+.refs8 {
+  gap: 4px;
+  flex-wrap: wrap;
+  max-height: 92px;
+  overflow: auto;
+}
+.refs8 button,
+.ref8 button {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--brand7);
+  min-height: 25px;
+  font-size: 12px;
+  padding: 4px 6px;
+  line-height: 1.35;
+}
+.refs8 button svg {
+  width: 14px !important;
+  height: 14px !important;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+.ref8 {
+  border-radius: 6px;
+  max-width: min(92%, 230px);
+  gap: 0;
+}
+.ref8 button + button {
+  flex: none;
+  padding: 3px;
+}
+.dockAI8 .picker8 {
+  position: relative;
+  max-height: 195px;
+  border: 1px solid var(--divider);
+  margin: 7px auto;
+}
+.dockAI8 .picker8 button {
+  flex-shrink: 0;
+}
+.dockAI8 .review8 {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  gap: 14px;
+  padding: 16px;
+  background: var(--paper);
+  animation: reveal8 0.2s ease-out;
+}
+.review8 pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.review8 .scroll8 {
+  padding: 5px;
+}
+.review8 h4 {
+  margin: 10px 0 8px;
+  font-size: 15px;
+}
+.hunk8 {
+  border-bottom: 1px solid var(--divider);
+  padding: 10px 0;
+}
+.hunk8 .bar8 {
+  margin: 9px 0 0;
+}
+.hunk8.rejected8 .diff8 {
+  opacity: 0.46;
+}
+.diff8 {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.diff8 del,
+.diff8 ins {
+  padding: 2px 0;
+  background: #d376702d;
+  color: inherit;
+}
+.diff8 ins {
+  background: #71b49540;
+  text-decoration: none;
+}
+.threads8 {
+  padding: 14px 0;
+}
+.threads8 h4 {
+  margin: 10px 5px;
+}
+.threads8 .grow {
+  display: block;
+  text-align: left;
+}
+.dockAI8 .notice {
+  flex: none;
+  max-height: 110px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@container assistant8 (width<460px) {
+  .dockAI8 .desk {
+    padding: 0 9px 9px;
+  }
+  .dockAI8 .deskTabs .seg8 button {
+    padding: 4px 6px;
+  }
+  .dockAI8 .deskTabs .crop {
+    display: none;
+  }
+  .dockAI8 .agentInput {
+    padding: 8px;
+  }
+  .dockAI8 .composerModel71 {
+    max-width: 100px;
+  }
+  .dockAI8 .composerActions71 {
+    gap: 1px;
+  }
+  .dockAI8 .composerActions71 button.icon {
+    width: 24px;
+  }
+  .dockAI8 .chatThread {
+    padding: 12px 6px;
+  }
+}

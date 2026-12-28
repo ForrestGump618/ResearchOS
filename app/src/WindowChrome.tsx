@@ -33,7 +33,7 @@ export function installChrome(
     const el = e.target;
     return (
       el instanceof Element &&
-      el.closest(".topbar,.loading,.shell>.rail") &&
+      el.closest(".topbar,.aiTop8,.loading,.shell>.rail") &&
       !el.closest(
         "button, a, input, textarea, label,select,[role=button],[role=combobox],[contenteditable=true],.popover,.windowButtons,.ros-menu,.projectList,.switch:not(.arrows)",
       )

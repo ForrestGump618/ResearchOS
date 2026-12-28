@@ -1,3 +1,8 @@
+import { editors8 } from "../edit8";
+import { useReview8, protected8, ActionMode } from "./review8";
+import { useContext8 } from "./context8";
+import { modeAllowed } from "./graph";
+import { MessageSquarePlus } from "lucide-react";
 import { Sequence } from "../Signals";
 import { useConversation } from "./Conversation";
 import { allowed, audit } from "./runtime";
@@ -44,6 +49,7 @@ import {
 } from "./engine";
 import { Glyph, Pop } from "../ui";
 type Props = {
+  onBusy?: (v: boolean) => void;
   settings?: () => void;
   a: Actions;
   project?: Item;
@@ -76,6 +82,7 @@ const readStore = (k: string) => {
   }
 };
 export function Desk({
+  onBusy,
   settings,
   a,
   target,
@@ -90,6 +97,8 @@ export function Desk({
   const rows = a.items.filter(
     (x) => !project || x.projectId === project.id || x.id === project.id,
   );
+  const [action, act] = useState<ActionMode>("执行");
+  const guard = useReview8(a);
   const [editing, editStep] = useState(-1);
   const [expanded, expand] = useState(false);
   const [retry, again] = useState(false);
@@ -166,7 +175,6 @@ export function Desk({
     assign([]);
   }
   function jump(x: Item) {
-    close();
     a.open(x);
   }
   function addTool(n: string) {
@@ -197,7 +205,11 @@ export function Desk({
   }
   function component(k: string) {
     const setVal = (v: any) => options({ ...opts, [k]: v });
-    if (["rev", "projectRev", "sourceRev"].includes(k)) return null;
+    if (
+      ["rev", "projectRev", "sourceRev"].includes(k) &&
+      !(form === "document_version" && k === "sourceRev")
+    )
+      return null;
     const u = opts[k] ?? "";
     const selects: Record<string, string[]> = {
       design: ["unknown", "independent", "paired"],
@@ -213,6 +225,9 @@ export function Desk({
         "idea",
         "paper",
         "experiment",
+        "sample",
+        "reference",
+        "sourcefile",
         "method",
       ],
       view: [
@@ -224,7 +239,15 @@ export function Desk({
         "记录",
         "资产库",
         "时间轴",
-        "甘特图",
+        "时间线",
+        "今日",
+        "项目",
+        "文献",
+        "实验",
+        "数据",
+        "写作",
+        "日历",
+        "方法",
       ],
     };
     const targets = ["id", "source", "project"].includes(k);
@@ -330,7 +353,7 @@ export function Desk({
             value={u}
             onChange={(e) =>
               setVal(
-                ["lead", "count", "page"].includes(k)
+                ["lead", "count", "page", "sourceRev"].includes(k)
                   ? Number(e.target.value)
                   : e.target.value,
               )
@@ -349,6 +372,8 @@ export function Desk({
       const steps = calls.length
         ? calls
         : localPlan(value, rows, chosen, project);
+      if (steps.some((c) => !modeAllowed(action, c.name)))
+        throw Error("请切换工作模式");
       allowed(steps, a.ws);
       audit(a.ws, "本机工具", steps.map((t) => safeName(t.name)).join("、"));
       const b = await prepare(steps, a.items, project, token.signal, progress);
@@ -391,7 +416,6 @@ export function Desk({
   function effect(b: Batch) {
     for (const e of b.effects) {
       if (e.show) {
-        close();
         a.view?.(e.show.view, e.show.date);
       }
       if (e.open) {
@@ -454,6 +478,12 @@ export function Desk({
         a.ws,
       );
       valid(batch, a.items);
+      if (action === "询问") throw Error("询问模式仅可阅读");
+      for (const x of changes)
+        protected8(
+          a.items.find((t) => t.id === x.id),
+          x,
+        );
       used.current = true;
       lock(true);
       record(entry);
@@ -482,7 +512,24 @@ export function Desk({
     localStorage.setItem(key + ".mem", JSON.stringify(list));
     remember(list);
   };
+  const ctx = useContext8(
+    a,
+    project,
+    chosen,
+    pdf,
+    q,
+    change,
+    () => {
+      bind("");
+      reset();
+    },
+    saving,
+    action,
+  );
   const chat = useConversation(
+    action,
+    ctx,
+    guard,
     a,
     project,
     chosen,
@@ -497,7 +544,45 @@ export function Desk({
       valid(batch, a.items);
       for (let i = 0; i < calls.length; i += 32)
         allowed(calls.slice(i, i + 32), a.ws);
-      const changes = batch.changes;
+      if (action === "询问") throw Error("本轮仅可阅读");
+      let changes = batch.changes;
+      const lookup = (x: Item) => a.items.find((t) => t.id === x.id);
+      for (const x of changes) protected8(lookup(x), x);
+      if (
+        changes.length &&
+        (action === "建议" ||
+          changes.some((x) => {
+            const old = lookup(x);
+            return (
+              !!old &&
+              (x.deleted ||
+                x.archived ||
+                x.body !== old.body ||
+                x.title !== old.title ||
+                old.kind === "reference" ||
+                old.kind === "paper")
+            );
+          }))
+      ) {
+        changes = await guard.propose(changes, signal);
+        signal.throwIfAborted();
+      }
+      for (const x of changes) {
+        const ed = editors8.get(x.id);
+        if (ed && (await ed.flush()).rev !== x.rev)
+          throw Error("原文已变化，请重新审阅");
+      }
+      signal.throwIfAborted();
+      changes = changes.map((x) => ({
+        ...x,
+        aiChange8: {
+          job: batch.id,
+          at: Date.now(),
+          mode: action,
+          tools: calls.map((c) => c.name),
+        },
+      }));
+
       const lines: string[] = [];
       if (changes.length) {
         lock(true);
@@ -508,8 +593,8 @@ export function Desk({
             batch.id,
             batch.expected,
           );
-          const verified = a.verify?.(changes) || [];
-          if (verified.length !== changes.length)
+          const verified = a.verify?.(changes.filter((x) => !x.deleted)) || [];
+          if (verified.length !== changes.filter((x) => !x.deleted).length)
             throw Error("请在操作历史核对结果");
           record({
             id: batch.id,
@@ -532,6 +617,30 @@ export function Desk({
     settings,
   );
 
+  useEffect(() => {
+    bind(target?.id || "");
+    if (
+      !chat.pending &&
+      initial &&
+      initial !== "@pending-automation" &&
+      !offered?.length
+    ) {
+      mode("任务");
+      change(initial);
+    }
+  }, [target?.id, a.launch8]);
+  useEffect(() => {
+    onBusy?.(chat.pending || saving || !!guard.view);
+  }, [chat.pending, saving, !!guard.view]);
+  const priorLaunch = useRef(a.launch8);
+  useEffect(() => {
+    if (priorLaunch.current === a.launch8) return;
+    priorLaunch.current = a.launch8;
+    if (offered?.length && !chat.pending) {
+      mode("任务");
+      void preview("", offered);
+    }
+  }, [a.launch8]);
   const submit = () =>
     saving
       ? undefined
@@ -558,8 +667,34 @@ export function Desk({
         }
       }}
     >
+      {guard.view}
       <div className="row deskTabs">
+        <button
+          className="icon"
+          disabled={chat.pending}
+          title="新建会话"
+          aria-label="新建会话"
+          onClick={() => {
+            chat.fresh();
+            change("");
+            mode("任务");
+          }}
+        >
+          <MessageSquarePlus />
+        </button>
         <span className="crop grow">{project?.title || "工作区"}</span>
+        <div className="seg8">
+          {(["询问", "建议", "执行"] as const).map((s) => (
+            <button
+              key={s}
+              aria-pressed={s === action}
+              disabled={chat.pending || saving || !!batch || !!pending.length}
+              onClick={() => act(s)}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
         {stage !== "任务" && (
           <button onClick={() => mode("任务")}>返回对话</button>
         )}
@@ -590,30 +725,29 @@ export function Desk({
           {!batch && !form && (
             <div className="agentInput">
               {!chat.pending && chat.attachment}
-              {!chat.pending && chosen && (
-                <button
-                  className="bound"
-                  onClick={() => {
-                    bind("");
-                    reset();
-                  }}
-                >
-                  <Glyph kind={chosen.kind} />
-                  {chosen.title} · v{chosen.rev}
-                  <X size={14} />
-                </button>
-              )}
+              {!chat.pending && ctx.bar}
               <textarea
                 aria-label="任务描述"
                 ref={composer}
                 rows={2}
                 placeholder={
-                  chat.pending ? "补充要求或调整方向…" : "提问或安排任务…"
+                  chat.pending
+                    ? "补充要求或调整方向…"
+                    : "输入需求，使用 / 调用技能，@ 添加科研资料……"
                 }
                 value={q}
                 disabled={saving}
                 data-focus
-                onChange={(e) => change(e.target.value)}
+                onPaste={(e) => {
+                  if (!chat.pending && e.clipboardData.files.length) {
+                    e.preventDefault();
+                    void chat.paste(Array.from(e.clipboardData.files));
+                  }
+                }}
+                onChange={(e) => {
+                  change(e.target.value);
+                  ctx.trigger(e.target.value);
+                }}
                 onKeyDown={(e) => {
                   if (
                     e.key === "Enter" &&
@@ -673,6 +807,7 @@ export function Desk({
                         </div>
                       )}
                     </Pop>
+                    {ctx.buttons}
                     <button
                       aria-label="选择工具"
                       title="选择工具"
@@ -747,16 +882,18 @@ export function Desk({
               <Command.Input autoFocus placeholder="查找动作，例如「图版」" />
               <Command.List>
                 <Command.Empty>没有匹配项</Command.Empty>
-                {tools.map((t) => (
-                  <Command.Item
-                    key={t.name}
-                    value={t.name + " " + t.description}
-                    onSelect={() => addTool(t.name)}
-                  >
-                    {t.description}
-                    <small>{side(t.name)}</small>
-                  </Command.Item>
-                ))}
+                {tools
+                  .filter((t) => modeAllowed(action, t.name))
+                  .map((t) => (
+                    <Command.Item
+                      key={t.name}
+                      value={t.name + " " + t.description}
+                      onSelect={() => addTool(t.name)}
+                    >
+                      {t.description}
+                      <small>{side(t.name)}</small>
+                    </Command.Item>
+                  ))}
               </Command.List>
             </Command>
           )}
@@ -1018,7 +1155,7 @@ export function Desk({
         </>
       ) : stage === "历史" ? (
         <>
-          {!suspended.length && !jobs.length && <p>还没有保存的计划</p>}
+          {chat.history8(() => mode("任务"))}
           {suspended.map((t) => (
             <div className="cmdRow" key={t.id}>
               <Pause size={15} />

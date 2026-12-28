@@ -70,7 +70,11 @@ function flattenOutline(items: any[], depth = 0): Outline[] {
   ]);
 }
 const palette = ["#e9cb68", "#8cbcac", "#9dbade"];
-function Room({
+function InlineReader({children,cls}:{children:React.ReactNode,cls?:string,label:string,onClose:()=>void}){
+ return <div className={"modal embedded8 "+cls}>{children}</div>
+}
+export function Room({
+  embedded=false,
   x,
   file,
   a,
@@ -79,7 +83,8 @@ function Room({
   handoff,
   change,
   close,
-}: Props & { close: () => void }) {
+}: Props & { close: () => void,embedded?:boolean }) {
+  const Container=embedded?InlineReader:Modal
   const jumping =
     a.reading?.id === x.id && a.reading.hash === file.hash ? a.reading.page : 0;
   const storage = "paper41." + a.ws + "." + file.hash;
@@ -244,7 +249,7 @@ function Room({
             quote,
           ].join("\n\n")
         : "";
-    close();
+    if(!embedded)close();
     handoff(q, { mode, page, hash: file.hash, quote });
   }
   function persist(next: Mark[]) {
@@ -465,7 +470,7 @@ function Room({
   };
   const toggled = (t: string) => show(side === t ? "" : t);
   return (
-    <Modal
+    <Container
       cls={"pdfReader readingRoom" + (full ? " fullPage" : "")}
       label="阅读 PDF"
       onClose={closeReader}
@@ -848,7 +853,8 @@ function Room({
                   >
                     汇总全文批注
                   </button>
-                  {lock ? (
+                  {embedded&&quote&&<div className="bar8">{["随手记","实验计划","论文引用"].map((s,i)=><button key={s} className="btn" onClick={()=>a.create(["idea","task","paper"][i],{title:s+" · "+x.title.slice(0,38),projectId:x.projectId,body:quote+"\\n\\n"+x.title+" · 第 "+page+" 页",activity:i===1?"实验":undefined,origin:{id:x.id,kind:x.kind,title:x.title,rev:x.rev},quote})}>{s}</button>)}</div>}
+            {lock ? (
                     <p>当前仅使用本地工具</p>
                   ) : (
                     <>
@@ -997,6 +1003,6 @@ function Room({
           </aside>
         )}
       </div>
-    </Modal>
+    </Container>
   );
 }

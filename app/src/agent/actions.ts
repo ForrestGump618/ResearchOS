@@ -1,3 +1,4 @@
+import {setPhase,isExperiment} from "../studio"
 import {nextRun,taskOnly} from "../results";
 import { addTags, connectRecord, sourceUrl } from "../relations";
 import { related } from "../tasks";
@@ -39,6 +40,11 @@ type Schema = Record<string, [string, string[], string[]]>;
 const id = ["id", "rev"];
 export const extra: Schema = {
   ...labTools,
+  document_read:["分页读取 Markdown 正文，每页 3600 字",id,["page"]],
+  document_revise:["生成全文修订提案，body 为完整 Markdown 正文，保留未修改内容",id.concat("body"),[]],
+  document_version:["读取指定历史版本的正文，sourceRev 为历史版本",id.concat("sourceRev"),["page"]],
+  experiment_stage:["更新实验的看板状态，title 为状态名",id.concat("title"),[]],
+  method_template:["基于方法新建模板并固定来源版本",id.concat("title"),[]],
   publication_search:["检索公开文献，query 仅限公开检索词，不发送用户文件或身份信息。provider 为 PubMed、AI4S 或临床证据。page 从1开始",["query"],["provider","page"]],
   research_index:["列出范围内课题和资产的真实 ID、版本与类型，按标题过滤",[],["query","kind"]],
   explore_open:["打开探索，准备检索。provider 选 PubMed、AI4S 或临床证据",["query"],["provider"]],
@@ -93,7 +99,7 @@ export const extra: Schema = {
   workspace_overview: ["工作区概览", [], []],
   record_read: ["读取记录与附件信息", id, []],
   record_open: ["打开指定记录", id, []],
-  view_open: ["切换视图：日、周、月、年、状态、清单、记录、资产库、探索、甘特图、总览、文献、数据集、论文、方法、讨论、设置、回收站、草稿", ["view"], ["date"]],
+  view_open: ["切换视图：日、周、月、年、状态、清单、记录、数据、探索、今日、项目、实验、写作、时间线、总览、文献、数据集、论文、方法、讨论、设置、回收站、草稿", ["view"], ["date"]],
   calendar_list: ["查看当天安排", ["date"], []],
   calendar_free: ["查找当天空档", ["date"], []],
   calendar_repeat: ["按周重复日程", id.concat("count"), []],
@@ -135,7 +141,7 @@ export const extra: Schema = {
   asset_list: ["检索附件", [], ["query"]],
 };
 export const reads = new Set([
-  ...labReads,"research_index","publication_search",
+  ...labReads,"document_read","document_version","research_index","publication_search",
   "tag_list",
   "gantt_list",
   "pdf_read",
@@ -287,7 +293,7 @@ export async function extended(
         "记录",
         "资产库",
         "时间轴",
-        "甘特图","清单","探索","总览","文献","数据集","论文","讨论","方法","看板","设置","回收站","草稿",
+        "甘特图","时间线","今日","项目","实验","写作","数据","日历","清单","探索","总览","文献","数据集","论文","讨论","方法","看板","设置","回收站","草稿",
       ].includes(v.view)
     )
       throw Error("视图名称无效");
@@ -495,6 +501,21 @@ export async function extended(
       restricted: !!x.restricted || group.some((t) => t.restricted),
     });
   }
+  if(n==="document_read"||n==="document_version"){
+    const t=n==="document_read"?x:(await history?.(x.id))?.find(t=>t.rev===v.sourceRev&&t.projectId===x.projectId&&t.id===x.id&&!t.deleted&&!restricted(t,all))
+    if(!t)throw Error("该版本不可用")
+    const page=v.page??1,pages=Math.max(1,Math.ceil(t.body.length/3600))
+    if(!Number.isSafeInteger(page)||page<1||page>pages)throw Error("请核对页码")
+    return data({...short(t),page,pages,body:t.body.slice(3600*(page-1),3600*page),at:t.updatedAt})
+  }
+  if(n==="document_revise"&&["paper","note","task","meeting","method","idea","question","reference"].includes(x.kind)){
+    if(!v.body.trim()||frozen(x))throw Error("请保留原始记录")
+    return rows({...x,body:v.body})
+  }
+  if(n==="experiment_stage"&&isExperiment(x)&&!frozen(x)&&v.title.trim().length<=25){
+    return rows({...x,...setPhase(v.title.trim())})
+  }
+  if(n==="method_template"&&same("method"))return rows({...makeItem("method",v.title.trim(),x.projectId),template8:true,body:x.body,origin:refOf(x),restricted:restricted(x,all)})
   if (n === "record_open") return { open: x.id };
   if (n === "record_read")
     return data({
@@ -827,6 +848,7 @@ export async function extended(
       kind: "task",
       body: x.body,
       methodId: x.id,
+      activity:"实验",methodVersion:refOf(x),methodBody:x.body,
       origin: refOf(x),
     });
   if (n === "delivery_follow" && same("delivery"))

@@ -1,6 +1,12 @@
 import type { Item } from "./model";
 export type Actions = {
   avatar?: string;
+  screen8?:string;
+  launch8?:number;
+  undo8?:(id:string)=>Promise<void>;
+  switch8?:(id:string)=>void;
+  detach8?:(id?:string,ai?:boolean)=>void;
+  reveal8?:()=>void;
   items: Item[];
   projects: Item[];
   open: (x: Item) => void;

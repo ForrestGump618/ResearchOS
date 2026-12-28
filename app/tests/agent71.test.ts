@@ -191,12 +191,16 @@ it("only approved MCP tools are callable and identical arguments cannot be repla
       },
     ]),
   );
-  const s = services("A", undefined, [], () => {});
+  const confirm=vi.fn(async()=>undefined)
+  const s = services("A", undefined, [], () => {},undefined,undefined,confirm);
   const op = {
     name: "connector_run",
     arguments: { id: "C1", input: '{"term":"example"}' },
   };
+  await expect(services("A",undefined,[],()=>{}).run(op)).rejects.toThrow(/授权/)
+  expect(send).not.toHaveBeenCalled()
   await expect(s.run(op)).resolves.toEqual(["ok"]);
+  expect(confirm).toHaveBeenCalledTimes(1)
   await expect(s.run(op)).rejects.toThrow(/已发送/);
   await expect(
     s.run({ name: "connector_info", arguments: { id: "C2" } }),

@@ -39,8 +39,7 @@ export function connectRecord(x: Item, t: Item) {
   if (
     x.projectId !== t.projectId ||
     x.id === t.id ||
-    t.deleted ||
-    t.kind === "sample"
+    t.deleted
   )
     throw Error("请选择同一项目中的其他记录");
   return {

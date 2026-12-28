@@ -498,7 +498,7 @@ function Providers({ ws }: { ws: string }) {
         </label>
         <label className="row">
           <input
-            type="checkbox"
+            type="checkbox" role="switch"
             checked={!!p.textOnly}
             onChange={(e) => edit({ ...p, textOnly: e.target.checked })}
           />
@@ -693,7 +693,7 @@ export function Connections({
                 <div key={t.name}>
                   <label className="row">
                     <input
-                      type="checkbox"
+                      type="checkbox" role="switch"
                       checked={!!t.allow}
                       onChange={() =>
                         savePorts(
@@ -821,14 +821,14 @@ export function Connections({
         <>
           <label className="row">
             <input
-              type="checkbox"
+              type="checkbox" role="switch"
               checked={memory}
               onChange={() => {
                 write("history", !memory);
                 save(!memory);
               }}
             />
-            在这台设备保存最近 20 条对话
+            在这台设备保存最近 20 个会话
           </label>
           <small>按项目保存 · 关闭后仅本次可见</small>
           <button
@@ -837,7 +837,7 @@ export function Connections({
               Object.keys(localStorage)
                 .filter((k) => k.startsWith(groupKey(ws, "chat.")))
                 .forEach((k) => localStorage.removeItem(k));
-              say("对话已清理");
+              window.dispatchEvent(new CustomEvent("research:clear8",{detail:groupKey(ws,"chat.")}));say("对话已清理");
             }}
           >
             清除本工作区对话
@@ -848,7 +848,7 @@ export function Connections({
         <>
           <label className="row">
             <input
-              type="checkbox"
+              type="checkbox" role="switch"
               checked={local}
               onChange={() => {
                 stay(!local);
@@ -869,7 +869,7 @@ export function Connections({
             {Object.entries(catalog).map(([k, title]) => (
               <label className="row" key={k}>
                 <input
-                  type="checkbox"
+                  type="checkbox" role="switch"
                   checked={!blocked.includes(k)}
                   onChange={() => {
                     const next = blocked.includes(k)

@@ -1,6 +1,6 @@
-import { Palette, Bot, History, FilePenLine } from "lucide-react"
-import {Compass} from "lucide-react"
-import {Explore} from "./Explore"
+import { Palette, Bot, History, FilePenLine } from "lucide-react";
+import { Compass } from "lucide-react";
+import { Explore } from "./Explore";
 
 import { Companion } from "./Radar";
 import { scheduleRows } from "./relations";
@@ -54,7 +54,7 @@ import { Orbit } from "lucide-react";
 import { call, Snapshot, switchSpace, connect, commit, load } from "./bridge";
 import { Actions } from "./types";
 import { Calendar } from "./Calendar";
-import { Library } from "./Library";
+
 import { Avatar } from "./Avatar";
 import { Editor } from "./Editor";
 import { Finder, IconBtn, Modal, Head, Pop, Glyph } from "./ui";
@@ -105,12 +105,9 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 function report(e: unknown) {
   toast.error(message(e), { duration: 6500 });
 }
-const menus = [
-  ["calendar", "时间轴", CalendarDays],
-  ["notes", "记录", BookOpen],
-  ["assets", "资产库", Layers3],
-  ["explore","探索",Compass],
-] as const;
+import { Workbench, menus8 as menus } from "./Workbench";
+import { optionsFor } from "./studio";
+import "./studio8.css";
 function App() {
   const [incoming, deliver] = useState<File>();
   const [lastId, last] = useState(""),
@@ -118,20 +115,27 @@ function App() {
     [question, inquire] = useState("");
   const [reading, readAt] = useState<Actions["reading"]>();
   const [pdfContext, attachPdf] = useState<import("./types").PdfHandoff>();
-  const [gantt, openGantt] = useState(0);
+
   const [agentScope, restrictTo] = useState<string>();
-  const [parked, park] = useState<{
-    project?: string;
-    target?: string;
-    q: string;
-  }>();
   const [bound, bind] = useState("");
   const [recoveries, setRecoveries] = useState<Item[]>([]);
   const [snapshot, update] = useState<Snapshot>(),
     [bootError, bad] = useState(""),
     [pending, pause] = useState(false);
-  const [entry,enterView]=useState(""),[explore,seedExplore]=useState<{provider?:string,query?:string,project?:string}>({})
-  const [page, go] = useState("calendar"),
+  const [entry, enterView] = useState(""),
+    [explore, seedExplore] = useState<{
+      provider?: string;
+      query?: string;
+      project?: string;
+    }>({});
+  const [scope8, scopeTo] = useState(""),
+    [docId, selectDoc] = useState(""),
+    [start8, start] = useState<Item>();
+  const [dock, setDock] = useState(false),
+    [mounted, mount] = useState(false),
+    [large8, full] = useState(false),
+    [launch, wake] = useState(0);
+  const [page, go] = useState("today"),
     [lab, setLab] = useState(""),
     [previous, trail] = useState<string[]>([]),
     [modal, dialog] = useState(""),
@@ -183,11 +187,7 @@ function App() {
   }, []);
   function close() {
     dialog("");
-    bind("");
-
-    attachPdf(undefined);
     readAt(undefined);
-    restrictTo(undefined);
     deliver(undefined);
     prime(undefined);
     inquire("");
@@ -201,20 +201,56 @@ function App() {
   }
   function navigate(to: string) {
     close();
-    enterView("");go(to);
-    openGantt(0);
+    bind("");
+    attachPdf(undefined);
+    restrictTo(undefined);
+    enterView("");
+    go(to);
+    selectDoc("");
+    start(undefined);
+    scopeTo("");
+
     setLab("");
     trail([]);
   }
   const items = (snapshot?.items || [])
-    .filter((x) => !x.deleted && x.kind !== "sample")
+    .filter((x) => !x.deleted)
     .sort(byUpdated);
   const projects = items
     .filter((x) => x.kind === "project")
     .sort((x, y) => Number(!!y.pinned) - Number(!!x.pinned));
   const p = projects.find((x) => x.id === page);
   const labItem = items.find((x) => x.id === lab);
-  const currentProject = labItem?.projectId || p?.id;
+  const doc = items.find((x) => x.id === docId);
+  const workspaceProject =
+    p?.id || (page === "calendar" ? project : scope8) || undefined;
+  const currentProject =
+    labItem?.projectId || doc?.projectId || workspaceProject;
+  function move8(to: string, tab = "", pid = "") {
+    navigate(to);
+    enterView(tab);
+    scopeTo(pid);
+    if (to === "calendar") filter(pid);
+    if (to === "explore") seedExplore({ project: pid });
+  }
+  function detach8(id = "", ai = false) {
+    void call("open_window", { id, ai }).catch(report);
+  }
+  useEffect(() => {
+    const w = window as any;
+    if (!snapshot || !w.__researchView) return;
+    const { id, ai } = w.__researchView;
+    delete w.__researchView;
+    const row = items.find((t) => t.id === id);
+    if (row) open(row);
+    if (ai) {
+      bind(id);
+      setDock(true);
+      mount(true);
+      full(true);
+    }
+  }, [snapshot?.workspaceId]);
+
   const target = items.find((x) => x.id === bound);
   const chosen = target
     ? target.kind === "project"
@@ -240,7 +276,24 @@ function App() {
     if (kind === "event" || kind === "meeting") next.date = day;
     if (kind === "project")
       next.color = colors[projects.length % colors.length];
-    setDraft({ ...next, ...init });
+    const row = { ...next, ...init };
+    if (
+      [
+        "project",
+        "experiment",
+        "paper",
+        "sample",
+        "method",
+        "note",
+        "idea",
+        "meeting",
+        "task",
+      ].includes(kind) &&
+      !row.files?.length
+    ) {
+      close();
+      start(row);
+    } else setDraft(row);
   };
   const add = () => {
     prime(undefined);
@@ -279,8 +332,19 @@ function App() {
     if (["meeting", "task", "event"].includes(real.kind)) last(real.id);
     if (real.kind === "project") navigate(real.id);
     else if (labKind(real)) {
+      attachPdf(undefined);
+      bind("");
+      restrictTo(undefined);
       if (lab && lab !== real.id) trail((v) => [...v, lab]);
+      selectDoc("");
       setLab(real.id);
+    } else if (real.rev && optionsFor(real)) {
+      setLab("");
+      attachPdf(undefined);
+      bind("");
+      restrictTo(undefined);
+      selectDoc(real.id);
+      start(undefined);
     } else setDraft(real);
   }
   async function save(
@@ -291,6 +355,11 @@ function App() {
   ) {
     if (saving.current) throw Error("正在保存上一项，请稍后再试");
     const old = state.current!;
+    if (old.workspaceId !== snapshot?.workspaceId) throw Error("工作区已切换");
+    if (
+      changes.some((row) => old.items.some((x) => x.id === row.id && x.locked8))
+    )
+      throw Error("已冻结，请创建修订");
     changes = scheduleRows(changes, old.items).map((t) =>
       taskState(
         t,
@@ -325,22 +394,23 @@ function App() {
       if (["meeting", "task", "event"].includes(changes[0].kind))
         last(changes[0].id);
       const undo = () => undoJob(job);
-      toast(msg, {
-        duration: 4800,
-        cancel: {
-          label: "打开",
-          onClick: () => {
-            if (state.current?.workspaceId === old.workspaceId) {
-              const t = state.current.items.find(
-                (i) => i.id === changes[0].id && !i.deleted,
-              );
-              if (t) open(t);
-            }
+      if (msg)
+        toast(msg, {
+          duration: 4800,
+          cancel: {
+            label: "打开",
+            onClick: () => {
+              if (state.current?.workspaceId === old.workspaceId) {
+                const t = state.current.items.find(
+                  (i) => i.id === changes[0].id && !i.deleted,
+                );
+                if (t) open(t);
+              }
+            },
           },
-        },
-        id: "change",
-        action: { label: "撤销", onClick: () => void undo() },
-      });
+          id: "change",
+          action: { label: "撤销", onClick: () => void undo() },
+        });
     } finally {
       saving.current = false;
     }
@@ -354,7 +424,9 @@ function App() {
       const s = await switchSpace(which);
       if (!s) return;
       toast.dismiss();
-      park(undefined);
+      mount(false);
+      setDock(false);
+      full(false);
       receive(connect(s));
       last("");
       bad("");
@@ -373,6 +445,20 @@ function App() {
     }
   }
   const a: Actions = {
+    screen8:
+      page === "calendar"
+        ? "日历 " + day
+        : page === "explore"
+          ? "检索"
+          : menus.find((x) => x[0] === page)?.[1] || "项目",
+    launch8: launch,
+    detach8,
+    undo8: undoJob,
+    switch8: (id) => restrictTo(id),
+    reveal8: () => {
+      mount(true);
+      setDock(true);
+    },
     avatar: snapshot?.avatar,
     items,
     ws: snapshot?.workspaceId,
@@ -408,36 +494,72 @@ function App() {
         return x;
       }),
     view: (v, d) => {
-      if(v==="探索"){seedExplore({...(d?JSON.parse(d):{}),project:agentProject?.id||p?.id});navigate("explore");return}
-      if(["设置","草稿","回收站"].includes(v)){settings();if(v!=="设置")pane(v);return}
-      if(["文献","总览","数据集","论文","方法","讨论","看板"].includes(v)){
-        const pid=v==="文献"&&d!==undefined?(projects.find(x=>x.id===d)?.id):agentProject?.id||p?.id
-        navigate(pid||(v==="讨论"||v==="看板"?"notes":"assets"))
-        enterView(pid?v:v==="数据集"?"数据与分析":v==="总览"||v==="看板"?"全部":v)
-        return
-      }
-      if (v === "甘特图") {
-        navigate(agentProject?.id || "notes");
-        openGantt(Date.now());
+      const route8 = menus.find((t) => t[1] === v);
+      if (route8 && v !== "文献") {
+        move8(route8[0], "", v === "项目" ? "" : agentProject?.id);
+        if (v === "日历" && d) pick(d);
         return;
       }
-      const ix = ["日", "周", "月", "年", "状态","清单"].indexOf(v);
-      navigate(v === "记录" ? "notes" : v === "资产库" ? "assets" : "calendar");
+      if (v === "探索") {
+        const pid = agentProject?.id || p?.id;
+        move8("explore", "", pid);
+        seedExplore({
+          ...(d?.startsWith("{") ? JSON.parse(d) : {}),
+          project: pid,
+        });
+        return;
+      }
+      if (["设置", "草稿", "回收站"].includes(v)) {
+        settings();
+        if (v !== "设置") pane(v);
+        return;
+      }
+      if (
+        ["文献", "总览", "数据集", "论文", "方法", "讨论", "看板"].includes(v)
+      ) {
+        const pid =
+          v === "文献" && d !== undefined
+            ? projects.find((x) => x.id === d)?.id
+            : agentProject?.id || p?.id;
+        if (v === "文献" || v === "数据集" || v === "论文" || v === "方法") {
+          move8(
+            v === "文献"
+              ? "papers"
+              : v === "数据集"
+                ? "assets"
+                : v === "论文"
+                  ? "writing"
+                  : "experiments",
+            v === "方法" ? v : "",
+            pid,
+          );
+          return;
+        }
+        move8(pid || "projects", !pid && v === "总览" ? "" : v);
+        return;
+      }
+      if (v === "甘特图" || v === "时间线") {
+        move8(agentProject?.id || "projects", "时间线");
+        return;
+      }
+      const ix = ["日", "周", "月", "年", "状态", "清单"].indexOf(v);
+      move8(
+        v === "记录" ? "notes" : v === "资产库" ? "assets" : "calendar",
+        v === "资产库" ? "全部资产" : "",
+        agentProject?.id,
+      );
       if (ix >= 0) interval(ix);
       if (d) pick(d);
     },
     agent: (q, t, pdf) => {
-      if (parked && !q && !draft && !pdf) {
-        dialog("assistant");
-        return;
-      }
-      park(undefined);
       close();
+      restrictTo(undefined);
       inquire(q);
       attachPdf(pdf);
-
-      bind(t?.id || "");
-      dialog("assistant");
+      bind(t?.id || doc?.id || labItem?.id || "");
+      wake((v) => v + 1);
+      mount(true);
+      setDock(true);
     },
     projects,
     save,
@@ -455,7 +577,7 @@ function App() {
     edit: (x) => setDraft(normalize(x)),
     reading,
     openPaper: (row, hash, page) => {
-      setDraft(row);
+      open(row);
       readAt({ id: row.id, hash, page });
     },
     error: report,
@@ -492,7 +614,10 @@ function App() {
         }
         if (e.key.toLowerCase() === "j") {
           e.preventDefault();
-          a.agent?.("", labItem);
+          if (dock) {
+            setDock(false);
+            full(false);
+          } else a.agent?.("", labItem || doc);
         }
         if (e.key.toLowerCase() === "k") {
           e.preventDefault();
@@ -554,23 +679,35 @@ function App() {
         )}
       </div>
     );
-  const agentProject = parked
-    ? projects.find((x) => x.id === parked.project)
-    : agentScope === undefined
-      ? chosen
-      : projects.find((p) => p.id === agentScope);
+  const active8 = target || labItem || doc || p;
+  const agentProject =
+    agentScope !== undefined
+      ? projects.find((x) => x.id === agentScope)
+      : projects.find(
+          (x) =>
+            x.id ===
+            (active8?.kind === "project"
+              ? active8.id
+              : active8?.projectId || workspaceProject),
+        );
+  const area8 =
+    p || page === "notes" ? "projects" : page === "explore" ? "papers" : page;
   const title =
     labItem?.title ||
     p?.title ||
     menus.find((t) => t[0] === page)?.[1] ||
-    "时间轴";
+    (page === "explore" ? "检索" : "记录");
   const isMac = navigator.platform.includes("Mac");
   const back = () => {
     setLab(previous.at(-1) || "");
     trail((v) => v.slice(0, -1));
   };
   return (
-    <div className={"shell " + (wide ? "wideNav" : "")}>
+    <div
+      className={
+        "shell os8 " + (dock ? "showDock8 " : "") + (large8 ? "fullAI8" : "")
+      }
+    >
       <aside className="rail column">
         <button
           className="profile"
@@ -587,56 +724,68 @@ function App() {
         <nav className="navGlass column">
           {menus.map(([id, t, Icon]) => (
             <button
-              className={page === id && !lab ? "active" : ""}
+              className={area8 === id ? "active" : ""}
               key={id}
               title={t}
               aria-label={t}
-              onClick={() => {if(id==="explore")seedExplore({});navigate(id)}}
+              onClick={() =>
+                move8(
+                  id,
+                  "",
+                  id === "projects" || id === "today" ? "" : workspaceProject,
+                )
+              }
             >
               <Icon />
             </button>
           ))}
         </nav>
-        <div className="projects column grow">
-          <div className="row">
-            {wide && <b className="grow">项目</b>}
-            <IconBtn title="新建项目" onClick={() => create("project")}>
-              <FolderPlus />
-            </IconBtn>
-          </div>
-          <div className="scroll projectList">
+        <nav aria-label="项目快捷栏" className="navGlass projectGlass8 column">
+          <button
+            title="新建项目"
+            aria-label="新建项目"
+            onClick={() => create("project")}
+          >
+            <FolderPlus />
+          </button>
+          <div className="projectList8">
             {projects
-              .filter((i) => !i.archived)
+              .filter((x) => !x.archived)
               .map((t) => (
                 <button
-                  className={page === t.id ? "active" : ""}
                   key={t.id}
-                  title={t.title}
                   aria-label={t.title}
-                  onClick={() => navigate(t.id)}
+                  title={t.title}
+                  className={workspaceProject === t.id ? "active" : ""}
+                  aria-current={workspaceProject === t.id ? "page" : undefined}
+                  onClick={() => move8(t.id)}
                 >
-                  <i className="dot" style={{ background: t.color }} />
-                  {wide && <span>{t.title}</span>}
+                  <i
+                    className="dot"
+                    style={{ background: t.color || "#7a909c" }}
+                  />
                 </button>
               ))}
           </div>
-        </div>
+        </nav>
+        <div className="grow" />
         <nav className="navGlass column baseNav">
+          <button
+            title="随手记"
+            aria-label="随手记"
+            onClick={() => create("idea", { projectId: undefined })}
+          >
+            <PencilLine />
+          </button>
           <button title="设置" aria-label="设置" onClick={settings}>
             <Settings2 />
           </button>
           <button
-            title={wide ? "折叠侧栏" : "展开侧栏"}
+            title={wide ? "展开目录" : "收起目录"}
+            aria-label="切换目录"
             onClick={() => expand(!wide)}
           >
-            {wide ? (
-              <>
-                <PanelLeftClose />
-                折叠侧栏
-              </>
-            ) : (
-              <PanelLeftOpen />
-            )}
+            {wide ? <PanelLeftOpen /> : <PanelLeftClose />}
           </button>
         </nav>
       </aside>
@@ -648,9 +797,26 @@ function App() {
               <ArrowLeft />
             </IconBtn>
           )}
-          <h1 className="path7">{p&&<><span className="pathRoot7">课题</span><span aria-hidden="true">/</span><i className="dot" style={{background:p.color}}/></>}{labItem&&p&&<><span className="crop">{p.title}</span><span>/</span></>}<b className="crop">{title}</b></h1>
+          <h1 className="path7">
+            {p && (
+              <>
+                <span className="pathRoot7">项目</span>
+                <span aria-hidden="true">/</span>
+                <i className="dot" style={{ background: p.color }} />
+              </>
+            )}
+            {labItem && p && (
+              <>
+                <span className="crop">{p.title}</span>
+                <span>/</span>
+              </>
+            )}
+            <b className="crop">{title}</b>
+          </h1>
           {labItem && labItem.kind !== "run" && (
-            <IconBtn title="编辑记录" onClick={() => setDraft(labItem)}><PencilLine /></IconBtn>
+            <IconBtn title="编辑记录" onClick={() => setDraft(labItem)}>
+              <PencilLine />
+            </IconBtn>
           )}
           <div className="spacer titleDrag" />
           {recoveries.length > 0 && (
@@ -687,16 +853,21 @@ function App() {
             }}
           />
           <IconBtn
-            title={parked ? "继续工作台" : "智能工作台"}
-            className={"agentLaunch" + (parked ? " docked" : "")}
-            onClick={() => a.agent?.("", labItem)}
+            title={"智能工作台"}
+            className={"agentLaunch" + (dock ? " docked" : "")}
+            onClick={() => {
+              if (dock) {
+                setDock(false);
+                full(false);
+              } else a.agent?.("", labItem || doc);
+            }}
           >
             <Orbit />
           </IconBtn>
           <button className="btn primary addBtn" onClick={add}>
             <Plus /> 新建
           </button>
-          <WindowButtons />
+          {!dock && <WindowButtons />}
         </div>
         {snapshot.warning && (
           <button className="notice" onClick={settings}>
@@ -704,38 +875,61 @@ function App() {
           </button>
         )}
         <div className="stage grow">
-          {labItem ? (
-            <div className="glass stretch labSurface">
-              <DataLab
-                key={labItem.id}
-                restore={()=>{settings();pane("回收站")}} agent={()=>a.agent?.("请检查表格字段，按独立单位核对纳排，提出分析方案。",labItem)}
-              item={labItem}
-                items={items}
-                save={save}
-                open={open}
+          <Workbench
+            key={snapshot.workspaceId}
+            a={a}
+            doc={doc}
+            start={start8}
+            cancel={() => start(undefined)}
+            close={() => {
+              selectDoc("");
+              bind("");
+              attachPdf(undefined);
+            }}
+            page={page}
+            entry={entry}
+            pid={workspaceProject}
+            go={move8}
+            project={p}
+            collapsed={wide}
+            setCollapsed={expand}
+            dock={dock}
+          >
+            {labItem ? (
+              <div className="glass stretch labSurface">
+                <DataLab
+                  key={labItem.id}
+                  restore={() => {
+                    settings();
+                    pane("回收站");
+                  }}
+                  agent={() =>
+                    a.agent?.(
+                      "请检查表格字段，按独立单位核对纳排，提出分析方案。",
+                      labItem,
+                    )
+                  }
+                  item={labItem}
+                  items={items}
+                  save={save}
+                  open={open}
+                />
+              </div>
+            ) : page === "explore" ? (
+              <Explore key={JSON.stringify(explore)} a={a} seed={explore} />
+            ) : page === "calendar" ? (
+              <Calendar
+                key={snapshot.workspaceId + snapshot.root}
+                a={a}
+                day={day}
+                pick={pick}
+                mode={mode}
+                setMode={interval}
+                project={projects.some((t) => t.id === project) ? project : ""}
+                filter={filter}
               />
-            </div>
-          ) : page==="explore"?<Explore key={JSON.stringify(explore)} a={a} seed={explore}/> : page === "calendar" ||
-            (!p && !["assets", "methods", "notes"].includes(page)) ? (
-            <Calendar
-              key={snapshot.workspaceId + snapshot.root}
-              a={a}
-              day={day}
-              pick={pick}
-              mode={mode}
-              setMode={interval}
-              project={projects.some((t) => t.id === project) ? project : ""}
-              filter={filter}
-            />
-          ) : (
-            <Library
-              key={page + gantt+entry} initialTab={entry}
-              initialGantt={!!gantt}
-              a={a}
-              project={p}
-              page={page}
-            />
-          )}
+            ) : null}
+          </Workbench>
         </div>
       </main>
       <Alarms
@@ -756,9 +950,11 @@ function App() {
           undo={() => void undoJob()}
           close={close}
           ask={(t) => {
-            park(undefined);
             inquire(t);
-            dialog("assistant");
+            dialog("");
+            mount(true);
+            setDock(true);
+            wake((v) => v + 1);
           }}
           settings={settings}
           focus={focus}
@@ -775,31 +971,28 @@ function App() {
           close={close}
         />
       )}
-      {(modal === "assistant" || !!parked) && (
-        <div hidden={modal !== "assistant"} className="agentContainer">
+      {mounted && (
+        <div hidden={!dock} className="agentContainer">
           <Assistant
             key={snapshot.workspaceId}
             pdf={pdfContext}
             settings={() => {
-              park(undefined);
               settings();
               pane("智能体");
             }}
-            target={parked ? items.find((x) => x.id === parked.target) : target}
-            initial={parked ? parked.q : question}
+            target={active8}
+            initial={question}
             a={a}
             project={agentProject}
+            expanded={large8}
+            toggle={() => full(!large8)}
             minimize={() => {
-              park({
-                project: agentProject?.id,
-                target: parked?.target || target?.id,
-                q: parked?.q || question,
-              });
-              close();
+              setDock(false);
+              full(false);
             }}
             close={() => {
-              park(undefined);
-              close();
+              setDock(false);
+              full(false);
             }}
           />
         </div>
@@ -818,148 +1011,183 @@ function App() {
               if (!pending) close();
             }}
           >
-            <small>Research OS　0.7.1</small>
+            <small>Research OS　0.8.0</small>
           </Head>
           <div className="settingsGrid71">
             <nav aria-label="设置分类" className="settingsNav71">
-              {([["工作区",PanelsTopLeft], ["外观",Palette], ["智能体",Bot], ["操作历史",History], ["草稿",FilePenLine], ["归档项目",Archive], ["回收站",Trash2]] as const).map(([name,Icon])=>(
-                <button key={name} type="button" aria-current={settingPane===name?"page":undefined}
-                  onClick={()=>{pane(name);alert("")}}>
-                  <Icon size={17} strokeWidth={1.7}/><span>{name}</span>
+              {(
+                [
+                  ["工作区", PanelsTopLeft],
+                  ["外观", Palette],
+                  ["智能体", Bot],
+                  ["操作历史", History],
+                  ["草稿", FilePenLine],
+                  ["归档项目", Archive],
+                  ["回收站", Trash2],
+                ] as const
+              ).map(([name, Icon]) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-current={settingPane === name ? "page" : undefined}
+                  onClick={() => {
+                    pane(name);
+                    alert("");
+                  }}
+                >
+                  <Icon size={17} strokeWidth={1.7} />
+                  <span>{name}</span>
                 </button>
               ))}
             </nav>
-            <section key={settingPane} className="settingsPage71" aria-label={settingPane+"设置"}>
-             {settingPane!=="智能体"&&<h3 className="settingsTitle71">{settingPane}</h3>}
-          {settingPane === "智能体" ? (
-            <Preferences
-              items={items}
-              ws={snapshot.workspaceId}
-              launch={(q, id) => {
-                close();
-                inquire(q);
-                park(undefined);
-
-                restrictTo(id);
-                dialog("assistant");
-              }}
-            />
-          ) : settingPane === "外观" ? (
-            <Looks end={close} />
-          ) : settingPane === "操作历史" ? (
-            <Journal
-              ws={snapshot.workspaceId}
-              items={snapshot.items}
-              undo={(id) => void undoJob(id)}
-            />
-          ) : settingPane === "草稿" ? (
-            <div className="scroll recycle">
-              {recoveries.length ? (
-                recoveries.map((x) => (
-                  <div key={x.id} className="row listLine">
-                    <Glyph kind={x.kind} />
-                    <button className="grow" onClick={() => setDraft(x)}>
-                      {x.title || x.body.slice(0, 36) || labels[x.kind]}
-                    </button>
-                    <button className="btn" onClick={() => setDraft(x)}>
-                      继续编辑
-                    </button>
-                    <IconBtn
-                      title="丢弃草稿"
-                      onClick={() =>
-                        void draftWrite(x, true)
-                          .then(() => {
-                            refreshDrafts();
-                            toast("已移除草稿", {
-                              action: {
-                                label: "撤销",
-                                onClick: () =>
-                                  void draftWrite(x)
-                                    .then(refreshDrafts)
-                                    .catch(report),
-                              },
-                            });
-                          })
-                          .catch(report)
-                      }
-                    >
-                      <Trash2 />
-                    </IconBtn>
-                  </div>
-                ))
-              ) : (
-                <p className="sub">暂无待恢复的草稿</p>
+            <section
+              key={settingPane}
+              className="settingsPage71"
+              aria-label={settingPane + "设置"}
+            >
+              {settingPane !== "智能体" && (
+                <h3 className="settingsTitle71">{settingPane}</h3>
               )}
-            </div>
-          ) : settingPane === "工作区" ? (
-            <>
-              <p className="path"><Folder size={17}/><span>{snapshot.root}</span></p>
-              <div className="manage">
-                <button disabled={pending} onClick={() => manage("folder")}>
-                  <Folder />
-                  查看目录
-                </button>
-                <button disabled={pending} onClick={() => manage("reindex")}>
-                  <RefreshCw />
-                  重新读取并索引
-                </button>
-                <button disabled={pending} onClick={() => switchTo("new")}>
-                  <FolderPlus />
-                  新建工作区
-                </button>
-                <button disabled={pending} onClick={a.switchOpen}>
-                  <FolderOpen />
-                  打开工作区
-                </button>
-                <button disabled={pending} onClick={() => manage("backup")}>
-                  <DatabaseBackup />
-                  创建独立备份
-                </button>
-                <button disabled={pending} onClick={() => switchTo("restore")}>
-                  <RotateCcw />
-                  从备份恢复
-                </button>
-              </div>
-              <p className="sub">
-                备份包含记录、历史和附件。恢复时请选择空目录。
-              </p>
-            </>
-          ) : (
-            <div className="scroll recycle">
-              {snapshot.items
-                .filter((t) =>
-                  settingPane === "归档项目" ? t.archived : t.deleted,
-                )
-                .map((t) => (
-                  <div key={t.id} className="row listLine">
-                    <Glyph kind={t.kind} />
-                    <b className="grow">{t.title}</b>
+              {settingPane === "智能体" ? (
+                <Preferences
+                  items={items}
+                  ws={snapshot.workspaceId}
+                  launch={(q, id) => {
+                    close();
+                    inquire(q);
+
+                    restrictTo(id);
+                    dialog("");
+                    mount(true);
+                    setDock(true);
+                    wake((v) => v + 1);
+                  }}
+                />
+              ) : settingPane === "外观" ? (
+                <Looks end={close} />
+              ) : settingPane === "操作历史" ? (
+                <Journal
+                  ws={snapshot.workspaceId}
+                  items={snapshot.items}
+                  undo={(id) => void undoJob(id)}
+                />
+              ) : settingPane === "草稿" ? (
+                <div className="scroll recycle">
+                  {recoveries.length ? (
+                    recoveries.map((x) => (
+                      <div key={x.id} className="row listLine">
+                        <Glyph kind={x.kind} />
+                        <button className="grow" onClick={() => setDraft(x)}>
+                          {x.title || x.body.slice(0, 36) || labels[x.kind]}
+                        </button>
+                        <button className="btn" onClick={() => setDraft(x)}>
+                          继续编辑
+                        </button>
+                        <IconBtn
+                          title="丢弃草稿"
+                          onClick={() =>
+                            void draftWrite(x, true)
+                              .then(() => {
+                                refreshDrafts();
+                                toast("已移除草稿", {
+                                  action: {
+                                    label: "撤销",
+                                    onClick: () =>
+                                      void draftWrite(x)
+                                        .then(refreshDrafts)
+                                        .catch(report),
+                                  },
+                                });
+                              })
+                              .catch(report)
+                          }
+                        >
+                          <Trash2 />
+                        </IconBtn>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="sub">暂无待恢复的草稿</p>
+                  )}
+                </div>
+              ) : settingPane === "工作区" ? (
+                <>
+                  <p className="path">
+                    <Folder size={17} />
+                    <span>{snapshot.root}</span>
+                  </p>
+                  <div className="manage">
+                    <button disabled={pending} onClick={() => manage("folder")}>
+                      <Folder />
+                      查看目录
+                    </button>
                     <button
-                      className="btn"
-                      onClick={() =>
-                        save(
-                          [
-                            {
-                              ...t,
-                              ...(t.archived ? { archived: false } : {}),
-                              deleted: false,
-                            },
-                          ],
-                          "已恢复",
-                        ).catch((e) => alert(message(e)))
-                      }
+                      disabled={pending}
+                      onClick={() => manage("reindex")}
+                    >
+                      <RefreshCw />
+                      重新读取并索引
+                    </button>
+                    <button disabled={pending} onClick={() => switchTo("new")}>
+                      <FolderPlus />
+                      新建工作区
+                    </button>
+                    <button disabled={pending} onClick={a.switchOpen}>
+                      <FolderOpen />
+                      打开工作区
+                    </button>
+                    <button disabled={pending} onClick={() => manage("backup")}>
+                      <DatabaseBackup />
+                      创建独立备份
+                    </button>
+                    <button
+                      disabled={pending}
+                      onClick={() => switchTo("restore")}
                     >
                       <RotateCcw />
-                      恢复
+                      从备份恢复
                     </button>
                   </div>
-                ))}
-              {!snapshot.items.some((t) =>
-                settingPane === "归档项目" ? t.archived : t.deleted,
-              ) && <p className="sub">暂无内容</p>}
-            </div>
-          )}
-          {settingsError && <p className="notice">{settingsError}</p>}
+                  <p className="sub">
+                    备份包含记录、历史和附件。恢复时请选择空目录。
+                  </p>
+                </>
+              ) : (
+                <div className="scroll recycle">
+                  {snapshot.items
+                    .filter((t) =>
+                      settingPane === "归档项目" ? t.archived : t.deleted,
+                    )
+                    .map((t) => (
+                      <div key={t.id} className="row listLine">
+                        <Glyph kind={t.kind} />
+                        <b className="grow">{t.title}</b>
+                        <button
+                          className="btn"
+                          onClick={() =>
+                            save(
+                              [
+                                {
+                                  ...t,
+                                  ...(t.archived ? { archived: false } : {}),
+                                  deleted: false,
+                                },
+                              ],
+                              "已恢复",
+                            ).catch((e) => alert(message(e)))
+                          }
+                        >
+                          <RotateCcw />
+                          恢复
+                        </button>
+                      </div>
+                    ))}
+                  {!snapshot.items.some((t) =>
+                    settingPane === "归档项目" ? t.archived : t.deleted,
+                  ) && <p className="sub">暂无内容</p>}
+                </div>
+              )}
+              {settingsError && <p className="notice">{settingsError}</p>}
             </section>
           </div>
         </Modal>
@@ -1016,3 +1244,6 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </Boundary>,
 );
+import "./agent/dock8.css";
+import "./controls8.css";
+import "./finish8.css";

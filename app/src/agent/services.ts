@@ -32,6 +32,8 @@ export function services(
   plan: (markdown: string) => void,
   delegate?: (prompt: string) => Promise<string>,
   directory?: Directory,
+  permit?: (message: string) => Promise<unknown>,
+  endpoint?: string,
 ) {
   const native = directory ? sourceTools(directory) : undefined;
   let title = "任务清单",
@@ -51,7 +53,7 @@ export function services(
   const local = selection(files);
   const enabled = skills(ws).filter((s) => !s.disabled);
   const endpoints = ports(ws)
-    .filter((p) => !p.disabled)
+    .filter((p) => !p.disabled && (!endpoint || endpoint === p.name))
     .flatMap((p) => p.tools.filter((t) => t.allow).map((t) => ({ p, t })));
   const issued = new Set<string>();
   const tools: unknown[] = [];
@@ -343,6 +345,10 @@ export function services(
         : x,
     );
     if (issued.has(key)) throw Error("已发送该操作，请先核对外部结果");
+    if (!permit) throw Error("外部工具需交互授权");
+    await permit(
+      [p.name, t.name, p.endpoint, JSON.stringify(args, null, 2)].join("\n"),
+    );
     audit(ws, "外部工具", p.name + " · " + t.name);
     issued.add(key);
     const res = await call<any>("mcp_request", {
