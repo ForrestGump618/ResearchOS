@@ -205,14 +205,14 @@ export async function prepare(
     if (x && x.rev > 0) result.expected[x.id] = x.rev;
   };
   pin(project);
-  for (const [i, c] of commands(calls).entries()) {
+  for (const [i, c] of commands(calls.map(c=>c.name.startsWith("experiment_")?{...c,name:c.name.replace("experiment_","task_")}:c)).entries()) {
     signal?.throwIfAborted();
     const input = { ...c.arguments }
     const localId=c.name==="record_create"?input.localId:undefined
     const fid = c.name==="record_create"?input.attachment:undefined
     const folder = c.name==="record_create"?input.folder:undefined
     if(c.name==="record_create"){
-      if(localId!==undefined&&(!local||fid!==undefined||input.kind!=="sourcefile"))throw Error("本地原件请用 kind=sourcefile 和 localId，不同时添加附件")
+      if(localId!==undefined&&(!local||fid!==undefined||!["sourcefile","dataset","method","paper","note","reference","meeting"].includes(input.kind)))throw Error("目录文件请指定 localId 和资料类型，不同时添加附件")
       delete input.localId
       if(folder!==undefined&&(!(fid||localId)||!folder.trim()||folder.length>32||/[\\/\r\n]/.test(folder)))throw Error("请为附件指定简短分类名")
       if(fid!==undefined&&(!upload||!["sourcefile","dataset","reference","paper","note","method","meeting","analysis"].includes(input.kind)))throw Error("请选择文件并指定可归档的资料类型")
@@ -281,10 +281,10 @@ export async function prepare(
       );
     signal?.throwIfAborted();
     if(localId!==undefined){
-      const source=await local!(localId)
+      const source=await local!(localId,c.arguments.kind!=="sourcefile")
       signal?.throwIfAborted()
       const x=output[0]
-      const old=working.find(t=>t.projectId===x.projectId&&t.sourceLocal?.hash===source.sourceLocal.hash)
+      const old=working.find(t=>t.projectId===x.projectId && (t.sourceLocal?.hash===source.sourceLocal.hash||t.files?.some(f=>f.hash===source.sourceLocal.hash)))
       if(old)throw Error("已关联原件 "+JSON.stringify(refOf(old)))
       Object.assign(x,source,{tags:[folder?.trim()||"本地文件"]})
     }
@@ -554,7 +554,7 @@ export function localPlan(
     else if (
       (m = part.match(/^(?:给|向)?(.*?)追加(?:正文|记录|观察)?[：:](.+)$/))
     )
-      add(part.includes("追加观察") ? "experiment_observe" : "record_append", {
+      add(part.includes("追加观察") ? "task_observe" : "record_append", {
         ...ref(m[1]),
         body: m[2],
       });
@@ -600,8 +600,8 @@ export function localPlan(
         读取: "record_read",
         查看历史: "change_history",
         检查论文: "manuscript_check",
-        检查准备: "experiment_prepare",
-        重复实验: "experiment_repeat",
+        检查准备: "task_prepare",
+        重复实验: "task_repeat",
         提取模板: "method_extract",
         复算: "analysis_replay",
         运行分析: "analysis_run",
@@ -637,7 +637,7 @@ export function localPlan(
           "analysis_replay",
           "analysis_report",
           "project_digest",
-          "experiment_repeat",
+          "task_repeat",
           "method_extract",
           "manuscript_revision",
         ].includes(cmd)
@@ -660,7 +660,7 @@ export function fields(n: string) {
   return [...specs[n][1], ...specs[n][2]];
 }
 export const captions: Record<string, string> = {
-  localId:"本地目录 L 编号，kind=sourcefile，仅登记路径和指纹，不复制原件",
+  localId:"本地目录 L 编号。sourcefile 只链接原件，dataset、method、reference、paper、meeting、note 保存可追溯副本",
   attachment:"本轮文件编号，如 F1，将原件复制到本地资产库",
   folder:"资料分类标签（附件可选）",
   title: "标题",

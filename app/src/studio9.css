@@ -1,0 +1,26 @@
+.sessions9 .search9,.sessions9 form {display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.sessions9 .search9 {padding:4px 10px;background:var(--weak);border-radius:9px;color:var(--muted);margin-bottom:8px}
+.sessions9 input {flex:1;min-width:0;background:transparent;border:0;padding:6px;font:inherit}
+.sessions9 fieldset.bar8 {border:0;gap:2px;min-width:0;margin:3px 0;padding:5px;border-radius:10px;transition:background .16s}
+.sessions9 fieldset[aria-current=true], .sessions9 fieldset:hover {background:var(--weak)}
+.sessions9 fieldset .grow {display:grid;text-align:left;gap:3px;min-width:0;padding:5px 8px;line-height:1.45}
+.sessions9 .grow small,.sessions9 p {color:var(--muted);font-size:12px}
+.sessions9 .icon {width:27px;height:28px;opacity:.73}
+.sessions9 .icon svg{width:15px;height:15px}
+.sessions9 .icon:is(:hover,[aria-pressed=true]){opacity:1;color:var(--accent);background:var(--panel)}
+.sessions9 button.danger:hover {background:#fbeceb;color:#a54646}
+.board8 > section:nth-child(n) {flex:1 0 214px;border-color:#aabac3}
+.board8 > section:first-child {border-color:#648396}
+.board8 > form {flex:0 0 148px;border-color:transparent}
+.board8 .tile8 {transition:background .16s,box-shadow .16s,transform .16s;line-height:1.5}
+.board8 .tile8:hover{transform:translateY(-1px);box-shadow:0 3px 10px #33475812;background:color-mix(in srgb,var(--weak) 92%,#8194a1)}
+.board8 .tile8:active {transform:none}
+.board8 .tile8 time {font-size:12px;color:var(--muted)}
+@container (max-width:500px){.board8{flex-wrap:wrap}.board8>section:nth-child(n){flex-basis:100%}}
+
+
+.sessions9 .bar8 button.grow {justify-content:stretch;justify-items:stretch;text-align:start;grid-template-columns:minmax(0,1fr)}
+.sessions9 .search9:focus-within {box-shadow:inset 0 0 0 1px #839fab88}
+.sessions9 .search9 input[type=search]:is(:focus,:hover,:not(:focus)){background:transparent!important;box-shadow:none!important;border:none!important;min-height:30px;height:30px}
+.sessions9 .bar8 button.grow :is(span,small) {text-align:left;justify-self:start;max-width:100%}
+.sessions9 .bar8 .icon {flex-shrink:0}

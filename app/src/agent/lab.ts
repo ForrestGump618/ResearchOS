@@ -35,9 +35,9 @@ export const labTools: Record<string, [string, string[], string[]]> = {
     ],
   ],
   analysis_review: ["预检分析分母与组间比较", id, []],
-  analysis_report: ["从冻结结果生成分析笔记", id, ["title"]],
+  analysis_report: ["从冻结结果生成分析笔记，id 为 run 而非 analysis", id, ["title"]],
   analysis_list: ["列出历次分析运行", id, []],
-  analysis_rows: ["查看冻结结果的贡献行", id.concat("identifier"), []],
+  analysis_rows: ["查看冻结结果的贡献行，id 为 run 的 id", id.concat("identifier"), []],
 };
 export const labReads = [
   "table_dictionary","cohort_query","cohort_replay",

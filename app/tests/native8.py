@@ -35,13 +35,11 @@ def run(p):
  note=next(x for x in live(p) if x['kind']=='paper')
  assert '原始笔记' in note["body"]
  click(p,'智能工作台');wait('.desk')
- click(p,"询问")
  plan.extend([(None,"保留原文")])
- ask("读一下原文")
+ ask("只读，读一下原文")
  wait(".turn .answer7")
  assert 'record_create' not in calls[-1] and 'document_read' in calls[-1]
  print("PASS read scope")
- click(p,"建议")
  plan.extend([("document_revise",dict(id=note["id"],rev=note["rev"],body="已审阅文稿\n\n补充依据")), (None,"建议补充来源")])
  ask("按证据更新全文")
  wait('.review8')
@@ -55,7 +53,6 @@ def run(p):
  restored=next(x for x in live(p) if x["kind"]=="paper")
  assert "原始笔记" in restored["body"] and restored["rev"]>new["rev"]
  print("PASS undo as new version",restored["rev"])
- click(p,"执行")
  plan.extend([("record_create",dict(kind="task",title="复核排期")),("task_slot",dict(id="RECENT",rev=0,title="组会",date=str(date.today()),time="14:00",endTime="14:30")),(None,"完成")])
  ask("创建复核排期，安排组会")
  p.wait_for_timeout(3000)

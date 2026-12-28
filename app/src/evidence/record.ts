@@ -178,9 +178,9 @@ export function freeze(item: Item, items: Item[], resources: Manifest[], restric
 }
 
 export function revision(snapshot: Item): Item {
-  if (snapshot.kind !== 'snapshot') throw Error('请选择冻结稿')
+  if (snapshot.kind !== 'snapshot' && snapshot.kind !== 'paper') throw Error('请选择论文或冻结稿')
   const round = (snapshot.round || 0) + 1
-  const name = snapshot.origin?.title || snapshot.title
+  const name = snapshot.kind==="paper"?snapshot.title:snapshot.origin?.title || snapshot.title
   return {
     ...makeItem('paper', name.replace(/ · 修回 \d+$/, '') + ' · 修回 ' + round, snapshot.projectId),
     ...content(snapshot),

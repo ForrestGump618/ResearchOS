@@ -40,7 +40,7 @@ def run(p):
   check("today")
   nav('项目');p.locator(".tree8").get_by_text("队列随访").click();check("overview")
   click('时间线');check('timeline')
-  for n in ['文献','实验','日历','数据','写作']:
+  for n in ['文献','任务','日历','数据','写作']:
    nav(n);check(n)
    if n=="数据":
     p.locator(".tree8 .ros-trigger").click()
@@ -50,18 +50,19 @@ def run(p):
     box=p.get_by_label('全选当前结果',exact=True)
     box.click();assert box.is_checked();screen('checked')
     box.click();assert not box.is_checked()
-   if n=="实验":
-    p.locator(".tile8").first.click()
+   if n=="任务":
+    click("任务看板")
+    p.locator(".tile8").filter(has_text="资料复核实验").click()
     p.locator(".docMeta8 .ros-trigger").first.click()
     screen("phase")
-    p.locator(".ros-option").get_by_text("等待结果",exact=True).click()
+    p.locator(".ros-option").get_by_text("已完成",exact=True).click()
     p.wait_for_timeout(1300)
-    print('experiment',p.evaluate("JSON.parse(localStorage.snapshot).items.find(x=>x.id=='a11').stage8"))
-    screen("experiment")
+    assert p.evaluate("JSON.parse(localStorage.snapshot).items.find(x=>x.id=='a11').stage8")=="已完成"
+    print("PASS legacy task stage")
+    screen("task")
 
   p.locator('.entry8 .line8').first.click();p.locator('.ProseMirror').wait_for()
   click('智能工作台');p.locator('.desk').wait_for();check('assistant')
-  click('建议')
   p.locator('textarea[aria-label="任务描述"]').fill("改进结果段落")
   click('发送');p.locator('.result8').wait_for();screen("reply")
   assert '原始第一段' in p.evaluate("window.ask8")
@@ -86,6 +87,14 @@ def run(p):
   print("RESULT",text)
   assert '原始第二段' in text and '修订第一段（核对）' in text
   click("关闭助手");click("智能工作台");p.locator('.result8').wait_for()
+  click("历史")
+  click("重命名")
+  p.get_by_label("会话名称").fill("核对文稿")
+  click("保存名称");click("置顶会话")
+  p.get_by_label("搜索会话").fill("核对文稿")
+  assert p.locator(".threads8 fieldset").count()==1
+  screen("sessions")
+  p.locator(".threads8 .grow").first.click()
   click("新建会话");click("历史");p.locator(".threads8 .grow").first.click();p.locator(".result8").wait_for()
   click("全屏");screen("full");click("返回分栏");click("关闭助手")
   p.locator('.ProseMirror p').last.evaluate("""el=>{el.closest('[contenteditable]').focus();const range=new Range();range.selectNodeContents(el);const s=window.getSelection();s.removeAllRanges();s.addRange(range)}""")

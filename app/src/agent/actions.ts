@@ -1,4 +1,4 @@
-import {setPhase,isExperiment} from "../studio"
+import {setPhase} from "../studio"
 import {nextRun,taskOnly} from "../results";
 import { addTags, connectRecord, sourceUrl } from "../relations";
 import { related } from "../tasks";
@@ -43,7 +43,7 @@ export const extra: Schema = {
   document_read:["分页读取 Markdown 正文，每页 3600 字",id,["page"]],
   document_revise:["生成全文修订提案，body 为完整 Markdown 正文，保留未修改内容",id.concat("body"),[]],
   document_version:["读取指定历史版本的正文，sourceRev 为历史版本",id.concat("sourceRev"),["page"]],
-  experiment_stage:["更新实验的看板状态，title 为状态名",id.concat("title"),[]],
+  task_stage:["更新任务的看板状态，title 为状态名",id.concat("title"),[]],
   method_template:["基于方法新建模板并固定来源版本",id.concat("title"),[]],
   publication_search:["检索公开文献，query 仅限公开检索词，不发送用户文件或身份信息。provider 为 PubMed、AI4S 或临床证据。page 从1开始",["query"],["provider","page"]],
   research_index:["列出范围内课题和资产的真实 ID、版本与类型，按标题过滤",[],["query","kind"]],
@@ -99,10 +99,10 @@ export const extra: Schema = {
   workspace_overview: ["工作区概览", [], []],
   record_read: ["读取记录与附件信息", id, []],
   record_open: ["打开指定记录", id, []],
-  view_open: ["切换视图：日、周、月、年、状态、清单、记录、数据、探索、今日、项目、实验、写作、时间线、总览、文献、数据集、论文、方法、讨论、设置、回收站、草稿", ["view"], ["date"]],
+  view_open: ["切换视图：日、周、月、年、状态、清单、记录、数据、探索、今日、项目、任务、任务看板、写作、时间线、总览、文献、数据集、论文、方法、讨论、设置、回收站、草稿", ["view"], ["date"]],
   calendar_list: ["查看当天安排", ["date"], []],
   calendar_free: ["查找当天空档", ["date"], []],
-  calendar_repeat: ["按周重复日程", id.concat("count"), []],
+  calendar_repeat: ["按周增加 count 次日程，沿用原时长、所属任务和提醒", id.concat("count"), []],
   calendar_remind: ["修改应用内提醒", id.concat("lead"), []],
   task_extract: ["从原文提取待办", id.concat("quote"), ["date"]],
   task_reopen: ["重新打开任务", id, []],
@@ -113,11 +113,11 @@ export const extra: Schema = {
   project_summary: ["汇总项目进度", id, []],
   project_membership: ["归入项目", id.concat(["project", "projectRev"]), []],
   project_archive: ["归档项目", id, []],
-  experiment_prepare: ["查看还需准备的事项", id, []],
-  experiment_repeat: ["复制实验计划", id, []],
-  experiment_observe: ["追加实验观察", id.concat("body"), []],
+  task_prepare: ["查看还需准备的事项", id, []],
+  task_repeat: ["复制任务计划，保留方法与步骤，可传新标题", id, ["title"]],
+  task_observe: ["追加进展记录", id.concat("body"), []],
   method_extract: ["提取方法模板", id, []],
-  method_apply: ["从模板建立实验", id.concat("title"), []],
+  method_apply: ["从模板建立任务", id.concat("title"), []],
   delivery_follow: ["记录送测跟进", id, ["body"]],
   reference_add: ["登记文献", ["title"], ["doi", "pmid", "body"]],
   reference_annotations: ["查看文献批注", id, []],
@@ -132,7 +132,7 @@ export const extra: Schema = {
     id.concat(["source", "sourceRev", "title"]),
     ["caption"],
   ],
-  manuscript_revision: ["建立修回分支", id, []],
+  manuscript_revision: ["基于已保存论文或冻结稿建立修回分支，保留原稿", id, []],
   analysis_run: ["按已存映射运行", id, []],
   analysis_replay: ["复算冻结结果", id, []],
   analysis_compare: ["比较运行摘要", id.concat(["source", "sourceRev"]), []],
@@ -157,7 +157,7 @@ export const reads = new Set([
   "calendar_free",
   "calendar_list",
   "reference_annotations",
-  "experiment_prepare",
+  "task_prepare",
   "manuscript_check",
   "change_history",
   "task_list",
@@ -278,7 +278,7 @@ export async function extended(
     if(!v.query.trim()||/[@\\]|sk-|https?:|\b(?:patient_id|password|token)\b/i.test(v.query))throw Error("请使用公开检索词")
     const {searchPapers}=await import("../Explore")
     const r=await searchPapers(v.provider||"PubMed",v.query,(v.page||1)-1,"relevance",items.find(t=>t.id===project))
-    return data({total:r.total,rows:r.rows.slice(0,6).map(h=>({...h,authors:h.authors?.slice(0,100),abstract:h.abstract?.slice(0,550)}))})
+    return data({total:r.total,rows:r.rows.slice(0,6)})
   }
   if(n==="research_index")return data(items.filter(t=>(!v.kind||t.kind===v.kind||(v.kind==="archived"&&t.kind==="project"&&t.archived))&&(!v.query||t.title.toLowerCase().includes(v.query.toLowerCase()))).slice(0,40).map(t=>({...refOf(t),project:t.projectId,status:t.status})))
   if(n==="explore_open")return {show:{view:"探索",date:JSON.stringify({provider:v.provider,query:v.query})}}
@@ -293,7 +293,7 @@ export async function extended(
         "记录",
         "资产库",
         "时间轴",
-        "甘特图","时间线","今日","项目","实验","写作","数据","日历","清单","探索","总览","文献","数据集","论文","讨论","方法","看板","设置","回收站","草稿",
+        "甘特图","时间线","今日","项目","任务","任务看板","写作","数据","日历","清单","探索","总览","文献","数据集","论文","讨论","方法","看板","设置","回收站","草稿",
       ].includes(v.view)
     )
       throw Error("视图名称无效");
@@ -310,7 +310,7 @@ export async function extended(
             !!(t.dueOn || t.through || t.date) &&
             (t.dueOn || t.through || t.date) < v.date,
         )
-        .sort((a, b) => a.date!.localeCompare(b.date!)),
+        .sort((a, b) => String(a.dueOn||a.through||a.date).localeCompare(String(b.dueOn||b.through||b.date))),
     );
   if (n === "calendar_conflicts") {
     const timed = items
@@ -512,7 +512,7 @@ export async function extended(
     if(!v.body.trim()||frozen(x))throw Error("请保留原始记录")
     return rows({...x,body:v.body})
   }
-  if(n==="experiment_stage"&&isExperiment(x)&&!frozen(x)&&v.title.trim().length<=25){
+  if(n==="task_stage"&&same("task")&&!frozen(x)&&v.title.trim().length<=25){
     return rows({...x,...setPhase(v.title.trim())})
   }
   if(n==="method_template"&&same("method"))return rows({...makeItem("method",v.title.trim(),x.projectId),template8:true,body:x.body,origin:refOf(x),restricted:restricted(x,all)})
@@ -543,7 +543,7 @@ export async function extended(
         .map(short),
     });
   }
-  if (n === "experiment_prepare" && (same("experiment") || same("task")))
+  if (n === "task_prepare" && (same("experiment") || same("task")))
     return data({
       title: x.title,
       status: planningHint(x, items) || "未发现已登记的阻塞，请人工核对",
@@ -571,7 +571,13 @@ export async function extended(
         source: t.run.source.hash,
       })),
     );
-  if (n === "manuscript_revision" && same("snapshot")) return rows(revision(x));
+  if (n === "manuscript_revision" && (same("snapshot")||same("paper"))) {
+    if (x.rev<1) throw Error("请先保存原稿，再基于已保存论文或冻结稿建立修回分支，保留原稿")
+    const branch=revision(x)
+    if(items.some(t=>t.origin?.id===x.id&&t.origin?.rev===x.rev&&t.title===branch.title))
+      throw Error("此版本已有修回稿")
+    return rows(branch)
+  }
   if (
     (n === "analysis_run" &&
       x.lab &&
@@ -812,6 +818,7 @@ export async function extended(
           endTime: x.endTime,
           lead: x.lead,
           series,
+          parentId:x.parentId, discussionId:x.discussionId,
           origin: refOf(x),
         };
       }),
@@ -823,17 +830,17 @@ export async function extended(
     return rows({ ...t, date: v.date });
   }
   if (n === "task_reopen" && same("task"))
-    return rows({ ...x, status: "todo", inactive: undefined });
-  if (n === "experiment_repeat" && (same("experiment") || same("task")))
-    return rows(repeatItem(x));
+    return rows({ ...x, ...setPhase("待办"), inactive: undefined,waitingFor:undefined,follow:undefined });
+  if (n === "task_repeat" && (same("experiment") || same("task")))
+    return rows({...repeatItem(x),kind:"task",title:v.title||x.title+" · 副本",methodVersion:x.methodVersion,methodBody:x.methodBody});
   if (
-    n === "experiment_observe" &&
+    n === "task_observe" &&
     (same("experiment") || same("task")) &&
     v.body.trim()
   )
     return rows({
       ...x,
-      body: x.body + "\n\n### 观察 · " + dateKey() + "\n" + v.body,
+      body: x.body + "\n\n### 记录 · " + dateKey() + "\n" + v.body,
     });
   if (n === "method_extract" && ["note", "task", "experiment"].includes(x.kind))
     return rows({
@@ -848,7 +855,7 @@ export async function extended(
       kind: "task",
       body: x.body,
       methodId: x.id,
-      activity:"实验",methodVersion:refOf(x),methodBody:x.body,
+      methodVersion:refOf(x),methodBody:x.body,
       origin: refOf(x),
     });
   if (n === "delivery_follow" && same("delivery"))

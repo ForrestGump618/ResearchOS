@@ -151,8 +151,7 @@ export function useContext8(
       "主动引用 " + JSON.stringify(manual.map((t) => summary(t, 700))),
     linked.length &&
       "关联记录 " + JSON.stringify(linked.map((t) => summary(t, 145))),
-    "模式：" +
-      action +
+    "操作范围" +
       (action === "询问"
         ? "。只读分析，禁止更改。"
         : action === "建议"
@@ -386,6 +385,7 @@ export function useContext8(
     excerpt,
     descriptions,
     only,
+    resetSession:()=>{pin([]);select("");omit("");compare(undefined);choose("");filter("");set("")},
     trigger: (s: string) => {
       if (/(?:^|\s)@$/.test(s)) set("添加资料");
       if (/(?:^|\s)\/$/.test(s)) set("技能");

@@ -267,6 +267,7 @@ function App() {
     edit(item);
   };
   const create = (kind: string, init: Partial<Item> = {}) => {
+    if(kind==="experiment")kind="task";
     const next = makeItem(
       kind,
       "",
@@ -281,7 +282,6 @@ function App() {
     if (
       [
         "project",
-        "experiment",
         "paper",
         "sample",
         "method",
@@ -499,6 +499,7 @@ function App() {
         return x;
       }),
     view: (v, d) => {
+      if(["实验","任务","看板","任务看板"].includes(v)){move8("tasks",v.includes("看板")?"任务看板":"任务清单",agentProject?.id||p?.id);return;}
       const route8 = menus.find((t) => t[1] === v);
       if (route8 && v !== "文献") {
         move8(route8[0], "", v === "项目" ? "" : agentProject?.id);
@@ -534,7 +535,7 @@ function App() {
                 ? "assets"
                 : v === "论文"
                   ? "writing"
-                  : "experiments",
+                  : "tasks",
             v === "方法" ? v : "",
             pid,
           );
@@ -1013,7 +1014,7 @@ function App() {
               if (!pending) close();
             }}
           >
-            <small>Research OS　0.8.1</small>
+            <small>Research OS　0.9.0</small>
           </Head>
           <div className="settingsGrid71">
             <nav aria-label="设置分类" className="settingsNav71">
@@ -1251,3 +1252,4 @@ import "./controls8.css";
 import "./finish8.css";
 import "./agent/receipt.css";
 import "./buttons81.css";
+import "./studio9.css";

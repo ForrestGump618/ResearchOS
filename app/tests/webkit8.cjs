@@ -38,7 +38,7 @@ const nav=n=>p.locator(".rail").getByRole("button",{name:n,exact:true}).first().
 await p.locator(".projectList8 button").first().click()
 await verify("总览")
 await click("时间线");await verify("时间线")
-for(const n of ["文献","实验","日历","数据","写作"]){
+for(const n of ["文献","任务","日历","数据","写作"]){
  await nav(n);await verify(n)
 }
 await click("智能工作台");await p.locator(".desk").waitFor();await verify("助手")

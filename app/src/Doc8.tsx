@@ -15,7 +15,6 @@ import { Room } from "./ReadingRoom";
 import { Editor } from "@tiptap/core";
 import { editors8, useInline } from "./edit8";
 import {
-  isExperiment,
   category,
   phases,
   phase,
@@ -158,7 +157,7 @@ export function Doc8({
     undefined,
   );
   const file = useRef<HTMLInputElement>(null);
-  const exp = isExperiment(x),
+  const exp = x.kind==="task",
     task = x.kind === "task",
     timed = task || x.kind === "event" || x.kind === "meeting",
     writing = x.kind === "paper",
@@ -438,14 +437,14 @@ export function Doc8({
                                 stage8: "已完成",
                               },
                             ],
-                            "实验记录已冻结",
+                            "任务记录已冻结",
                           )
                           .catch(a.error),
                       );
                     }}
                   >
                     <Archive />
-                    冻结实验记录
+                    冻结任务记录
                   </button>
                 )}
                 {writing && (
@@ -562,7 +561,6 @@ export function Doc8({
                         projectId: x.projectId,
                         body: x.body,
                         files: x.files,
-                        activity: "实验",
                         methodVersion: x.methodVersion,
                         methodId: x.methodId,
                         methodBody: x.methodBody,
@@ -587,7 +585,7 @@ export function Doc8({
                       onClick={() =>
                         patch(
                           x.status === "done"
-                            ? setPhase("待开始")
+                            ? setPhase("待办")
                             : setPhase("已完成"),
                         )
                       }
@@ -652,7 +650,7 @@ export function Doc8({
                   )}
                   {exp ? (
                     <Select
-                      aria-label="实验状态"
+                      aria-label="任务状态"
                       value={phase(x)}
                       onChange={(e) => patch(setPhase(e.target.value))}
                     >
@@ -660,7 +658,8 @@ export function Doc8({
                         <option key={s}>{s}</option>
                       ))}
                     </Select>
-                  ) : task ? (
+                  ) : null}
+                  {task ? (
                     <Select
                       aria-label="优先级"
                       value={x.priority || "常规"}

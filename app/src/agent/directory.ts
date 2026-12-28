@@ -24,7 +24,7 @@ export function sourceTools(d: Directory) {
     if (!r) throw Error("需要目录中的 L 编号");
     return r;
   };
-  async function link(id: string) {
+  async function link(id: string,copy=false) {
     const row = resolve(id);
     const result = await call<{
       name: string;
@@ -32,7 +32,16 @@ export function sourceTools(d: Directory) {
       size: number;
       hash: string;
     }>("directory_file", { id, token: d.token, mode: "link" });
+    let files
+    if(copy){
+      const bytes=await call<{data:string;hash:string}>("directory_file",{id,token:d.token,mode:"read"})
+      if(bytes.hash!==result.hash)throw Error("原件已更新，请重新连接目录")
+      const added=await call<import("../model").Attachment>("store_file",{name:result.name,data:bytes.data})
+      if(added.hash!==result.hash||added.size!==result.size)throw Error("副本与原件不符")
+      files=[added]
+    }
     return {
+      ...(files?{files}:{}),
       sourceLocal: { ...result, checkedAt: new Date().toISOString() },
       sourcePath: row.path,
     };

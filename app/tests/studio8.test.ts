@@ -75,7 +75,7 @@ it("keeps experiment method snapshots and clocks", async () => {
     [m],
   );
   const x = b.changes[0];
-  expect(x.activity).toBe("实验");
+  expect(x.activity).toBeUndefined();
   expect(x.methodVersion.rev).toBe(4);
   const timing = tick({ ...x, ...tick(x, "操作", 45) }, "等待", 150);
   expect(timing.spent8["操作"]).toBe(105);

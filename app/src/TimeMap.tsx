@@ -10,7 +10,7 @@ import {
 import { Item, dateKey } from "./model";
 import { Actions } from "./types";
 import { gap, plus, schedule } from "./timeline";
-import { isExperiment, periods, Scale } from "./studio";
+import { periods, Scale } from "./studio";
 import { IconBtn } from "./ui";
 import { canMove } from "./reschedule";
 
@@ -29,9 +29,24 @@ export function TimeMap({
   const range = periods(at, scale),
     now = gap(dateKey(), range.start);
   const tasks = rows.filter((x) => x.kind === "task" && !x.inactive);
-  const grouped = new Set(
-    tasks.filter((x) => isExperiment(x)).map((x) => x.id),
-  );
+  const taskById=new Map(tasks.map(t=>[t.id,t]))
+  const childrenByTask=new Map<string,Item[]>()
+  const nested=new Set<string>()
+  for(const t of tasks){
+    const parent=taskById.get(t.parentId||"")
+    if(!parent||parent.projectId!==t.projectId) continue
+    const seen=new Set([t.id])
+    let cursor:Item|undefined=parent
+    while(cursor&&!seen.has(cursor.id)){
+      seen.add(cursor.id)
+      cursor=taskById.get(cursor.parentId||"")
+    }
+    if(cursor)continue
+    const list=childrenByTask.get(parent.id)||[]
+    list.push(t)
+    childrenByTask.set(parent.id,list)
+    nested.add(t.id)
+  }
   const pct = (n: number) => (100 * n) / range.days + "%";
   const [preview, move] = useState<{ id: string; days: number }>();
   const start = useRef<{
@@ -51,10 +66,8 @@ export function TimeMap({
       a.error(e);
     }
   }
-  function row(x: Item, indent = false) {
-    const children = grouped.has(x.id)
-      ? tasks.filter((t) => !grouped.has(t.id) && t.parentId === x.id)
-      : [];
+  function row(x:Item, depth=0):React.ReactNode {
+    const children=childrenByTask.get(x.id)||[]
     const days = x.id === preview?.id ? preview.days : 0;
     const left = x.date
       ? gap(x.date, range.start) + (start.current?.mode === "end" ? 0 : days)
@@ -68,9 +81,9 @@ export function TimeMap({
     return (
       <div key={x.id}>
         <div className={"tmRow8" + (x.status === "done" ? " muted8" : "")}>
-          <div className="tmName8" style={{ paddingLeft: indent ? 30 : 8 }}>
+          <div className="tmName8" style={{ paddingLeft: 8+Math.min(depth,4)*18 }}>
             {children.length > 0 && (
-              <button aria-label="展开或收起实验" onClick={() => toggle(x.id)}>
+              <button aria-label="展开或收起子任务" onClick={() => toggle(x.id)}>
                 {collapsed.includes(x.id) ? <ChevronRight /> : <ChevronDown />}
               </button>
             )}
@@ -96,7 +109,7 @@ export function TimeMap({
                 style={{
                   left: pct(begin),
                   width: pct(len),
-                  backgroundColor: isExperiment(x) ? "#92afa1" : "#9cb7cb",
+                  backgroundColor: children.length ? "#7794a6" : "#9cb7cb",
                 }}
                 title={[
                   x.title,
@@ -167,7 +180,7 @@ export function TimeMap({
             )}
           </div>
         </div>
-        {!collapsed.includes(x.id) && children.map((t) => row(t, true))}
+        {!collapsed.includes(x.id) && children.map((t) => row(t, depth+1))}
       </div>
     );
   }
@@ -208,7 +221,7 @@ export function TimeMap({
       <div className="scroll8">
         <div style={{ minWidth: scale === "月" ? 890 : 750 }}>
           <div className="tmRow8 tmHead8">
-            <div className="tmName8">任务与实验</div>
+            <div className="tmName8">任务</div>
             <div className="tmLane8">
               {range.ticks.map((t) => (
                 <span key={t.offset} style={{ width: pct(t.length) }}>
@@ -222,13 +235,7 @@ export function TimeMap({
               .filter(
                 (t) =>
                   (t.projectId || "") === g.id &&
-                  (isExperiment(t) ||
-                    !tasks.some(
-                      (y) =>
-                        y.id === t.parentId &&
-                        y.projectId === t.projectId &&
-                        isExperiment(y),
-                    )),
+                  !nested.has(t.id),
               )
               .sort((a, b) => (a.date || "z").localeCompare(b.date || "z"));
             return list.length ? (

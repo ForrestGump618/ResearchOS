@@ -853,7 +853,7 @@ export function Room({
                   >
                     汇总全文批注
                   </button>
-                  {embedded&&quote&&<div className="bar8">{["随手记","实验计划","论文引用"].map((s,i)=><button key={s} className="btn" onClick={()=>a.create(["idea","task","paper"][i],{title:s+" · "+x.title.slice(0,38),projectId:x.projectId,body:quote+"\\n\\n"+x.title+" · 第 "+page+" 页",activity:i===1?"实验":undefined,origin:{id:x.id,kind:x.kind,title:x.title,rev:x.rev},quote})}>{s}</button>)}</div>}
+                  {embedded&&quote&&<div className="bar8">{["随手记","创建任务","论文引用"].map((s,i)=><button key={s} className="btn" onClick={()=>a.create(["idea","task","paper"][i],{title:s+" · "+x.title.slice(0,38),projectId:x.projectId,body:quote+"\\n\\n"+x.title+" · 第 "+page+" 页",origin:{id:x.id,kind:x.kind,title:x.title,rev:x.rev},quote})}>{s}</button>)}</div>}
             {lock ? (
                     <p>当前仅使用本地工具</p>
                   ) : (

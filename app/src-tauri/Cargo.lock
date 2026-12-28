@@ -2798,7 +2798,7 @@ dependencies = [
 
 [[package]]
 name = "research-os"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "base64 0.22.1",
  "flate2",

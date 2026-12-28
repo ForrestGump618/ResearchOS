@@ -8,7 +8,7 @@ qa=root.parent/'qa'
 qa.mkdir(exist_ok=True)
 temp=Path(tempfile.mkdtemp(prefix='desktop-',dir=qa))
 app=temp/'ResearchOS.exe'
-shutil.copy2(root.parent/'qa8/installer/research-os.exe' if '--nsis8' in sys.argv else qa/'installer/research-os.exe' if '--from-installer' in sys.argv else root/'src-tauri/target/release/research-os.exe',app)
+shutil.copy2(root.parent/'qa9/installer/research-os.exe' if '--nsis8' in sys.argv else qa/'installer/research-os.exe' if '--from-installer' in sys.argv else root/'src-tauri/target/release/research-os.exe',app)
 def snap(p,name):
  p.wait_for_timeout(260)
  p.screenshot(path=qa/('native-'+name+'.png'))

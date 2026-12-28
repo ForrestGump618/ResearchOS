@@ -3,7 +3,7 @@ import {
   Sun,
   Folder,
   BookOpen,
-  FlaskConical,
+  ListChecks,
   CalendarDays,
   Database,
   PenLine,
@@ -36,7 +36,6 @@ import {
   liveRows,
   phase,
   phases,
-  isExperiment,
   category,
   inToday,
   setPhase,
@@ -49,7 +48,7 @@ export const menus8 = [
   ["today", "今日", Sun],
   ["projects", "项目", Folder],
   ["papers", "文献", BookOpen],
-  ["experiments", "实验", FlaskConical],
+  ["tasks", "任务", ListChecks],
   ["calendar", "日历", CalendarDays],
   ["assets", "数据", Database],
   ["writing", "写作", PenLine],
@@ -64,14 +63,13 @@ const groups: Record<string, string[]> = {
     "时间线",
     "讨论",
     "项目记录",
-    "实验",
     "文献",
     "数据集",
     "论文",
     "方法",
   ],
   papers: ["全部文献", "检索与发现", "阅读笔记", "已标注", "系统综述"],
-  experiments: ["实验看板", "全部实验", "方法", "模板", "样本"],
+  tasks: ["任务清单", "任务看板","时间线", "方法", "模板"],
   calendar: ["日历", "时间线"],
   assets: ["数据与分析", "文件", "全部资产", "分析结果"],
   writing: ["全部文稿", "论文", "报告", "投稿与修订"],
@@ -137,7 +135,7 @@ function New8({
     [copy, duplicate] = useState(false),
     [busy, lock] = useState(false);
   const isProject = x.kind === "project",
-    exp = x.kind === "experiment",
+    exp = x.kind === "task" || x.kind==="experiment",
     idea = x.kind === "idea";
   const choices = a.items.filter(
     (t) =>
@@ -154,8 +152,7 @@ function New8({
         next = {
           ...next,
           kind: "task",
-          activity: "实验",
-          ...setPhase(x.stage8 || phases[0]),
+          ...setPhase(phase(x)),
         };
         const m = choices.find((t) => t.id === method);
         if (m) next = useMethod(next, m, copy || m.template8);
@@ -262,7 +259,7 @@ function New8({
                 value={method}
                 onChange={(e) => pick(e.target.value)}
               >
-                <option value="">空白实验</option>
+                <option value="">不用模板</option>
                 {choices.map((t) => (
                   <option value={t.id} key={t.id}>
                     {t.title} · v{t.rev}
@@ -325,13 +322,12 @@ export function Workbench({
   cancel,
   dock,
 }: Props) {
-  const area = p ? "project" : page === "explore" ? "papers" : page;
+  const area = p ? "project" : page === "explore" ? "papers" : page === "experiments"?"tasks":page;
   const tabs = groups[area] || groups.today;
   const tab =
     page === "explore"
       ? "检索与发现"
-      : entry === "看板"
-        ? "任务"
+      : entry === "看板" || entry==="实验看板" ? "任务看板" : entry==="全部实验"?"任务清单"
         : entry || tabs[0];
   const [focus, expand] = useState(false),
     [query, filter] = useState(""),
@@ -342,11 +338,12 @@ export function Workbench({
     [name, label] = useState(""),
     [writing, outline] = useState(false);
   const key = "stages8." + a.ws;
+  const defaults=[phases[0],phases[4]];
   const [stages, custom] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(key) || "null") || phases;
+      return Array.from(new Set([...defaults,...(JSON.parse(localStorage.getItem(key) || "[]") as string[]).filter(t=>!phases.includes(t)&&t!=="待开始")]))
     } catch {
-      return phases;
+      return defaults;
     }
   });
   const live = liveRows(a.items),
@@ -387,8 +384,8 @@ export function Workbench({
               ? "reference"
               : area === "writing"
                 ? "paper"
-                : area === "experiments"
-                  ? "experiment"
+                : area === "tasks"
+                  ? "task"
                   : data
                     ? tab === "文件"
                       ? "sourcefile"
@@ -435,7 +432,7 @@ export function Workbench({
           : x.kind === "reference" &&
               (tab !== "已标注" || x.annotations?.length || x.body) &&
               (tab !== "系统综述" || x.screening);
-      if (kind === "experiment") return isExperiment(x);
+
       if (kind === "paper")
         return (
           x.kind === "paper" &&
@@ -455,12 +452,12 @@ export function Workbench({
   function choose(t: string) {
     const link: Record<string, string[]> = {
       文献: ["papers"],
-      实验: ["experiments"],
+      任务:["tasks","任务清单"],
       论文: ["writing"],
       数据集: ["assets"],
-      方法: ["experiments", "方法"],
+      方法: ["tasks", "方法"],
       讨论: ["", "讨论"],
-      看板: ["", "任务"],
+      看板: ["tasks", "任务看板"],
       甘特图: ["", "时间线"],
     };
     if (t === "检索与发现") go("explore", "", pid);
@@ -482,9 +479,7 @@ export function Workbench({
         [
           {
             ...x,
-            ...(isExperiment(x)
-              ? setPhase(x.status === "done" ? phases[0] : phases[4])
-              : { status: x.status === "done" ? "todo" : "done" }),
+            ...setPhase(x.status==="done"?phases[0]:phases[4]),
           },
         ],
         "",
@@ -525,7 +520,7 @@ export function Workbench({
                 </span>
               )}
           </span>
-          {isExperiment(x) && <span className="chip8">{phase(x)}</span>}
+          {task && x.status!=="done" && phase(x)!==phases[0] && <span className="chip8">{phase(x)}</span>}
           {x.tags?.slice(0, 2).map((t: string) => (
             <span key={t} className="chip8">
               {t}
@@ -621,7 +616,7 @@ export function Workbench({
   ) : null;
   const board = (
     <div className="board8">
-      {[...new Set([...stages, ...list.map(phase)])].map((s) => (
+      {[...new Set([...stages, ...list.map(phase)])].sort((a,b)=>Number(a==="已完成")-Number(b==="已完成")).map((s) => (
         <section
           key={s}
           onDragOver={(e) => e.preventDefault()}
@@ -637,7 +632,7 @@ export function Workbench({
             {s}　{list.filter((x) => phase(x) === s).length}
             <IconBtn
               title={"新增 · " + s}
-              onClick={() => a.create("experiment", { stage8: s })}
+              onClick={() => a.create("task", { projectId:pid, ...setPhase(s) })}
             >
               <Plus />
             </IconBtn>
@@ -656,8 +651,9 @@ export function Workbench({
                 onDragEnd={() => drag("")}
                 onClick={() => a.open(x)}
               >
-                {x.title}
-                <time>
+                  <div className="taskTitle9"><span className="crop">{x.title}</span>{x.status==="done" && <Check size={15}/>}</div>
+                  {x.checklist?.length>0 && <span className="mini9"><ListChecks size={14}/>{x.checklist.filter((t:any)=>t.done).length} / {x.checklist.length}</span>}
+                  <time>
                   {x.date || projects.find((t) => t.id === x.projectId)?.title}
                 </time>
               </button>
@@ -818,7 +814,7 @@ export function Workbench({
                     />
                   </form>
                 )}
-                {tab === "实验看板" ? (
+                {tab === "任务看板" ? (
                   board
                 ) : data && !grid ? (
                   <div className="library data8 stack8">

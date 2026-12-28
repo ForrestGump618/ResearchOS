@@ -1,4 +1,4 @@
-﻿Research OS 0.8.1  |  第三方组件与许可  |  Third-party notices
+﻿Research OS 0.9.0  |  第三方组件与许可  |  Third-party notices
 
 清单含 559 个组件版本及 272 份去重文本。
 前端按 package-lock.json 与已安装的非开发依赖核对。Rust 按 Cargo.lock 和三个目标的正常及构建依赖树核对。

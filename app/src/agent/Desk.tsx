@@ -99,7 +99,7 @@ export function Desk({
   const rows = a.items.filter(
     (x) => !project || x.projectId === project.id || x.id === project.id,
   );
-  const [action, act] = useState<ActionMode>("执行");
+  const [action] = useState<ActionMode>("执行");
   const guard = useReview8(a);
   const [editing, editStep] = useState(-1);
   const [expanded, expand] = useState(false);
@@ -226,7 +226,6 @@ export function Desk({
         "dataset",
         "idea",
         "paper",
-        "experiment",
         "sample",
         "reference",
         "sourcefile",
@@ -245,7 +244,7 @@ export function Desk({
         "今日",
         "项目",
         "文献",
-        "实验",
+        "任务",
         "数据",
         "写作",
         "日历",
@@ -677,7 +676,7 @@ export function Desk({
             <strong>助手</strong>
             <button
               className="icon"
-              disabled={chat.pending}
+              disabled={chat.pending || chat.localBusy}
               title="新建会话"
               aria-label="新建会话"
               onClick={() => {
@@ -694,7 +693,7 @@ export function Desk({
             <button
               className="icon"
               title="历史"
-              disabled={chat.pending}
+              disabled={chat.pending || chat.localBusy}
               aria-label="历史"
               onClick={() => mode("历史")}
             >
@@ -703,7 +702,7 @@ export function Desk({
             <button
               className="icon"
               title="常用"
-              disabled={chat.pending}
+              disabled={chat.pending || chat.localBusy}
               aria-label="常用"
               onClick={() => mode("常用")}
             >
@@ -727,24 +726,6 @@ export function Desk({
                 <div className="entryModes81">
                   {!chat.pending && ctx.bar}
                   <span className="spacer" />
-                  <div
-                    className="seg8 mode81"
-                    role="group"
-                    aria-label="助手模式"
-                  >
-                    {(["询问", "建议", "执行"] as const).map((s) => (
-                      <button
-                        key={s}
-                        aria-pressed={s === action}
-                        disabled={
-                          chat.pending || saving || !!batch || !!pending.length
-                        }
-                        onClick={() => act(s)}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
                 </div>
                 <textarea
                   aria-label="任务描述"

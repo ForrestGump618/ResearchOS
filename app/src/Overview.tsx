@@ -16,7 +16,7 @@ export function Overview({a,p,rows,choose}:{a:Actions,p:Item,rows:Item[],choose:
  const hypothesis=()=>a.create("note",{projectId:p.id,tags:["研究假设"]})
  const review=refs.filter(t=>!t.screening||t.screening==="待定").length
  const meetings=rows.filter(x=>x.kind==="meeting")
- const experiments=pending.filter(t=>(t.kind==="experiment"||t.activity==="实验")&&(t.status==="doing"||!!t.startedAt||!!t.date&&t.date<=dateKey()))
+ const focused=pending.filter(t=>t.kind==="task"&&(t.priority==="高"||!!t.date&&t.date<=dateKey()))
  const upcoming=rows.filter(t=>t.kind==="event"&&t.status!=="done"&&t.date&&t.date>=dateKey()).sort((a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||"")))
  const notes=rows.filter(t=>["note","method","paper","idea","dataset"].includes(t.kind)&&!hypotheses.includes(t)).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))
  const unit=latest?.run?.headers?.[latest.run.plan?.id]||""
@@ -28,7 +28,7 @@ export function Overview({a,p,rows,choose}:{a:Actions,p:Item,rows:Item[],choose:
   <div className="bar7"><h2>{p.title}</h2>{tagged(p,3)}<IconBtn title="编辑课题" onClick={()=>a.edit(p)}><PencilLine/></IconBtn><span className="spacer"/><button className="btn primary" onClick={()=>a.agent?.("梳理课题进展，列出有来源的结果和下一步需要补齐的证据。",p)}><Orbit/>课题简报</button></div>
   {p.body&&<div className="lead7" title={p.body}>{p.body}</div>}
   <div className="cols7"><section>
-   {!!experiments.length&&<><div className="heading7 bar7"><h3 className="grow">进行中的实验</h3><IconBtn title="查看看板" onClick={()=>choose("看板")}><ArrowUpRight/></IconBtn></div>{recent(experiments)}</>}
+   {!!focused.length&&<><div className="heading7 bar7"><h3 className="grow">优先处理</h3><IconBtn title="查看看板" onClick={()=>choose("看板")}><ArrowUpRight/></IconBtn></div>{recent(focused)}</>}
    {!!notes.length&&<><div className="heading7 bar7"><h3>最近更新</h3></div>{recent(notes)}</>}
    
    {latest?<><div className="bar7 heading7"><h3>最新结果</h3><span className="chip7" title={latest.title}>运行 {runNumber(latest,rows)}</span><span className="spacer"/><IconBtn title="查看结果" onClick={()=>a.open(latest)}><ArrowUpRight/></IconBtn></div>

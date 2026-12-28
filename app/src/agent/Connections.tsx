@@ -570,7 +570,7 @@ export function Connections({
   const [local, stay] = useState(
       localStorage.getItem("research.localOnly") === "1",
     ),
-    [memory, save] = useState(read(groupKey(ws, "history"), false));
+    [memory, save] = useState(read(groupKey(ws, "history"), true));
   const write = (k: string, v: any) =>
     localStorage.setItem(groupKey(ws, k), JSON.stringify(v));
   const savePorts = (next: Port[]) => {

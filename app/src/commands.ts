@@ -215,11 +215,11 @@ export const specs: Record<string, [string, string[], string[]]> = {
   ...extra,
   search: ["本地搜索", ["query"], []],
   record_create: [
-    "新建记录，kind 可用 task、event、meeting、note、experiment、paper、idea、method、analysis、dataset、sourcefile、reference、sample",
+    "新建记录，kind 可用 task、event、meeting、note、paper、idea、method、analysis、dataset、sourcefile、reference",
     ["kind", "title"],
     ["body", "date", "time", "endTime", "lead", "project", "projectRev","attachment","folder","localId"],
   ],
-  calendar_reschedule: ["改期", ["id", "rev", "date"], ["time"]],
+  calendar_reschedule: ["改期，省略 endTime 时保留原时长", ["id", "rev", "date"], ["time","endTime"]],
   task_complete: ["完成待办", ["id", "rev"], []],
   record_append: ["追加正文", ["id", "rev", "body"], []],
   asset_profile: ["计算表格缺失", ["id", "rev", "hash"], []],
@@ -358,7 +358,7 @@ export function plan(
           v.kind === "project" ? undefined : projectId,
         ),
         ...v,
-        ...(v.kind === "experiment" ? { kind: "task", activity: "实验" } : {}),
+        ...(v.kind === "experiment" ? { kind: "task" } : {}),
       },
     ];
   }
@@ -372,7 +372,7 @@ export function plan(
     ["event", "task", "meeting"].includes(x.kind) &&
     !x.plan
   )
-    return [movePlan(x, v.date, v.time || "", items)];
+    return [movePlan(v.endTime?{...x,time:v.time,endTime:v.endTime}:x, v.date, v.time || "", items)];
   if (name === "task_complete" && x.kind === "task" && !x.inactive)
     return prepareSave({ ...x, status: "done" }, items);
   if (
@@ -427,7 +427,7 @@ export function localServer(h: Host) {
         return ok({
           protocolVersion: "2025-03-26",
           capabilities: { tools: {}, resources: {} },
-          serverInfo: { name: "ResearchOS", version: "0.7.1" },
+          serverInfo: { name: "ResearchOS", version: "0.9.0" },
         });
       }
       if (!ready) return err(-32002, "尚未初始化");

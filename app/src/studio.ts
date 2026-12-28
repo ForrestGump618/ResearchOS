@@ -51,11 +51,11 @@ export function periods(at: string, scale: Scale) {
 }
 export const isExperiment = (x: Item) =>
   x.kind === "experiment" || (x.kind === "task" && x.activity === "实验");
-export const phases = ["待开始", "进行中", "等待结果", "待复核", "已完成"];
+export const phases = ["待办", "进行中", "等待结果", "待复核", "已完成"];
 export function phase(x: Item) {
   return x.status === "done"
     ? phases[4]
-    : x.stage8 && x.stage8 !== phases[4]
+    : x.stage8 && x.stage8!=="待开始" && x.stage8 !== phases[4]
       ? x.stage8
       : x.status === "waiting"
         ? phases[2]
@@ -75,17 +75,17 @@ export const setPhase = (s: string): Partial<Item> => ({
           : "doing",
 });
 export const category = (x: Item) =>
-  isExperiment(x)
-    ? "实验"
+  x.kind==="task"||isExperiment(x)
+    ? "任务"
     : x.kind === "paper"
       ? x.writingType || "论文"
       : undefined;
 export const initialSections = [
   "研究目的",
   "参考文献",
-  "实验设计",
+  "任务说明",
   "方法与材料",
-  "实验计划",
+  "工作计划",
   "执行记录",
   "原始数据",
   "分析结果",

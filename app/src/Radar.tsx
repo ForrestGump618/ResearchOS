@@ -284,6 +284,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
     [q, edit] = useState(""),
     [day, date] = useState(""),
     [now, tick] = useState(dateKey());
+  const tomorrow = new Date(now+"T12:00:00"); tomorrow.setDate(tomorrow.getDate()+1)
   const key = key6(a.ws, "memory"),
     all = useRows<Memo>(key),
     rows = all.filter((m) => m.project === project?.id);
@@ -297,7 +298,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
   },[a.ws])
   const count =
     rows.filter((m) => pendingMemo(m, a.items, now)).length +
-    feeds.filter((t) => t.project === project?.id && t.unseen).length;
+    feeds.filter((t) => t.project === project?.id && t.unseen).length + due.length;
   useEffect(() => {
     const active = rows.filter((m) => pendingMemo(m, snapshot, now));
     const ids = active.map(
@@ -306,9 +307,10 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
         "-" +
         (snapshot.find((t) => t.id === m.target)?.rev || m.day || 0),
     );
+    ids.push(...due.map(t=>"due:"+t.id+":"+now))
     const shown = key6(a.ws, "shown." + (project?.id || "all"));
     if (ids.some((id) => !read6<string>(shown).includes(id)) && !open) {
-      toast(active.length + " 条关注有更新", {
+      toast([active.length?active.length+" 条关注有更新":"",due.length?due.length+" 项任务已到期":""].filter(Boolean).join(" · "), {
         action: { label: "查看", onClick: () => set(true) },
       });
     }
@@ -459,6 +461,8 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
                           已阅
                         </button>
                       )}
+                      {!m.target && m.day && pendingMemo(m,a.items,now) &&
+                        <button className="btn" onClick={()=>update(m,{day:dateKey(tomorrow),read:false})}>明天提醒</button>}
                       {!m.target && (
                         <label>
                           <input
