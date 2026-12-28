@@ -23,6 +23,7 @@ export type Watch = {
   project?: string;
   daily: boolean;
   checked?: string;
+  retryAfter?: number;
   version?: string;
   state?: string[];
   hits: Hit[];
@@ -36,6 +37,9 @@ export type Memo = {
   target?: string;
   rev?: number;
   day?: string;
+  time?: string;
+  at?: number;
+  pinned?: boolean;
   read?: boolean;
   include?: boolean;
 };
@@ -57,16 +61,16 @@ export function remember(ws: string | undefined, row: Omit<Memo, "id">) {
     old = read6<Memo>(key);
   if (!row.text.trim() || row.text.length > 600)
     throw Error("每条记忆需 1 至 600 字");
-  if (old.length >= 150) throw Error("已保存 150 条，请先整理旧记忆");
-  store6(key, [{ ...row, id: crypto.randomUUID() }, ...old]);
+  if (old.length >= 1000) throw Error("已保存 1000 条，请先整理旧记忆");
+  store6(key, [{ ...row, at:Date.now(), id: crypto.randomUUID() }, ...old]);
 }
 export function pendingMemo(m: Memo, items: Item[], today = dateKey()) {
   const t = items.find(
-    (t) => t.id === m.target && !t.deleted && t.projectId === m.project,
+    (t) => t.id === m.target && !t.deleted && !t.archived && (t.projectId === m.project || t.id === m.project || !m.project),
   );
   return Boolean(
     (m.target && (!t || t.rev !== m.rev)) ||
-    (!m.read && m.day && m.day <= today),
+    (!m.read && m.day && (m.day < today || (m.day === today && (!m.time || Date.parse(m.day+"T"+m.time)<=Date.now())))),
   );
 }
 export function identity(x: Partial<Hit>) {
@@ -181,7 +185,8 @@ export async function scan(w: Watch, p?: Item, request: typeof call = call) {
   return {
     ...w,
     version,
-    checked: new Date().toISOString(),
+    checked: outcomes.some(o=>o.status==="fulfilled")?new Date().toISOString():w.checked,
+    retryAfter:outcomes.some(o=>o.status==="rejected")?Date.now()+3600000:undefined,
     state: statuses,
     hits,
     unseen:
@@ -206,7 +211,7 @@ export async function refreshWatch(ws: string, w: Watch, p?: Item) {
   });
 }
 export function dueWatch(w: Watch) {
-  return w.feeds.some(t=>sources.includes(t))&&w.daily && (!w.checked || dateKey(new Date(w.checked)) < dateKey());
+  return w.feeds.some(t=>sources.includes(t))&&w.daily && (w.retryAfter ? Date.now()>=w.retryAfter : (!w.checked || dateKey(new Date(w.checked)) < dateKey()));
 }
 
 export function watchQuery(ws:string|undefined,query:string,feed:string,project?:string){
@@ -225,7 +230,7 @@ export function withoutLegacy(w:Watch):Watch{
 export function brief(items:Item[],pid?:string,today=dateKey()){
  const hidden=new Set(items.filter(t=>t.archived||t.deleted).map(t=>t.id))
  const ready=items.filter(x=>!x.archived&&!x.deleted&&!x.inactive&&(!pid||x.projectId===pid)&&!hidden.has(x.projectId||""))
- const due=ready.filter(x=>x.kind==="task"&&x.status!=="done"&&(x.dueOn||x.date)&&(x.dueOn||x.date)<=today)
+ const due=ready.filter(x=>x.kind==="task"&&x.status!=="done"&&((x.dueOn||x.through||x.date||"z")<=today||x.follow&&x.follow<=today))
  const agenda=ready.filter(x=>x.kind==="event"&&x.date===today&&x.status!=="done").sort((a,b)=>(a.time||"").localeCompare(b.time||""))
  const papers=ready.filter(x=>x.kind==="reference"&&x.screening==="待定")
  return {due,agenda,papers}

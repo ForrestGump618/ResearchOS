@@ -1,3 +1,5 @@
+import {DotsPanel,useDots} from "./agent/DotsPanel"
+import {Pin,Pencil,CalendarClock} from "lucide-react"
 import { Breakdown, category } from "./Signals";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -284,14 +286,17 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
     [q, edit] = useState(""),
     [day, date] = useState(""),
     [now, tick] = useState(dateKey());
+  const dots=useDots(a,()=>set(true))
+  const [time,clock]=useState(""),[editing,beginEdit]=useState(""),[term,search]=useState("")
+  useEffect(()=>{edit("");date("");clock("");beginEdit("");search("")},[project?.id,a.ws])
   const tomorrow = new Date(now+"T12:00:00"); tomorrow.setDate(tomorrow.getDate()+1)
   const key = key6(a.ws, "memory"),
     all = useRows<Memo>(key),
     rows = all.filter((m) => m.project === project?.id);
   const feeds = useRows<Watch>(key6(a.ws, "radar"));
   const snapshot = a.items;
-  const {due,agenda,papers}=brief(snapshot,project?.id,now)
-  const updates=feeds.filter(t=>t.project===project?.id).reduce((n,w)=>n+(w.unseen||0),0)
+  const {due}=brief(snapshot,project?.id,now)
+
   useEffect(()=>{
     const k=key6(a.ws,"radar"),data=read6<Watch>(k)
     if(data.some(w=>w.feeds.includes("AI4S")))store6(k,data.map(withoutLegacy))
@@ -305,7 +310,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
       (m) =>
         m.id +
         "-" +
-        (snapshot.find((t) => t.id === m.target)?.rev || m.day || 0),
+        (snapshot.find((t) => t.id === m.target)?.rev || (m.day||"")+(m.time||"") || 0),
     );
     ids.push(...due.map(t=>"due:"+t.id+":"+now))
     const shown = key6(a.ws, "shown." + (project?.id || "all"));
@@ -328,9 +333,14 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
         break;
       }
     };
+    window.addEventListener("ros-dots-tick",run)
+    const trigger=()=>{void Promise.resolve().then(run)}
+    window.addEventListener("ros-pulse",trigger)
     const timer = setInterval(run, 60000);
     const soon = setTimeout(run, 1500);
     return () => {
+      window.removeEventListener("ros-dots-tick",run)
+      window.removeEventListener("ros-pulse",trigger)
       clearInterval(timer);
       clearTimeout(soon);
     };
@@ -361,13 +371,9 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
         >
           <Head title="记忆与关注" onClose={() => set(false)} />
           <div className="inner6 scroll grow">
-            {(due.length+agenda.length+papers.length+updates)>0&&<section className="today71">
-              <div className="bar7"><h3 className="grow">今天</h3><button className="btn" onClick={()=>{set(false);a.agent?.("请查看今天日程和到期待办，优先列出时间冲突、遗漏和可用时段，给出今日安排。",project)}}>规划今天</button></div>
-              <div className="pulseStats71">{[["到期待办",due.length],["日程",agenda.length],["待筛文献",papers.length],["新线索",updates]].map(([label,n])=><span key={label}>{label}<b>{n}</b></span>)}</div>
-              {[...agenda,...due,...papers].slice(0,5).map(x=><button key={x.id} className="briefRow71" onClick={()=>{set(false);a.open(x)}}><span>{x.kind==="task"?((x.dueOn||x.date)<now?"逾期":"今天"):x.kind==="reference"?"待筛":x.time||"全天"}</span><span className="crop">{x.title}</span></button>)}
-            </section>}
-            <div className="box6">
-              <b>{project?.title || "工作区"}</b>
+            <DotsPanel a={a} project={project} dots={dots} close={()=>set(false)}/>
+            <div className="box6 memo91">
+              <b>{project?.title || "我的记忆"}</b>
               <input
                 placeholder="记住一个偏好或需要回访的事情…"
                 aria-label="记忆内容"
@@ -375,24 +381,27 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
                 maxLength={600}
                 onChange={(e) => edit(e.target.value)}
               />
-              <div className="bar6">
-                <span>提醒日</span>
+              <div className="bar6 memoTime91">
+                <CalendarClock size={16}/>
                 <DateInput
                   aria-label="提醒日"
                   type="date"
                   value={day}
-                  onChange={(e) => date(e.target.value)}
+                  onChange={(e) => {date(e.target.value);if(!e.target.value)clock("")}}
                 />
+                {day&&<DateInput aria-label="提醒时间" type="time" value={time} onChange={e=>clock(e.target.value)}/>}
+                {editing&&<button onClick={()=>{beginEdit("");edit("");clock("");date("")}}>取消</button>}
                 <button
                   className="btn primary"
                   disabled={!q.trim()}
                   onClick={() => {
                     try {
-                      remember(a.ws, {
-                        project: project?.id,
-                        text: q.trim(),
-                        day,
-                      });
+                      const old=rows.find(t=>t.id===editing)
+                      const next={text:q.trim(),day:day||undefined,time:day&&time||undefined,read:false,at:Date.now()}
+                      if(old)update(old,{...next,include:day?false:old.include})
+                      else remember(a.ws,{...next,project:project?.id})
+                      clock("")
+                      beginEdit("")
                       edit("");
                       date("");
                     } catch (e) {
@@ -400,10 +409,10 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
                     }
                   }}
                 >
-                  记住
+                  {editing?"保存":day?"提醒我":"记住"}
                 </button>
               </div>
-              <small>仅本机保存 · 最多引用 5 条已勾选记忆</small>
+
             </div>
             {feeds.some((w) => w.project === project?.id) && (
               <div className="group6">
@@ -416,20 +425,23 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
                 </small>
               </div>
             )}
-            {[...rows]
+            {rows.length>3&&<input className="query91" aria-label="搜索记忆" placeholder="搜索记忆与关注" value={term} onChange={e=>search(e.target.value)}/>}
+            {[...rows].filter(r=>rows.length<=3||r.text.toLowerCase().includes(term.trim().toLowerCase()))
               .sort(
                 (s, t) =>
                   Number(pendingMemo(t, a.items)) -
-                  Number(pendingMemo(s, a.items)),
+                  Number(pendingMemo(s, a.items))||Number(!!t.pinned)-Number(!!s.pinned),
               )
               .map((m) => {
                 const t = a.items.find(
-                  (t) => t.id === m.target && t.projectId === m.project,
+                  (t) => t.id === m.target && !t.archived && (t.projectId === m.project||t.id===m.project||!m.project),
                 );
                 return (
                   <section key={m.id} className="group6">
                     <div className="bar6">
                       <b className="grow">{m.text}</b>
+                      {!m.target&&<button title="编辑记忆" aria-label="编辑记忆" onClick={e=>{beginEdit(m.id);edit(m.text);date(m.day||"");clock(m.time||"");e.currentTarget.closest(".inner6")?.querySelector("input")?.closest(".inner6")?.querySelector(".box6")?.scrollIntoView({block:"center",behavior:"smooth"})}}><Pencil size={15}/></button>}
+                      <button aria-label={m.pinned?"取消固定":"固定记忆"} aria-pressed={!!m.pinned} onClick={()=>update(m,{pinned:!m.pinned})}><Pin size={15}/></button>
                       {t && (
                         <button
                           onClick={() => {
@@ -452,7 +464,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
                             : t.rev !== m.rev
                               ? "有新版本 · v" + t.rev
                               : "关注中 · v" + t.rev
-                          : m.day || "长期记忆"}
+                          : m.day ? [m.day,m.time,m.read?"已阅":""].filter(Boolean).join(" ") : "长期记忆"}
                       </small>
                       {pendingMemo(m, a.items) && (!m.target || t) && (
                         <button
@@ -463,7 +475,8 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
                       )}
                       {!m.target && m.day && pendingMemo(m,a.items,now) &&
                         <button className="btn" onClick={()=>update(m,{day:dateKey(tomorrow),read:false})}>明天提醒</button>}
-                      {!m.target && (
+                      {!m.target && m.day && pendingMemo(m,a.items,now) && <button onClick={()=>{const d=new Date(Date.now()+600000);update(m,{day:dateKey(d),time:d.toTimeString().slice(0,5),read:false})}}>10 分钟后</button>}
+                      {!m.target && !m.day && (
                         <label>
                           <input
                             type="checkbox"

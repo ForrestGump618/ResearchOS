@@ -5,6 +5,7 @@ mod assistant;
 mod backup;
 mod directory;
 mod drafts;
+mod dots;
 mod export;
 mod fsutil;
 mod ports;
@@ -401,10 +402,14 @@ fn main() {
                         .join("Workspace"),
                 }
             };
+            dots::start(app.handle(),&profile.config);
             app.manage(Session(Arc::new(Mutex::new(profile))));
             Ok(())
         })
+        .on_window_event(dots::close)
         .invoke_handler(tauri::generate_handler![
+            dots::dots_clock,
+            dots::dots_notice,
             open_window,
             locate_source,
             directory::connect_directory,

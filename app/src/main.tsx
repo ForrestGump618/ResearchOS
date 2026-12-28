@@ -728,7 +728,7 @@ function App() {
           )}
         </button>
         <nav className="navGlass column">
-          {menus.map(([id, t, Icon]) => (
+          {menus.filter(([id])=>id!=="projects").map(([id, t, Icon]) => (
             <button
               className={area8 === id ? "active" : ""}
               key={id}
@@ -738,7 +738,7 @@ function App() {
                 move8(
                   id,
                   "",
-                  id === "projects" || id === "today" ? "" : workspaceProject,
+                  id === "today" ? "" : workspaceProject,
                 )
               }
             >
@@ -747,13 +747,7 @@ function App() {
           ))}
         </nav>
         <nav aria-label="项目快捷栏" className="navGlass projectGlass8 column">
-          <button
-            title="新建项目"
-            aria-label="新建项目"
-            onClick={() => create("project")}
-          >
-            <FolderPlus />
-          </button>
+          <button title="全部项目" aria-label="项目" className={area8==="projects"&&!workspaceProject?"active":""} onClick={()=>move8("projects")}><Folder /></button>
           <div className="projectList8">
             {projects
               .filter((x) => !x.archived)
@@ -773,6 +767,7 @@ function App() {
                 </button>
               ))}
           </div>
+          <button className="addProject91" title="新建项目" aria-label="新建项目" onClick={()=>create("project")}><Plus /></button>
         </nav>
         <div className="grow" />
         <nav className="navGlass column baseNav">
@@ -1014,7 +1009,7 @@ function App() {
               if (!pending) close();
             }}
           >
-            <small>Research OS　0.9.0</small>
+            <small>Research OS　0.9.1</small>
           </Head>
           <div className="settingsGrid71">
             <nav aria-label="设置分类" className="settingsNav71">
@@ -1244,7 +1239,7 @@ document.addEventListener(
 );
 createRoot(document.getElementById("root")!).render(
   <Boundary>
-    <App />
+    {(window as any).__dotsNotice?<Notice/>:<App/>}
   </Boundary>,
 );
 import "./agent/dock8.css";
@@ -1253,3 +1248,5 @@ import "./finish8.css";
 import "./agent/receipt.css";
 import "./buttons81.css";
 import "./studio9.css";
+import {Notice} from "./agent/DotsPanel"
+import "./dots91.css"

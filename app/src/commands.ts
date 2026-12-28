@@ -427,7 +427,7 @@ export function localServer(h: Host) {
         return ok({
           protocolVersion: "2025-03-26",
           capabilities: { tools: {}, resources: {} },
-          serverInfo: { name: "ResearchOS", version: "0.9.0" },
+          serverInfo: { name: "ResearchOS", version: "0.9.1" },
         });
       }
       if (!ready) return err(-32002, "尚未初始化");

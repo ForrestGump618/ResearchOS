@@ -733,8 +733,8 @@ export function Desk({
                   rows={2}
                   placeholder={
                     chat.pending
-                      ? "补充要求或调整方向…"
-                      : "输入需求，使用 / 调用技能，@ 添加科研资料……"
+                      ? "还有什么要补充的？"
+                      : "想问什么，或想让我帮你做什么？"
                   }
                   value={q}
                   disabled={saving}

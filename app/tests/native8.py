@@ -24,7 +24,7 @@ def run(p):
   p.get_by_label('任务描述').fill(s);click(p,"发送")
  def nav(t):p.locator(".rail").get_by_role("button",name=t,exact=True).click()
  p.evaluate("""endpoint=>localStorage.setItem("agent.profiles3",JSON.stringify([{name:"本机回放",protocol:"Chat",model:"fixture",endpoint,budget:18000,rounds:10}]))""","http://127.0.0.1:"+str(srv.server_port)+"/v1/chat/completions")
- p.locator('.projectGlass8 button').first.click()
+ p.locator('.projectGlass8 button').last.click()
  p.get_by_label('名称',exact=True).fill("回访研究")
  click(p,'创建');wait('.overview7')
  nav("写作");p.locator(".head8 .primary").click()

@@ -258,6 +258,17 @@ it("daily brief excludes deleted, archived and completed records", () => {
   expect(brief([p, t]).due).toEqual([]);
   expect(brief([{ ...p, archived: false }, t]).due).toHaveLength(1);
 });
+it("keeps a permanent preference separate from a dated reminder", async () => {
+  const s=services("combined",undefined,[],()=>{})
+  await expect(s.run({name:"memory_save",arguments:{text:"先写编号",day:"2027-01-05"}})).rejects.toThrow()
+  await expect(s.run({name:"reminder_set",arguments:{text:"核对目录"}})).rejects.toThrow()
+  await s.run({name:"memory_save",arguments:{text:"先写编号"}})
+  await s.run({name:"reminder_set",arguments:{text:"核对目录",day:"2027-01-05",time:"10:15"}})
+  s.finish()
+  const records=JSON.parse(localStorage.getItem(key6("combined","memory"))!)
+  expect(records).toMatchObject([{include:false,time:"10:15"},{include:true,text:"先写编号"}])
+  expect(records[1].day).toBeUndefined()
+})
 it("disabled dynamic tools stay disabled during the turn", async () => {
   const s = services("s", undefined, [], () => {});
   localStorage.setItem(

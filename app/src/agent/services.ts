@@ -1,3 +1,6 @@
+import {prior,review,live} from "./dots"
+import {store6} from "./pulse"
+import {restricted} from "../evidence/record"
 import { sourceTools, type Directory } from "./directory";
 import type { Call } from "./actions";
 import { watchQuery, remember, read6, key6, type Memo } from "./pulse";
@@ -10,6 +13,11 @@ import { scope } from "../assistant/rules";
 import type { Item } from "../model";
 
 export const labels: Record<string, string> = {
+  activity_review:"检查课题进展",
+  memory_search:"查询记忆",
+  memory_forget:"移除记忆",
+  history_search:"查找历史会话",
+  follow_record:"关注记录更新",
   workflow_reset: "调整本轮计划",
   directory_search: "浏览目录",
   directory_read: "读取本地文件",
@@ -17,6 +25,7 @@ export const labels: Record<string, string> = {
   todo_write: "更新进度",
   research_delegate: "独立复核",
   memory_save: "记住偏好",
+  reminder_set: "设置提醒",
   watch_publications: "追踪文献",
   workflow_plan: "规划步骤",
   skill_read: "读取技能",
@@ -34,6 +43,9 @@ export function services(
   directory?: Directory,
   permit?: (message: string) => Promise<unknown>,
   endpoint?: string,
+  items:Item[]=[],
+  thread="",
+  only=false,
 ) {
   const native = directory ? sourceTools(directory) : undefined;
   let title = "任务清单",
@@ -96,15 +108,27 @@ export function services(
       "对复杂目标分派一个独立只读子任务，例如复核证据或检查核算。只给目的，子任务自行选用工具。",
       ["prompt"],
     );
+  offer("activity_review","查看当前范围内的时间冲突、任务进度、逾期、前置任务、待筛文献和长期未更新课题",[])
+  if(!only){
+    offer("history_search","从同范围的其他已保存会话查找相关记录。返回值仅供参考。",["query"])
+    offer("memory_search","检索可用于助手的记忆或关注对象，空查询返回最近记录",[],["query"])
+    offer("memory_forget","按 memory_search 返回的记忆 id 移除一项明确指定的偏好或关注",["id"])
+    offer("follow_record","持续关注已保存对象的版本变动。id 用 research_index 返回的记录标识",["id"])
+  }
   offer(
     "memory_save",
-    "用户明确要求记住偏好或提醒时登记，text 最多600字，day 可选 YYYY-MM-DD。",
+    "仅保存用户要求长期记住的偏好。text 仅写偏好本身，最多600字。提醒应单独调用 reminder_set。",
     ["text"],
-    ["day"],
+  );
+  offer(
+    "reminder_set",
+    "用户要求某天提醒时单独登记。text 仅写要提醒的事情，不包含偏好。day 必填 YYYY-MM-DD，具体时间附 time 为 HH:mm。",
+    ["text","day"],
+    ["time"],
   );
   offer(
     "watch_publications",
-    "用户明确要求持续追踪时登记每日公开检索，provider 为 PubMed、Europe PMC、Crossref或临床证据。",
+    "用户说每天看看有没有新论文、订阅等，登记每日公开检索。provider 默认 PubMed，也可 Europe PMC、Crossref 或临床证据。将宽泛的中文主题提炼为简短英文关键词，不发送私有名称。",
     ["query", "provider"],
   );
   offer(
@@ -188,7 +212,35 @@ export function services(
         throw Error("请精简复核目标");
       return { report: await delegate(v.prompt) };
     }
-    if (c.name === "memory_save") {
+    if(["history_search","activity_review","memory_search","memory_forget","follow_record"].includes(c.name)){
+      const pool=live(items,project?.id).filter(t=>!restricted(t,items))
+      const query=String(v.query||"").toLowerCase().trim()
+      if(c.name==="history_search")return prior(ws,project?.id,thread,query||"上次",pool)
+      if(c.name==="activity_review")return review(pool,project?.id).slice(0,30).map(r=>({id:r.source.id,rev:r.source.rev,label:r.label,title:r.title,date:r.source.date,time:r.source.time,follow:r.source.follow}))
+      const k=key6(ws,"memory")
+      const allowed=(t:Memo)=>t.project===project?.id&&(t.target?pool.some(r=>r.id===t.target):!!t.include)
+      const list=read6<Memo>(k).filter(allowed)
+      if(c.name==="memory_search")return list.filter(t=>!query||t.text.toLowerCase().includes(query)).slice(0,15)
+      if(c.name==="memory_forget"){
+        const match=list.find(t=>t.id===v.id)
+        if(!match)throw Error("记忆不存在")
+        deferred.set("forget."+v.id,()=>store6(k,read6<Memo>(k).filter(t=>t.id!==match.id||t.project!==match.project)))
+        return {staged:true}
+      }
+      const x=pool.find(t=>t.id===v.id)
+      if(!x)throw Error("记录不在当前范围")
+      const pid=project?.id
+      deferred.set("follow."+x.id,()=>{
+        if(!read6<Memo>(k).some(t=>t.target===x.id&&t.project===pid))
+          remember(ws,{text:x.title,target:x.id,project:pid,rev:x.rev})
+      })
+      return {staged:true,source:x.title,rev:x.rev}
+    }
+    if (c.name === "memory_save" || c.name === "reminder_set") {
+      if(c.name==="memory_save" && (v.day!==undefined || v.time!==undefined))throw Error("长期偏好不带时间，请单独设置提醒")
+      if(c.name==="reminder_set" && typeof v.day!=="string")throw Error("请指定提醒日期")
+      if(v.time!==undefined&&(!v.day||typeof v.time!=="string"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.time)))throw Error("请同时提供提醒日期和有效时刻")
+
       if (
         typeof v.text !== "string" ||
         !v.text.trim() ||
@@ -198,18 +250,19 @@ export function services(
             dateKey(parseDay(v.day)) !== v.day))
       )
         throw Error("请核对记忆和日期");
-      if (read6<Memo>(key6(ws, "memory")).length >= 150)
+      if (read6<Memo>(key6(ws, "memory")).length >= 1000)
         throw Error("请先整理旧记忆");
-      deferred.set("memo." + v.text, (pid) => {
+      deferred.set("memo." + JSON.stringify([v.text,v.day,v.time]), (pid) => {
         if (
           !read6<Memo>(key6(ws, "memory")).some(
-            (t) => t.project === pid && t.text === v.text && t.day === v.day,
+            (t) => t.project === pid && t.text === v.text && t.day === v.day && t.time===v.time,
           )
         )
           remember(ws, {
             text: v.text,
             project: pid,
             day: v.day,
+            time:v.time,
             include: !v.day,
           });
       });

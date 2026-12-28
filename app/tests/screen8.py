@@ -63,6 +63,12 @@ def run(p):
 
   p.locator('.entry8 .line8').first.click();p.locator('.ProseMirror').wait_for()
   click('智能工作台');p.locator('.desk').wait_for();check('assistant')
+  handle=p.locator('.dockAI8 .resize8').first
+  handle.hover()
+  screen('grip91')
+  assert handle.evaluate("e=>getComputedStyle(e,'::after').height")=='36px'
+  assert '_' not in p.locator('.intro91').inner_text()
+  print('PASS compact grip and prompts')
   p.locator('textarea[aria-label="任务描述"]').fill("改进结果段落")
   click('发送');p.locator('.result8').wait_for();screen("reply")
   assert '原始第一段' in p.evaluate("window.ask8")
@@ -111,7 +117,7 @@ def run(p):
   assert '建议保留此句' in p.locator('.ProseMirror').inner_text()
   print("PASS selection replace")
   click("关闭助手")
-  nav("项目");p.locator(".projectGlass8 button").first.click()
+  nav("项目");p.locator(".projectGlass8").get_by_role("button",name="新建项目",exact=True).click()
   p.get_by_label("名称",exact=True).first.fill("新项目")
   click("创建");p.wait_for_timeout(520)
   assert '新项目' in p.locator('.path7').inner_text()

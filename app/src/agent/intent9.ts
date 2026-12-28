@@ -6,19 +6,27 @@ export function isReadRequest(prompt: string) {
 }
 
 export function requestedService(name: string, prompt: string) {
+  if (name==="memory_forget")return /忘记|删除记忆|移除记忆|取消关注|停止关注|forget|memory_forget/i.test(prompt)&&!/不要忘记|不要删除/.test(prompt)
+  if(name==="follow_record")return /跟进|关注|追踪|跟踪|follow_record/.test(prompt)&&!/取消关注|停止关注|不用跟进/.test(prompt)
   if (name === "memory_save") {
+    return !/(?:别|不要|勿|不用|无需)(?:再)?(?:记住|记下|记忆|保存偏好)/.test(prompt)
+      && /(?:请|帮我|替我|要|给我|^|[，。；、\s])(?:记住|记下|记一下|保存偏好)|(?:保存|加入|写入|更新).{0,4}记忆|memory_save|\bremember (?:that|this|my)\b/i.test(prompt)
+  }
+  if (name === "reminder_set") {
+    if (!/提醒|remind me|reminder_set/i.test(prompt)) return false
+    if (/提醒.{0,6}(保留|照旧|不用动|别动|不变)|保留.{0,10}提醒/.test(prompt) && !/记住|记下|新建|添加|再提醒|设置/.test(prompt)) return false
     return !/(?:别|不要|勿|不用|无需)(?:再)?(?:记住|记下|记忆|提醒|保存偏好)/.test(prompt)
-      && /(?:请|帮我|替我|要|给我|^|[，。；、\s])(?:记住|记下|记一下|提醒我|提醒一下|记得提醒|保存偏好)|(?:创建|添加|设置|设个|加个|新建|给我|今天|明天|点|时|每天).{0,10}提醒|(?:保存|加入|写入|更新).{0,4}记忆|memory_save|\b(?:remember (?:that|this|my)|remind me)\b/i.test(prompt)
+      && /(?:请|帮我|替我|要|给我|^|[，。；、\s])(?:提醒我|提醒一下|记得提醒|提醒)|(?:创建|添加|设置|设个|加个|新建|给我|今天|明天|点|时|每天).{0,10}提醒|reminder_set|\bremind me\b/i.test(prompt)
   }
   if (name === "watch_publications") {
     return !/(?:别|不要|不用|停止|取消)(?:再)?(?:订阅|追踪|跟踪|关注)/.test(prompt)
-      && /追踪|跟踪|订阅|持续关注|每天检索|每日检索|watch_publications|\b(?:track|subscribe|watch)\b/i.test(prompt)
+      && /追踪|跟踪|订阅|持续关注|每[天日].{0,32}(?:检索|论文|文献|研究|新文章|看看|进展)|watch_publications|\b(?:track|subscribe|watch)\b/i.test(prompt)
   }
   return true
 }
 
 // Prefer explicit preferences that match the current topic. Never include reminders or tracked records.
-export function relevantMemory<T extends {text:string;day?:string;include?:boolean;target?:string}>(items:T[],prompt:string) {
+export function relevantMemory<T extends {text:string;day?:string;include?:boolean;target?:string;pinned?:boolean}>(items:T[],prompt:string) {
   function terms(text:string) {
     const words=text.toLowerCase().match(/[a-z0-9]+|[\u3400-\u9fff]+/g)||[]
     return new Set(words.flatMap(w=>/^[a-z0-9]/.test(w)?[w]:Array.from({length:w.length-1},(_,i)=>w.slice(i,i+2))))
@@ -26,7 +34,7 @@ export function relevantMemory<T extends {text:string;day?:string;include?:boole
   const keys=terms(prompt)
   return items.filter(t=>t.include&&!t.target&&!t.day)
     .map(t=>({t,score:[...terms(t.text)].filter(x=>keys.has(x)).length}))
-    .sort((a,b)=>b.score-a.score).slice(0,5).map(x=>x.t)
+    .sort((a,b)=>Number(!!b.t.pinned)-Number(!!a.t.pinned)||b.score-a.score).slice(0,5).map(x=>x.t)
 }
 
 export function dayHints(now=new Date()) {

@@ -251,13 +251,13 @@ export function Starters({
   project?: Item;
 }) {
   const prompts = [
-    [CalendarCheck, "今天的任务", "按截止日期整理今天的待办和冲突日程。"],
+    [CalendarCheck, "今天的任务", "今天先做什么？帮我看看时间有没有冲突。"],
     [
       Orbit,
-      project ? "整理资料" : "迁移课题",
+      project ? "整理资料" : "整理旧项目",
       project
-        ? "请阅读我添加的资料，归类登记原件，并按需要拆解任务与日程。"
-        : "请阅读我添加的项目目录，按资料新建课题，分类归档所有原件，并拆解任务和日程。",
+        ? "把这些资料分分类，再帮我安排接下来要做的事。"
+        : "帮我把这个文件夹整理成一个新项目，再安排接下来要做的事。",
     ],
     [
       ChartSpline,
@@ -267,9 +267,9 @@ export function Starters({
     [
       Database,
       "数据概况",
-      "列出当前可用的数据集，概括列名、缺失值和独立统计单位。",
+      "帮我看看这些表里有什么，哪些地方还没填。",
     ],
-    [LibraryBig, "文献笔记", "按主题整理已有文献与笔记，标明对应来源。"],
+    [LibraryBig, "文献笔记", "把同一主题的论文和笔记放在一起，附上出处。"],
   ] as const;
   return (
     <section className="entry7">
