@@ -1,11 +1,11 @@
 <div align="center">
   <img src="app/icon.svg" alt="Research OS" width="76">
   <h1>Research OS</h1>
-<p><a href="docs/studio-0.8.1.md"><strong>0.8.1 开发版 · 审阅修改、数据复算与实测记录</strong></a></p>
+<p><a href="docs/studio-0.8.1.md"><strong>0.8.1 正式版 · 审阅修改、数据复算与实测记录</strong></a></p>
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>
-    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.7.1"><strong>上一个公开版 0.7.1</strong></a> ·
+    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.8.1"><strong>下载 0.8.1</strong></a> ·
     <a href="docs/quick-start.md">跟做示例</a> ·
     <a href="使用与升级.md">使用手册</a> ·
     <a href="app/README.md">开发指南</a> ·
@@ -13,7 +13,7 @@
   </p>
 </div>
 
-![随访研究总览，左侧展示最新结果、纳入进度和证据缺口，右侧展示待办、日程与讨论](docs/images/overview.png)
+![编辑论文时，右侧助手显示逐段修改、已处理数量和撤回按钮](docs/images/review-0.8.1.png)
 
 打开课题，先看上次更新了什么、哪些结果需要复核、今天有什么安排。选中一条结果，可以继续查看对应的分析运行、数据集和来源记录。文献、笔记和任务也可以从同一课题中打开。
 
@@ -21,11 +21,11 @@
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.7.1/Research-OS-0.7.1-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
-| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.7.1/Research-OS-0.7.1-Windows-x64-Portable.zip) | 完整解压，打开 `Research OS.exe` |
-| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.7.1/Research-OS-0.7.1-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
+| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
+| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
+| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
 
-Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.7.1/SHA256SUMS.txt)
+Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/SHA256SUMS.txt)
 
 第一次使用，建议先在 **设置 → 工作区** 新建一个空工作区，再用 [四行虚构数据](TNBC_QA.csv) 跑一遍[随访研究示例](docs/quick-start.md)。创建课题、整理资料和安排任务都可以直接在界面中完成。
 
@@ -37,7 +37,11 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 
 执行时可以继续输入。比如在新任务还处于暂存阶段时，补充「撤回刚才的安排，只保留校对终稿」。完成后点击回复底部的记录名称，核对实际写入的内容。
 
-![执行中补充要求，助手撤回旧安排并返回新任务](docs/images/assistant.png)
+### 审阅与复算
+
+写作时在右侧选择「建议」，逐段编辑、采用或拒绝修改。提交后可以从回答下方打开对应版本。要核对分析笔记，点「复算」，或问助手「请用原表复算这份结果」。
+
+[下载模拟评分表](docs/demo81.csv) · [查看操作步骤和手算结果](docs/studio-0.8.1.md) · [下载测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-QA.zip)
 
 > [!IMPORTANT]
 > 课题工作区保存在本机。使用远程模型时，提问、选定内容、文件路径、按需读取的文本和查询结果可能发送给模型服务。连接目录前请核对资料范围。配置第三方连接器时，单独检查其工具权限。
@@ -46,14 +50,14 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 
 | 你想做什么 | 从这里开始 | 后续可以做什么 |
 | --- | --- | --- |
-| 跟进一项研究 | **探索 → PubMed** | 按检索式或标识符查找，收录题录、追踪更新、建立阅读任务 |
+| 跟进一项研究 | **文献 → 检索与发现** | 按检索式或标识符查找，收录题录、追踪更新、建立阅读任务 |
 | 读懂一篇论文 | **文献 → 阅读器** | 搜索全文、标记原文、添加页内批注和书签 |
-| 核对分析结果 | **课题 → 数据集** | 查看纳入行数、分析方案和运行版本，冻结结果后在本机复算 |
-| 安排下一次复核 | **课题 → 看板 / 甘特图** | 用任务表示工作进度，把实际占用的时段安排在任务下 |
-| 复用其他课题的材料 | **资产库** | 按项目、类型和状态查找文献、数据集及方法 |
+| 核对分析结果 | **项目 → 数据集** | 查看纳入行数、分析方案和运行版本，冻结结果后在本机复算 |
+| 安排下一次复核 | **项目 → 任务 / 时间线** | 用任务表示工作进度，把实际占用的时段安排在任务下 |
+| 复用其他课题的材料 | **数据 → 全部资产** | 按项目、类型和状态查找文献、数据集及方法 |
 
 <details>
-<summary><strong>查看文献检索、批注与分析版本的界面</strong></summary>
+<summary><strong>查看文献检索、批注与分析版本的界面（0.7.1）</strong></summary>
 
 ### 检索与收录
 
@@ -70,6 +74,8 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 </details>
 
 ## 文档
+
+- [0.8.1 使用与验收](docs/studio-0.8.1.md) · 文档审阅、数据复算和测试范围
 
 - [随访研究示例](docs/quick-start.md) · 导入、核算、排期和结果核对
 - [使用与升级](使用与升级.md) · 安装、备份、模型连接和常见问题
