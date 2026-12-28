@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Item, labels, refOf, dateKey, Attachment, makeItem } from "./model";
 import { Actions } from "./types";
+import { ReplayButton } from "./data/ReplayButton";
 import { history, storeFile, readFile, exportFile } from "./bridge";
 import { DateInput } from "./DateInput";
 import { Select } from "./Select";
@@ -605,6 +606,9 @@ export function Doc8({
                   />
                 </div>
                 <div className="bar8 docMeta8">
+                  {x.querySnapshot && (
+                    <ReplayButton note={x} items={a.items} key={x.id + x.rev} />
+                  )}
                   {timed && (
                     <>
                       <DateInput

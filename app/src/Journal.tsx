@@ -9,7 +9,7 @@ type Job = {
   status: string;
 };
 const key = (ws: string) => "actions." + ws;
-const list = (ws: string): Job[] =>
+export const jobsFor = (ws: string): Job[] =>
   JSON.parse(localStorage.getItem(key(ws)) || "[]");
 export function begin(ws: string, rows: Item[], stable?: string) {
   const job = {
@@ -21,7 +21,7 @@ export function begin(ws: string, rows: Item[], stable?: string) {
   localStorage.setItem(
     key(ws),
     JSON.stringify(
-      [job, ...list(ws).filter((j) => j.id !== job.id)].slice(0, 100),
+      [job, ...jobsFor(ws).filter((j) => j.id !== job.id)].slice(0, 100),
     ),
   );
   return job.id;
@@ -30,14 +30,14 @@ export function finish(ws: string, id: string, status: string) {
   try {
     localStorage.setItem(
       key(ws),
-      JSON.stringify(list(ws).map((j) => (j.id === id ? { ...j, status } : j))),
+      JSON.stringify(jobsFor(ws).map((j) => (j.id === id ? { ...j, status } : j))),
     );
   } catch {
     /* the Rust transaction log remains authoritative */
   }
 }
 export async function undoRows(ws: string, rows: Item[], id?: string) {
-  const job = list(ws).find(
+  const job = jobsFor(ws).find(
     (j) => j.status === "已保存" && (!id || j.id === id),
   );
   if (!job) throw Error("暂无可撤销的操作");
@@ -63,7 +63,7 @@ export function Journal({
   items: Item[];
   undo: (id: string) => void;
 }) {
-  const jobs = list(ws);
+  const jobs = jobsFor(ws);
   return (
     <div className="scroll recycle">
       <p className="sub">本机最近 100 组操作 · 仅撤销版本仍一致的变更</p>

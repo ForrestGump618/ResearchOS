@@ -707,8 +707,8 @@ export function Evidence(props: Props) {
             onChange={(e) => onChange({ hypothesis: e.currentTarget.value })}
           />
           <input
-            placeholder="证据缺口或下一步决策"
-            aria-label="证据缺口或下一步决策"
+            placeholder="还有什么要核对？"
+            aria-label="还有什么要核对？"
             value={item.decisionGap || ''}
             onChange={(e) => onChange({ decisionGap: e.currentTarget.value })}
           />

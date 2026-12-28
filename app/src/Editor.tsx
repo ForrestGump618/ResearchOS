@@ -643,7 +643,7 @@ export function Editor({ a, initial, close, after }: Props) {
         ["params", "参数与输入"],
         ["log", "日志位置"],
         ["stage", "实际状态"],
-        ["missing", "复算缺口"],
+        ["missing", "复算还需要什么"],
       ],
       sample: [
         ["identifier", "样本标识"],

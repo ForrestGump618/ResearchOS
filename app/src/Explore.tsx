@@ -75,7 +75,7 @@ export function Explore({a,seed}:{a:Actions,seed?:{provider?:string,query?:strin
  }
  function analyze(list:Paper[]){
     const text=list.map((h,i)=>[(i+1)+". "+h.title.slice(0,180),h.pmid&&"PMID "+h.pmid,h.doi,(h.abstract||"无摘要").slice(0,Math.floor(3900/list.length))].filter(Boolean).join("\n")).join("\n\n")
-    a.agent?.((list.length>1?"用表格对比这些研究的设计、人群、主要结果和局限，标出证据缺口。":"评估这篇文献与研究主题的相关性，概括设计、结果和局限。")+"仅依据所给题录与摘要，按序号引用，区分摘要与全文。以下是资料。\n"+text,p)
+    a.agent?.((list.length>1?"用表格对比这些研究的设计、人群、主要结果和局限，指出哪些问题还没有研究回答。":"评估这篇文献与研究主题的相关性，概括设计、结果和局限。")+"仅依据所给题录与摘要，按序号引用，区分摘要与全文。以下是资料。\n"+text,p)
  }
  function details(h:Paper){
    const old=existing(h)

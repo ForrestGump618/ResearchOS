@@ -1,3 +1,5 @@
+import {countConflict,checkAggregates} from "./counts";
+import {replayQuery} from "../data/replay81";
 import {call as desktop} from "../bridge";
 import { Item, makeItem, refOf, frozen } from "../model";
 import {
@@ -14,8 +16,9 @@ import { restricted } from "../evidence/record";
 import type { Call, Change } from "./actions";
 const id = ["id", "rev"];
 export const labTools: Record<string, [string, string[], string[]]> = {
+  cohort_replay:["从分析笔记按原文件和保存的 SQL 只读复算，核对返回值。传笔记 id 和 rev",id,[]],
   cohort_query:["只读 SQLite 分析。表 cohort，列为原始字段名，类型 TEXT，缺失 NULL，先查 table_dictionary。支持 WITH、聚合、分组、窗口。最多100行",id.concat("sql"),["hash"]],
-  cohort_save:["执行只读 SQL 并保存可追溯分析笔记和结果。表 cohort。body 写分析目的和局限",id.concat(["sql","title","body"]),["hash"]],
+  cohort_save:["执行只读 SQL 并保存可追溯分析笔记和结果。表 cohort。返回最终查询结果。SQL 一并计算所需的比较值，body 写分析目的和局限",id.concat(["sql","title","body"]),["hash"]],
   table_dictionary: ["核对表格字段与有效值", id, ["hash"]],
   analysis_configure: [
     "从表格创建分析映射",
@@ -37,7 +40,7 @@ export const labTools: Record<string, [string, string[], string[]]> = {
   analysis_rows: ["查看冻结结果的贡献行", id.concat("identifier"), []],
 };
 export const labReads = [
-  "table_dictionary","cohort_query",
+  "table_dictionary","cohort_query","cohort_replay",
   "analysis_review",
   "analysis_list",
   "analysis_rows",
@@ -51,6 +54,7 @@ export async function labAction(
 ): Promise<Change> {
   const n = c.name,
     v = c.arguments;
+  if (n==="cohort_replay") return {data:await replayQuery(x,items,read)};
   if (n === "analysis_list")
     return {
       data: items
@@ -148,7 +152,9 @@ export async function labAction(
   if(n==="cohort_query"||n==="cohort_save"){
     if(sheet.headers.some(h=>!h.trim()))throw Error("请先补全列名")
     const output=await desktop<{columns:string[],rows:unknown[][],inputRows:number}>("analyze_table",{headers:sheet.headers,rows:sheet.rows.map(t=>t.cells),sql:v.sql})
+    checkAggregates(v.sql,output)
     if(n==="cohort_query")return {data:output}
+    if(countConflict(v.body,output))throw Error("正文人数与结果表不符，请区分行数与人数，只在正文保留查询核实的分组人数")
     const body=[v.body,"来源 "+x.title+" · v"+Math.max(1,x.rev)+" · "+source.name+" · "+source.hash,"输入 "+output.inputRows+" 行","~~~sql",v.sql,"~~~","| "+output.columns.join(" | ")+" |","|"+output.columns.map(()=>"---").join("|")+"|",...output.rows.map(r=>"| "+r.map(t=>String(t??"缺失").replace(/[|\r\n]/g," ")).join(" | ")+" |")].join("\n")
     return {rows:[{...makeItem("note",v.title,x.projectId),tags:["分析结果"],body,origin:refOf(x),querySnapshot:{sql:v.sql,hash:source.hash,output},restricted:restricted(x,all)}]}
   }

@@ -396,6 +396,18 @@ export function Workbench({
                     : area === "today" || tab === "任务" || timeline
                       ? "task"
                       : "project";
+  const readingNotes = new Set<string>();
+  if (area === "papers" && tab === "阅读笔记") {
+    for (const item of scope) {
+      if (item.kind === "reference")
+        for (const link of item.sourceRefs || []) readingNotes.add(link.id);
+      if (
+        item.kind === "note" &&
+        item.sourceRefs?.some((r: Item) => r.kind === "reference")
+      )
+        readingNotes.add(item.id);
+    }
+  }
   const list = scope
     .filter((x) => {
       if (timeline) return x.kind === "task";
@@ -411,11 +423,15 @@ export function Workbench({
           : tab === "文件"
             ? x.kind === "sourcefile"
             : tab === "分析结果"
-              ? x.kind === "run"
-              : ["analysis", "dataset", "run"].includes(x.kind);
+              ? x.kind === "run" || !!x.querySnapshot
+              : ["analysis", "dataset", "run"].includes(x.kind) ||
+                !!x.querySnapshot;
       if (area === "papers")
         return tab === "阅读笔记"
-          ? x.kind === "note" && (x.quote || x.origin?.kind === "reference")
+          ? x.kind === "note" &&
+              (x.quote ||
+                x.origin?.kind === "reference" ||
+                readingNotes.has(x.id))
           : x.kind === "reference" &&
               (tab !== "已标注" || x.annotations?.length || x.body) &&
               (tab !== "系统综述" || x.screening);

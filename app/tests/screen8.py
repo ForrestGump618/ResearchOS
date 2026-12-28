@@ -66,14 +66,28 @@ def run(p):
   click('发送');p.locator('.result8').wait_for();screen("reply")
   assert '原始第一段' in p.evaluate("window.ask8")
   click("生成修订");p.locator('.review8').wait_for();screen("review")
-  p.get_by_role('button',name="拒绝",exact=True).last.click()
+  def action81(name):return p.locator('.review8').get_by_role('button',name=name,exact=True)
+  assert p.locator(".aiTop8").count()==1 and p.locator(".deskTabs").count()==0
+  assert p.locator(".progress81").inner_text().strip()=="已处理 0 / 2"
+  action81("编辑").first.click()
+  text81=p.get_by_label("修改建议",exact=True)
+  text81.fill(text81.input_value().replace("第一段","第一段（核对）"))
+  action81("完成编辑").first.click()
+  action81("采用").first.click()
+  assert p.locator(".processed81").count()==1 and p.locator(".hunk8").count()==1
+  action81("撤回决定").click()
+  assert p.locator(".hunk8").count()==2
+  action81("拒绝").last.click()
+  assert p.locator(".progress81").inner_text().strip()=="已处理 1 / 2"
+  screen("partial81")
+  print("PASS review edit, accept, collapse, undo, reject and progress")
   click("应用所选");p.wait_for_timeout(1100)
   text=p.locator('.ProseMirror').inner_text()
   print("RESULT",text)
-  assert '原始第二段' in text and '修订第一段' in text
+  assert '原始第二段' in text and '修订第一段（核对）' in text
   click("关闭助手");click("智能工作台");p.locator('.result8').wait_for()
   click("新建会话");click("历史");p.locator(".threads8 .grow").first.click();p.locator(".result8").wait_for()
-  click("全屏");screen("full");click("返回分栏");click("收起工作台")
+  click("全屏");screen("full");click("返回分栏");click("关闭助手")
   p.locator('.ProseMirror p').last.evaluate("""el=>{el.closest('[contenteditable]').focus();const range=new Range();range.selectNodeContents(el);const s=window.getSelection();s.removeAllRanges();s.addRange(range)}""")
   p.wait_for_timeout(170)
   p.get_by_title("问助手",exact=True).first.click()

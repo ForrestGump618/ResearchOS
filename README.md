@@ -1,7 +1,7 @@
 <div align="center">
   <img src="app/icon.svg" alt="Research OS" width="76">
   <h1>Research OS</h1>
-<p><a href="docs/studio-0.8.md"><strong>0.8.0 开发版 · 工作空间、文档修订与助手</strong></a></p>
+<p><a href="docs/studio-0.8.1.md"><strong>0.8.1 开发版 · 审阅修改、数据复算与实测记录</strong></a></p>
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>

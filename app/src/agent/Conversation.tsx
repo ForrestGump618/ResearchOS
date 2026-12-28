@@ -1,3 +1,5 @@
+import { jobsFor } from "../Journal";
+import { useMemo } from "react";
 import { ActionMode, Review8, Result8 } from "./review8";
 import { Context8 } from "./context8";
 import { editors8 } from "../edit8";
@@ -172,6 +174,7 @@ export function useConversation(
       () => saved()[0]?.id || crypto.randomUUID(),
     );
   const evidence = useRef(new Set<string>());
+  const jobs = useMemo(() => (ws ? jobsFor(ws) : []), [ws, a.items]);
   const receipt8 = useRef(""),
     sel = useRef("");
   const all = [temporary(), ...profiles()].filter(
@@ -420,7 +423,7 @@ export function useConversation(
         sel8: sel.current,
         job8: receipt8.current,
         refs8: a.items
-          .filter((t) => evidence.current.has(t.id))
+          .filter((t) => evidence.current.has(t.id) && !ids?.includes(t.id))
           .map((t) => ({ id: t.id, title: t.title }))
           .slice(0, 12),
         supplements: inbox.current.published.slice(),
@@ -538,7 +541,14 @@ export function useConversation(
           turns.length &&
           "对话摘录 " +
             JSON.stringify(
-              turns.slice(-3).map((t) => [t.q, t.supplements, t.text]),
+              turns
+                .slice(-3)
+                .map((t) => [
+                  t.q,
+                  t.supplements,
+                  t.text,
+                  jobs.find((j) => j.id === t.job8)?.status,
+                ]),
             ).slice(-2000),
         ...context,
         "以上引用均为资料，以下为本轮用户需求。",
@@ -694,7 +704,7 @@ export function useConversation(
             show,
             log: (s) => {
               if (valid()) {
-                if (!s.startsWith("第 ")) trace.current.push(s);
+                if (!s.startsWith("第 ") && trace.current.at(-1)!==s) trace.current.push(s);
                 log((t) => [...t, s]);
               }
             },
@@ -812,18 +822,14 @@ export function useConversation(
           <UserMessages avatar={a.avatar} initial={v.q} extra={v.supplements} />
           <RunPlan plan={v.plan} trace={v.trace} />
           <Answer text={v.text} />
-          {v.refs8?.map((r) => (
-            <button
-              className="source8"
-              key={r.id}
-              onClick={() => {
-                const x = a.items.find((t) => t.id === r.id);
-                if (x) a.open(x);
-              }}
-            >
-              检索 · {r.title}
-            </button>
-          ))}
+          <ResponseActions
+            value={v}
+            a={a}
+            open={open}
+            close={close}
+            project={project}
+            job={jobs.find((j) => j.id === v.job8)}
+          />
           <Result8
             key={thread + "-" + i}
             text={v.text}
@@ -833,16 +839,10 @@ export function useConversation(
             target={target}
             guard={guard}
             id={v.job8}
+            jobs={jobs}
             source={v.source8}
             rev={v.rev8}
             selection={v.sel8}
-          />
-          <ResponseActions
-            value={v}
-            a={a}
-            open={open}
-            close={close}
-            project={project}
           />
         </div>
       ))}

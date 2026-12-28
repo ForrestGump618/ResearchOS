@@ -42,7 +42,7 @@ export function Overview({a,p,rows,choose}:{a:Actions,p:Item,rows:Item[],choose:
    </div></>:<button className="start7" onClick={()=>choose("数据集")}><Database/>{datasets.length?"查看数据集":"导入队列"}<ArrowRight/></button>}
    {(!!review||gaps.length>0)&&<div className="bar7 review7">
     {!!review&&<button className="chip7" onClick={()=>choose("文献")}><LibraryBig size={15}/>待筛选 {review}<ChevronRight size={13}/></button>}
-    {gaps.length>0&&<details><summary className="chip7 warn7">证据缺口 {gaps.length}<ChevronDown size={13}/></summary>{gaps.map(t=><p key={String(t)}>{t}</p>)}</details>}
+    {gaps.length>0&&<details><summary className="chip7 warn7">待核对 {gaps.length}<ChevronDown size={13}/></summary>{gaps.map(t=><p key={String(t)}>{t}</p>)}</details>}
    </div>}
    {!!hypotheses.length&&<div className="bar7 heading7"><h3 className="grow">待验证</h3><IconBtn title="记录假设" onClick={hypothesis}><Plus/></IconBtn></div>}
    {hypotheses.map(x=><button className="list7 bar7" key={x.id} onClick={()=>a.open(x)}><Lightbulb size={17}/><span className="grow">{x.title}</span>{tagged(x)}</button>)}

@@ -1,0 +1,31 @@
+// Apply the editorial pass when composing the answer, never to verbatim records or code.
+export const answerVoice = [
+  "用研究同事之间的口吻，先回答用户正在问的事。不要虚构进度或复算结果。简单问题一两句就够。用用户的语言，改稿沿用原文语气。",
+  "只回答问到的内容，除非用户指定字段名，正文用中文说清指标，避免照抄变量和参数。只在比较多项数据时用表，写清单位、分母和差值方向。只提醒影响这次判断的问题，说明具体哪项资料缺了、影响什么，给出出处。",
+  "例如‘上次组会改了随访时间，日历里还是旧时间。’ 用具体发现代替抽象评价。只写本轮资料支持的事实。",
+  "输出前删去套话、流程复述、重复结尾、装饰性加粗、固定分栏和泛泛的风险提示。按需保留限定条件与不确定性。逐字引用、用户指定原文、数字、公式、代码和链接原样保留。",
+].join("");
+
+const verbs: Record<string, string> = {
+  research_index: "查找项目资料",
+  record_create: "新建记录",
+  record_read: "阅读记录",
+  task_slot: "安排日程",
+  calendar_list: "查看日历",
+  document_read: "阅读文档",
+  document_revise: "修改文档",
+  cohort_save: "保存分析结果",
+  cohort_query: "计算数据",
+  cohort_replay: "复算原表",
+  table_dictionary: "查看字段",
+  reference_note: "写阅读笔记",
+  discussion_follow: "添加跟进任务",
+  method_template: "保存方法模板",
+  attachment_read: "阅读附件",
+  asset_list: "查找附件",
+  record_replace: "修改原文",
+  record_append: "补充正文",
+};
+export function actionLabel(name: string, description: string) {
+  return verbs[name] || description.split(/[，。；]/)[0].slice(0, 22);
+}

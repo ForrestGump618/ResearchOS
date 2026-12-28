@@ -1,0 +1,450 @@
+/* Action hierarchy uses the workspace hue; semantic colours are confined to diffs and destructive hover. */
+:root {
+  --primary81: color-mix(in srgb, var(--brand7) 90%, white);
+  --hover81: color-mix(in srgb, var(--brand7) 8%, var(--paper));
+  --accept81: color-mix(in srgb, var(--brand7) 8%, var(--paper));
+  --danger81: #a54646;
+  --dangerBg81: #fbeceb;
+}
+:root[data-dark="true"] {
+  --primary81: #486981;
+  --danger81: var(--ink);
+  --dangerBg81: color-mix(in srgb, #ca675c 21%, var(--paper));
+}
+body :is(.os8, .modal, .popover) button:not(.profile):not(.ros-trigger) {
+  font-synthesis: none;
+}
+body :is(.os8, .modal, .popover) button svg.lucide {
+  stroke-width: 1.65;
+}
+body
+  :is(.os8, .modal, .popover)
+  :is(
+    button.btn,
+    button.icon,
+    .bar8 > button:not(.ros-trigger),
+    .desk .seg8 > button
+  ) {
+  --h81: 30px;
+  --r81: 7px;
+  --s81: 13px;
+  --px81: 10px;
+  --g81: 5px;
+  --i81: 16px;
+  border: 0;
+  box-shadow: none;
+  font-weight: 500;
+  font-size: var(--s81);
+  min-height: var(--h81);
+  line-height: 1.35;
+  gap: var(--g81);
+  border-radius: var(--r81);
+  transition:
+    color 0.14s,
+    background-color 0.14s,
+    transform 0.14s;
+}
+body
+  :is(.os8, .modal, .popover)
+  :is(button.btn, button.icon, .bar8 > button:not(.ros-trigger))
+  > svg.lucide {
+  width: var(--i81);
+  height: var(--i81);
+  flex: none;
+}
+body :is(.os8, .modal, .popover) button.btn {
+  background: transparent;
+  color: var(--nav7);
+  padding: 4px var(--px81);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body :is(.os8, .modal, .popover) button.icon:not(.send7) {
+  color: var(--quiet);
+  background: transparent;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+body
+  :is(.os8, .modal, .popover)
+  :is(button.btn, button.icon):not(:disabled):not(.primary):not(.send7):hover {
+  color: var(--brand7);
+  background-color: var(--hover81);
+}
+body :is(.os8, .modal, .popover) button.btn.primary,
+body .shell.os8 .topbar button.btn.addBtn {
+  --h81: 34px;
+  --r81: 8px;
+  --s81: 14px;
+  --px81: 14px;
+  --g81: 6px;
+  --i81: 17px;
+  color: white !important;
+  background: var(--primary81) !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  line-height: 1.25;
+  padding: 5px var(--px81) !important;
+  min-height: 34px !important;
+  border-radius: 8px !important;
+  gap: 6px !important;
+  white-space: nowrap;
+}
+body :is(.os8, .modal, .popover) button.btn.primary:not(:disabled):hover,
+body .shell.os8 .topbar button.btn.addBtn:hover {
+  background: color-mix(in srgb, var(--primary81), #152839 14%) !important;
+}
+body
+  :is(.os8, .modal, .popover)
+  :is(.btn, .icon, .mode81 button, .hunkActions81 button):not(
+    :disabled
+  ):active {
+  transform: scale(0.97);
+}
+body
+  :is(.os8, .modal, .popover)
+  :is(.btn, .icon, .mode81 button, .hunkActions81 button):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand7) 56%, transparent);
+  outline-offset: 1px;
+}
+body .shell.os8 .topbar .searchBtn {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 450;
+  border-radius: 7px !important;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+body .shell.os8 .topbar .searchBtn:hover {
+  background: var(--paper) !important;
+  color: var(--brand7);
+}
+body .shell.os8 .topbar .searchBtn svg {
+  width: 16px;
+  height: 16px;
+}
+body .shell.os8 .rail .navGlass button:not(.active):hover {
+  background: var(--frost8) !important;
+  color: var(--brand7) !important;
+  box-shadow:
+    0 2px 6px #283e5012,
+    inset 0 1px var(--paper) !important;
+}
+body .shell.os8 .rail .navGlass button.active {
+  color: var(--brand7) !important;
+  background: var(--paper) !important;
+  box-shadow:
+    0 2px 8px #223f5315,
+    inset 0 1px var(--paper) !important;
+}
+body .shell.os8 .rail .navGlass button.active:hover {
+  background: var(--hover81) !important;
+  box-shadow: 0 3px 9px #223f5322 !important;
+}
+body .shell.os8 .rail .navGlass button svg {
+  transition: transform 0.17s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+body .shell.os8 .rail .navGlass button:hover svg {
+  transform: translateY(-1px);
+}
+body .os8 .docMeta8 button.chip8 {
+  --h81: 26px;
+  --i81: 11px;
+  --s81: 12px;
+  --r81: 6px;
+  background: var(--weak);
+  color: var(--brand7);
+  font-weight: 450;
+  padding: 4px 8px;
+}
+body .os8 button:is([title="移除标签"], .chip8) svg.lucide-x {
+  opacity: 0.42;
+  transition: opacity 0.16s;
+}
+body .os8 button:is([title="移除标签"], .chip8):hover svg.lucide-x {
+  opacity: 1;
+  color: var(--danger81);
+}
+/* One header, including the window controls, remains available while reviewing. */
+body .shell.os8 .dockAI8 .desk {
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+}
+.os8 .dockAI8 .aiTop8 {
+  height: 57px;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 6px 0 14px;
+}
+.os8 .dockAI8 .aiTop8 :is(.session81, .reviewTitle81) {
+  gap: 3px;
+  flex: none;
+  align-items: center;
+}
+.os8 .dockAI8 .aiTop8 strong {
+  margin-right: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.os8 .dockAI8 .aiTop8 button.icon {
+  width: 28px;
+  height: 30px;
+  --i81: 16px;
+  flex: none;
+}
+.os8 .dockAI8 .aiTop8 .windowButtons {
+  margin-left: 5px;
+}
+.os8 .dockAI8 .aiTop8 .windowButtons button.icon {
+  --i81: 14px;
+}
+.os8 .conversation81 {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  align-self: center;
+  width: min(100%, 920px);
+  padding: 0 15px 14px;
+  overflow: auto;
+}
+.os8 .conversation81[inert] {
+  visibility: hidden;
+}
+.os8 .entryModes81 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.os8 .entryModes81 > * {
+  min-width: 0;
+}
+.os8 .entryModes81 .mode81 {
+  display: flex;
+  flex: none;
+  gap: 1px;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  border: none;
+  margin-left: auto;
+}
+body .os8 .desk .mode81 > button {
+  --h81: 26px;
+  --s81: 12px;
+  --r81: 6px;
+  font-weight: 450;
+  color: var(--quiet);
+  background: transparent;
+  padding: 4px 8px;
+}
+body .os8 .desk .mode81 > button:hover {
+  background: var(--hover81);
+}
+body .os8 .desk .mode81 > button[aria-pressed="true"] {
+  background: var(--selected7);
+  color: var(--brand7);
+  font-weight: 500;
+}
+.os8 .dockAI8 .review8 {
+  inset: 57px 0 0;
+  padding: 0;
+  gap: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.os8 .reviewTitle81 span {
+  color: var(--brand7);
+  font-size: 12px;
+  background: var(--selected7);
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.os8 .review8 .scroll8 {
+  padding: 4px 20px 14px;
+  flex: 1;
+  min-height: 0;
+}
+.os8 .review8 h4 {
+  font-size: 14px;
+  font-weight: 550;
+  margin: 16px 0 4px;
+  overflow-wrap: anywhere;
+}
+.os8 .review8 .hunk8 {
+  padding: 14px 0 11px;
+  border-bottom: 1px solid var(--hair8);
+}
+.os8 .review8 .diff8 {
+  line-height: 1.8;
+  font-size: 15px;
+  color: var(--body7);
+  white-space: pre-wrap;
+}
+.os8 .review8 .diff8 :is(del, ins) {
+  border-radius: 4px;
+  padding: 2px 3px;
+  box-decoration-break: clone;
+}
+.os8 .review8 .diff8 del {
+  background: color-mix(in srgb, #e58e83 18%, var(--paper));
+  color: color-mix(in srgb, #b55043 70%, var(--body7));
+}
+.os8 .review8 .diff8 ins {
+  background: color-mix(in srgb, #6fbd99 20%, var(--paper));
+  color: color-mix(in srgb, #24825d 72%, var(--body7));
+}
+.os8 .review8 .hunkActions81 {
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 7px;
+}
+.os8 .review8 .hunk8 textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  line-height: 1.7;
+  field-sizing: content;
+  min-height: 60px;
+  background: var(--weak);
+  color: var(--body7);
+  resize: none;
+}
+body .os8 .review8 .hunkActions81 > button,
+body .os8 .review8 .processed81 button {
+  --h81: 26px;
+  --r81: 6px;
+  --s81: 12px;
+  --g81: 4px;
+  --i81: 14px;
+  min-height: 26px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--quiet);
+  background: none;
+  font-weight: 450;
+  box-shadow: none;
+  border: 0;
+}
+body .os8 .review8 .hunkActions81 > button.icon,
+body .os8 .review8 .processed81 button {
+  padding: 4px;
+  width: 26px;
+  height: 26px;
+}
+body .os8 .review8 .hunkActions81 > button.adopt81 {
+  background: var(--accept81);
+  color: var(--brand7);
+}
+body .os8 .review8 .hunkActions81 > button.adopt81:hover {
+  background: color-mix(in srgb, var(--brand7) 16%, var(--paper));
+}
+body .os8 .review8 .hunkActions81 > button.reject81:hover,
+body .os8 button.btn.danger:hover {
+  background: var(--dangerBg81);
+  color: var(--danger81);
+}
+.os8 .processed81 {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+  font-size: 13px;
+  min-height: 43px;
+  border-bottom: 1px solid var(--hair8);
+  color: var(--quiet);
+  animation: receiptIn81 0.15s ease-out;
+}
+.os8 .processed81 .outcome81 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.os8 .processed81 svg {
+  width: 14px;
+  height: 14px;
+}
+.os8 .reviewFooter81 {
+  border-top: 1px solid var(--divider);
+  padding: 13px 18px;
+  gap: 6px;
+  flex: none;
+}
+body .os8 .reviewFooter81 button.ghost81 {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  color: var(--nav7);
+}
+.os8 .progress81 {
+  display: grid;
+  gap: 5px;
+  color: var(--quiet);
+  font-size: 12px;
+  min-width: 75px;
+  font-variant-numeric: tabular-nums;
+}
+.os8 .progress81 [role="progressbar"] {
+  height: 3px;
+  overflow: hidden;
+  background: var(--selected7);
+  border-radius: 3px;
+}
+.os8 .progress81 i {
+  display: block;
+  height: 100%;
+  background: var(--primary81);
+  transform-origin: left;
+  transition: transform 0.2s ease-out;
+}
+@container assistant8 (width < 510px) {
+  .os8 .dockAI8 .aiTop8 {
+    padding-left: 8px;
+    gap: 0;
+  }
+  .os8 .dockAI8 .aiTop8 .session81 {
+    gap: 1px;
+  }
+  .os8 .dockAI8 .aiTop8 .session81 strong {
+    display: none;
+  }
+  .os8 .dockAI8 .aiTop8 .windowButtons {
+    margin-left: 2px;
+  }
+  .os8 .conversation81 {
+    padding: 0 9px 10px;
+  }
+  .os8 .review8 .scroll8 {
+    padding-inline: 14px;
+  }
+  .os8 .reviewFooter81 {
+    padding: 11px 12px;
+  }
+}
+@container assistant8 (width < 390px) {
+  .os8 .dockAI8 .aiTop8 .session81 button.icon,
+  .os8 .dockAI8 .aiTop8 > button.icon {
+    width: 25px;
+  }
+  .os8 .dockAI8 .aiTop8 .windowButtons button.icon {
+    width: 25px;
+  }
+}

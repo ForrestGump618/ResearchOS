@@ -3,7 +3,7 @@ import { Head, Modal, IconBtn } from "../ui";
 import { Resize8 } from "../Workbench";
 import { WindowButtons } from "../WindowChrome";
 import {
-  Minus,
+  PanelRightClose,
   Settings2,
   Maximize2,
   Minimize2,
@@ -24,7 +24,6 @@ type Props = {
   pdf?: import("../types").PdfHandoff;
   initial?: string;
   close: () => void;
-  minimize: () => void;
   settings: () => void;
 };
 export function Assistant({
@@ -36,7 +35,6 @@ export function Assistant({
   pdf,
   initial,
   close,
-  minimize,
   settings,
 }: Props) {
   const [scope, bind] = useState(project?.id),
@@ -57,31 +55,28 @@ export function Assistant({
           right
         />
       )}
-      <header className="bar8 aiTop8">
-        <strong>助手</strong>
-        <span className="spacer titleDrag" />
-        <IconBtn title="智能体设置" onClick={settings}>
-          <Settings2 />
-        </IconBtn>
-        <IconBtn
-          title="在新窗口打开助手"
-          onClick={() => a.detach8?.(target?.id, true)}
-        >
-          <ArrowUpRight />
-        </IconBtn>
-        <IconBtn title={expanded ? "返回分栏" : "全屏"} onClick={toggle}>
-          {expanded ? <Minimize2 /> : <Maximize2 />}
-        </IconBtn>
-        <IconBtn title="收起工作台" onClick={minimize}>
-          <Minus />
-        </IconBtn>
-        <IconBtn title="关闭助手" onClick={close}>
-          <X />
-        </IconBtn>
-        <WindowButtons />
-      </header>
       <div className="ra-inner">
         <Desk
+          chrome={
+            <>
+              <IconBtn title="智能体设置" onClick={settings}>
+                <Settings2 />
+              </IconBtn>
+              <IconBtn
+                title="在新窗口打开助手"
+                onClick={() => a.detach8?.(target?.id, true)}
+              >
+                <ArrowUpRight />
+              </IconBtn>
+              <IconBtn title={expanded ? "返回分栏" : "全屏"} onClick={toggle}>
+                {expanded ? <Minimize2 /> : <Maximize2 />}
+              </IconBtn>
+              <IconBtn title="关闭助手" onClick={close}>
+                <PanelRightClose />
+              </IconBtn>
+              <WindowButtons />
+            </>
+          }
           settings={settings}
           key={scope || "all"}
           onBusy={lock}

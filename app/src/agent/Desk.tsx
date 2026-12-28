@@ -49,6 +49,7 @@ import {
 } from "./engine";
 import { Glyph, Pop } from "../ui";
 type Props = {
+  chrome: React.ReactNode;
   onBusy?: (v: boolean) => void;
   settings?: () => void;
   a: Actions;
@@ -82,6 +83,7 @@ const readStore = (k: string) => {
   }
 };
 export function Desk({
+  chrome,
   onBusy,
   settings,
   a,
@@ -667,564 +669,595 @@ export function Desk({
         }
       }}
     >
-      {guard.view}
-      <div className="row deskTabs">
-        <button
-          className="icon"
-          disabled={chat.pending}
-          title="新建会话"
-          aria-label="新建会话"
-          onClick={() => {
-            chat.fresh();
-            change("");
-            mode("任务");
-          }}
-        >
-          <MessageSquarePlus />
-        </button>
-        <span className="crop grow">{project?.title || "工作区"}</span>
-        <div className="seg8">
-          {(["询问", "建议", "执行"] as const).map((s) => (
+      <header className="bar8 aiTop8">
+        {guard.view ? (
+          guard.title
+        ) : (
+          <div className="row session81">
+            <strong>助手</strong>
             <button
-              key={s}
-              aria-pressed={s === action}
-              disabled={chat.pending || saving || !!batch || !!pending.length}
-              onClick={() => act(s)}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        {stage !== "任务" && (
-          <button onClick={() => mode("任务")}>返回对话</button>
-        )}
-        <button
-          className="icon"
-          title="历史"
-          disabled={chat.pending}
-          aria-label="历史"
-          onClick={() => mode("历史")}
-        >
-          <History size={17} />
-        </button>
-        <button
-          className="icon"
-          title="常用"
-          disabled={chat.pending}
-          aria-label="常用"
-          onClick={() => mode("常用")}
-        >
-          <BookMarked size={17} />
-        </button>
-      </div>
-      {stage === "任务" ? (
-        <>
-          {!batch && !form && !catalog && !pending.length && (
-            <div className="chatThread">{chat.dialog}</div>
-          )}
-          {!batch && !form && (
-            <div className="agentInput">
-              {!chat.pending && chat.attachment}
-              {!chat.pending && ctx.bar}
-              <textarea
-                aria-label="任务描述"
-                ref={composer}
-                rows={2}
-                placeholder={
-                  chat.pending
-                    ? "补充要求或调整方向…"
-                    : "输入需求，使用 / 调用技能，@ 添加科研资料……"
-                }
-                value={q}
-                disabled={saving}
-                data-focus
-                onPaste={(e) => {
-                  if (!chat.pending && e.clipboardData.files.length) {
-                    e.preventDefault();
-                    void chat.paste(Array.from(e.clipboardData.files));
-                  }
-                }}
-                onChange={(e) => {
-                  change(e.target.value);
-                  ctx.trigger(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    !e.nativeEvent.isComposing &&
-                    e.keyCode !== 229
-                  ) {
-                    e.preventDefault();
-                    void submit();
-                  }
-                }}
-              />
-              <div className="row composerActions71">
-                {chat.pending ? (
-                  <span className="interjectStatus71">
-                    {chat.canSteer ? "执行中" : "生成中"}
-                  </span>
-                ) : (
-                  <>
-                    <Pop
-                      cls="icon composerPlus71"
-                      title="添加资料与工具"
-                      button={<Plus size={21} />}
-                    >
-                      {(dismiss) => (
-                        <div className="leafMenu composerMenu71">
-                          <button
-                            onClick={() => {
-                              dismiss();
-                              chat.openFile();
-                            }}
-                          >
-                            <Paperclip size={17} />
-                            添加文件
-                          </button>
-                          <button
-                            disabled={chat.localBusy}
-                            onClick={() => {
-                              dismiss();
-                              void chat.connectFolder();
-                            }}
-                          >
-                            <FolderOpen size={17} />
-                            连接本地项目目录
-                          </button>
-                          <button
-                            disabled={!q.trim() || !!pending.length}
-                            onClick={() => {
-                              dismiss();
-                              pinned([...new Set([q, ...memory])].slice(0, 30));
-                              mode("常用");
-                            }}
-                          >
-                            <BookMarked size={17} />
-                            保存为常用
-                          </button>
-                        </div>
-                      )}
-                    </Pop>
-                    {ctx.buttons}
-                    <button
-                      aria-label="选择工具"
-                      title="选择工具"
-                      className="toolsChip71"
-                      aria-pressed={catalog}
-                      onClick={() => {
-                        editStep(-1);
-                        show(!catalog);
-                        tool("");
-                      }}
-                    >
-                      <ListPlus size={15} />
-                      工具
-                    </button>
-                  </>
-                )}
-                <span className="spacer" />
-                {!chat.pending && (
-                  <div className="composerModel71">{chat.controls}</div>
-                )}
-                {chat.pending && (
-                  <button
-                    type="button"
-                    className="icon stop71"
-                    title="停止"
-                    aria-label="停止"
-                    disabled={saving}
-                    onClick={chat.cancel}
-                  >
-                    <Square size={13} fill="currentColor" />
-                  </button>
-                )}
-                {busy >= 0 ? (
-                  <button className="btn" onClick={stop}>
-                    停止 · {busy}
-                  </button>
-                ) : (
-                  <button
-                    disabled={
-                      saving ||
-                      (chat.pending && !chat.canSteer) ||
-                      (!q.trim() && !pending.length)
-                    }
-                    className={
-                      "btn primary send7" + (pending.length ? " plan71" : "")
-                    }
-                    aria-label={
-                      chat.pending
-                        ? "补充要求"
-                        : pending.length
-                          ? "生成计划"
-                          : "发送"
-                    }
-                    title={
-                      chat.pending
-                        ? "补充要求"
-                        : pending.length
-                          ? "生成计划"
-                          : "发送"
-                    }
-                    onClick={() => void submit()}
-                  >
-                    {pending.length ? "生成计划" : null}
-                    <ArrowUp size={19} strokeWidth={1.8} />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-          {catalog && (
-            <Command label="选择工具" className="toolList">
-              <Command.Input autoFocus placeholder="查找动作，例如「图版」" />
-              <Command.List>
-                <Command.Empty>没有匹配项</Command.Empty>
-                {tools
-                  .filter((t) => modeAllowed(action, t.name))
-                  .map((t) => (
-                    <Command.Item
-                      key={t.name}
-                      value={t.name + " " + t.description}
-                      onSelect={() => addTool(t.name)}
-                    >
-                      {t.description}
-                      <small>{side(t.name)}</small>
-                    </Command.Item>
-                  ))}
-              </Command.List>
-            </Command>
-          )}
-          {form && (
-            <div className="toolForm">
-              <div className="row">
-                <b>{safeName(form)}</b>
-                <span className="spacer" />
-                <button onClick={() => tool("")}>
-                  <X size={16} />
-                </button>
-              </div>
-              {form === "analysis_configure" ? (
-                <>
-                  {component("id")}
-                  {component("title")}
-                  <div className="mappingGrid">
-                    {[
-                      "valueColumn",
-                      "unit",
-                      "unitColumn",
-                      "groupColumn",
-                      "design",
-                      "test",
-                    ].map(component)}
-                  </div>
-                  <details
-                    className="extraFields"
-                    open={Boolean(opts.hash || opts.batchColumn)}
-                  >
-                    <summary>指定附件或批次列</summary>
-                    {component("hash")}
-                    {component("batchColumn")}
-                  </details>
-                </>
-              ) : (
-                fields(form).map(component)
-              )}
-              <button
-                className="btn primary"
-                onClick={() => {
-                  const args = Object.fromEntries(
-                    fields(form)
-                      .filter((k) => opts[k] !== undefined)
-                      .map((k) => [k, opts[k]]),
-                  );
-                  const op = { name: form, arguments: args };
-                  assign(
-                    editing >= 0
-                      ? pending.map((t, i) => (i === editing ? op : t))
-                      : [...pending, op],
-                  );
-                  tool("");
-                }}
-              >
-                {editing < 0 ? "加入计划" : "更新步骤"}
-              </button>
-            </div>
-          )}
-          {pending.length > 0 && !form && !batch && (
-            <div className="toolSteps">
-              {pending.map((c, i) => (
-                <div className="row" key={i}>
-                  <small>{i + 1}</small>
-                  {safeName(c.name)}
-                  <span className="grow crop">
-                    {c.arguments.title ||
-                      c.arguments.query ||
-                      rows.find((t) => t.id === c.arguments.id)?.title}
-                  </span>
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      addTool(c.name);
-                      options({ ...c.arguments });
-                      editStep(i);
-                    }}
-                  >
-                    编辑
-                  </button>
-                  <button
-                    className="icon"
-                    title="上移"
-                    disabled={!i}
-                    onClick={() => reorder(i, i - 1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    className="icon"
-                    title="下移"
-                    disabled={i === pending.length - 1}
-                    onClick={() => reorder(i, i + 1)}
-                  >
-                    ↓
-                  </button>
-                  <button aria-label="移除步骤" onClick={() => reorder(i, -1)}>
-                    <X size={15} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-          {choice?.choices.map((t) => (
-            <button
-              className="cmdRow"
-              key={t.id}
+              className="icon"
+              disabled={chat.pending}
+              title="新建会话"
+              aria-label="新建会话"
               onClick={() => {
-                const text = q.replace(choice.phrase, t.id);
-                change(text);
-                void preview(text, []);
+                chat.fresh();
+                change("");
+                mode("任务");
               }}
             >
-              {t.title}
-              <small>
-                {a.projects.find((p) => p.id === t.projectId)?.title ||
-                  "独立记录"}{" "}
-                · v{t.rev}
-              </small>
+              <MessageSquarePlus />
             </button>
-          ))}
-          {choice && <small>{choice.message}</small>}
-          {batch && (
-            <>
-              {!!batch.changes.length && (
-                <div className="planHeading">
-                  <b>核对 {batch.changes.length} 项变更</b>
-                  <button
-                    className="stepsButton"
-                    aria-expanded={expanded}
-                    onClick={() => expand(!expanded)}
+            {stage !== "任务" && (
+              <button onClick={() => mode("任务")}>返回对话</button>
+            )}
+            <button
+              className="icon"
+              title="历史"
+              disabled={chat.pending}
+              aria-label="历史"
+              onClick={() => mode("历史")}
+            >
+              <History size={17} />
+            </button>
+            <button
+              className="icon"
+              title="常用"
+              disabled={chat.pending}
+              aria-label="常用"
+              onClick={() => mode("常用")}
+            >
+              <BookMarked size={17} />
+            </button>
+          </div>
+        )}
+        <span className="spacer titleDrag" />
+        {chrome}
+      </header>
+      {guard.view}
+      <div className="conversation81" inert={!!guard.view}>
+        {stage === "任务" ? (
+          <>
+            {!batch && !form && !catalog && !pending.length && (
+              <div className="chatThread">{chat.dialog}</div>
+            )}
+            {!batch && !form && (
+              <div className="agentInput">
+                {!chat.pending && chat.attachment}
+                <div className="entryModes81">
+                  {!chat.pending && ctx.bar}
+                  <span className="spacer" />
+                  <div
+                    className="seg8 mode81"
+                    role="group"
+                    aria-label="助手模式"
                   >
-                    {expanded ? "收起" : "查看"} {batch.steps.length} 个步骤{" "}
-                    <ChevronRight size={15} />
-                  </button>
-                </div>
-              )}
-              {(!batch.changes.length || expanded) && (
-                <div className="toolSteps">
-                  {batch.steps.map((s, i) => (
-                    <div className="agentStep" key={i}>
-                      <div className="row">
-                        <Check size={15} />
-                        <b>
-                          {i + 1}　
-                          {s.call.name === "record_create"
-                            ? "新建" + (labels[s.call.arguments.kind] || "记录")
-                            : safeName(s.call.name)}
-                        </b>
-                        {Object.values(s.call.arguments)
-                          .filter(
-                            (v) => typeof v === "string" && /^\$\d+$/.test(v),
-                          )
-                          .map((v, j) => (
-                            <small key={j}>← 步骤 {v.slice(1)}</small>
-                          ))}
-                        <span className="spacer" />
-                        <small>
-                          {reads.has(s.call.name) ? "已读取" : "预览"}
-                        </small>
-                      </div>
-                      {reads.has(s.call.name) && <pre>{s.info}</pre>}
-                      {reads.has(s.call.name) &&
-                        s.ids.slice(0, 12).map((id, j) => {
-                          const x = rows.find((t) => t.id === id);
-                          return x ? (
-                            <button
-                              key={j}
-                              className="bound"
-                              onClick={() => jump(x)}
-                            >
-                              {x.title} ↗
-                            </button>
-                          ) : null;
-                        })}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {!!batch.changes.length && (
-                <div className="reviewRows">
-                  <Sequence
-                    rows={batch.changes.filter((t) => !excluded.includes(t.id))}
-                  />
-                  {batch.changes.map((x) => (
-                    <label className="diff3" key={x.id}>
-                      <input
-                        type="checkbox"
-                        disabled={saving || retry}
-                        checked={!excluded.includes(x.id)}
-                        onChange={(e) =>
-                          exclude(
-                            e.target.checked
-                              ? excluded.filter((i) => i !== x.id)
-                              : [...excluded, x.id],
-                          )
+                    {(["询问", "建议", "执行"] as const).map((s) => (
+                      <button
+                        key={s}
+                        aria-pressed={s === action}
+                        disabled={
+                          chat.pending || saving || !!batch || !!pending.length
                         }
-                      />
-                      <div>
-                        <b>
-                          {x.title} · {x.rev ? "更新" : "新建"}
-                          {labels[x.kind]}
-                        </b>
-                        <pre>
-                          {describe(
-                            x,
-                            rows.find((t) => t.id === x.id),
-                            [...batch.changes, ...rows],
-                          )}
-                        </pre>
-                      </div>
-                    </label>
-                  ))}
+                        onClick={() => act(s)}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
-              <div className="row commitBar">
-                <button
-                  className="btn"
-                  disabled={saving || retry}
-                  onClick={() => assign(batch.steps.map((t) => t.call))}
-                >
-                  编辑步骤
-                </button>
-                <button
-                  className="btn"
-                  disabled={saving}
-                  onClick={() => change("")}
-                >
-                  取消
-                </button>
-                <button
-                  className="btn"
-                  disabled={saving || retry}
-                  onClick={stash}
-                >
-                  <Pause size={15} />
-                  稍后
-                </button>
-                <span className="spacer" />
-                {batch.changes.length > 0 && (
-                  <button
-                    className="btn primary"
-                    disabled={
-                      saving || !filtered.length || (used.current && !retry)
-                    }
-                    onClick={commit}
-                  >
-                    {retry ? "复用原编号重试" : "确认执行"} · {filtered.length}
-                  </button>
-                )}
-                {!batch.changes.length && batch.effects.length > 0 && (
-                  <button className="btn primary" onClick={() => effect(batch)}>
-                    打开
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </>
-      ) : stage === "历史" ? (
-        <>
-          {chat.history8(() => mode("任务"))}
-          {suspended.map((t) => (
-            <div className="cmdRow" key={t.id}>
-              <Pause size={15} />
-              <b>{t.calls.map((c) => safeName(c.name)).join("、")}</b>
-              <button
-                onClick={() => {
-                  if (jobs.some((j) => j.id === t.id)) {
-                    error("该计划已有提交记录，请先检查操作历史，避免重复");
-                    return;
+                <textarea
+                  aria-label="任务描述"
+                  ref={composer}
+                  rows={2}
+                  placeholder={
+                    chat.pending
+                      ? "补充要求或调整方向…"
+                      : "输入需求，使用 / 调用技能，@ 添加科研资料……"
                   }
-                  assign(t.calls);
-                  mode("任务");
-                  void preview("", t.calls, t);
-                }}
-              >
-                继续核对
-              </button>
-              <button
-                onClick={() => sync(suspended.filter((i) => i.id !== t.id))}
-              >
-                <X size={14} />
-              </button>
-            </div>
-          ))}
-          {jobs.map((j) => (
-            <details key={j.id} className="agentStep">
-              <summary>
-                {j.status} · {j.steps.map(safeName).join("、")} ·{" "}
-                {new Date(j.at).toLocaleString()}
-              </summary>
-              {j.ids.map((id) => {
-                const x = a.items.find((t) => t.id === id);
-                return x ? (
-                  <button key={id} className="cmdRow" onClick={() => jump(x)}>
-                    {x.title} v{x.rev} ↗
+                  value={q}
+                  disabled={saving}
+                  data-focus
+                  onPaste={(e) => {
+                    if (!chat.pending && e.clipboardData.files.length) {
+                      e.preventDefault();
+                      void chat.paste(Array.from(e.clipboardData.files));
+                    }
+                  }}
+                  onChange={(e) => {
+                    change(e.target.value);
+                    ctx.trigger(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing &&
+                      e.keyCode !== 229
+                    ) {
+                      e.preventDefault();
+                      void submit();
+                    }
+                  }}
+                />
+                <div className="row composerActions71">
+                  {chat.pending ? (
+                    <span className="interjectStatus71">
+                      {chat.canSteer ? "执行中" : "生成中"}
+                    </span>
+                  ) : (
+                    <>
+                      <Pop
+                        cls="icon composerPlus71"
+                        title="添加资料与工具"
+                        button={<Plus size={21} />}
+                      >
+                        {(dismiss) => (
+                          <div className="leafMenu composerMenu71">
+                            <button
+                              onClick={() => {
+                                dismiss();
+                                chat.openFile();
+                              }}
+                            >
+                              <Paperclip size={17} />
+                              添加文件
+                            </button>
+                            <button
+                              disabled={chat.localBusy}
+                              onClick={() => {
+                                dismiss();
+                                void chat.connectFolder();
+                              }}
+                            >
+                              <FolderOpen size={17} />
+                              连接本地项目目录
+                            </button>
+                            <button
+                              disabled={!q.trim() || !!pending.length}
+                              onClick={() => {
+                                dismiss();
+                                pinned(
+                                  [...new Set([q, ...memory])].slice(0, 30),
+                                );
+                                mode("常用");
+                              }}
+                            >
+                              <BookMarked size={17} />
+                              保存为常用
+                            </button>
+                          </div>
+                        )}
+                      </Pop>
+                      {ctx.buttons}
+                      <button
+                        aria-label="选择工具"
+                        title="选择工具"
+                        className="toolsChip71"
+                        aria-pressed={catalog}
+                        onClick={() => {
+                          editStep(-1);
+                          show(!catalog);
+                          tool("");
+                        }}
+                      >
+                        <ListPlus size={15} />
+                        工具
+                      </button>
+                    </>
+                  )}
+                  <span className="spacer" />
+                  {!chat.pending && (
+                    <div className="composerModel71">{chat.controls}</div>
+                  )}
+                  {chat.pending && (
+                    <button
+                      type="button"
+                      className="icon stop71"
+                      title="停止"
+                      aria-label="停止"
+                      disabled={saving}
+                      onClick={chat.cancel}
+                    >
+                      <Square size={13} fill="currentColor" />
+                    </button>
+                  )}
+                  {busy >= 0 ? (
+                    <button className="btn" onClick={stop}>
+                      停止 · {busy}
+                    </button>
+                  ) : (
+                    <button
+                      disabled={
+                        saving ||
+                        (chat.pending && !chat.canSteer) ||
+                        (!q.trim() && !pending.length)
+                      }
+                      className={
+                        "btn primary send7" + (pending.length ? " plan71" : "")
+                      }
+                      aria-label={
+                        chat.pending
+                          ? "补充要求"
+                          : pending.length
+                            ? "生成计划"
+                            : "发送"
+                      }
+                      title={
+                        chat.pending
+                          ? "补充要求"
+                          : pending.length
+                            ? "生成计划"
+                            : "发送"
+                      }
+                      onClick={() => void submit()}
+                    >
+                      {pending.length ? "生成计划" : null}
+                      <ArrowUp size={19} strokeWidth={1.8} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            {catalog && (
+              <Command label="选择工具" className="toolList">
+                <Command.Input autoFocus placeholder="查找动作，例如「图版」" />
+                <Command.List>
+                  <Command.Empty>没有匹配项</Command.Empty>
+                  {tools
+                    .filter((t) => modeAllowed(action, t.name))
+                    .map((t) => (
+                      <Command.Item
+                        key={t.name}
+                        value={t.name + " " + t.description}
+                        onSelect={() => addTool(t.name)}
+                      >
+                        {t.description}
+                        <small>{side(t.name)}</small>
+                      </Command.Item>
+                    ))}
+                </Command.List>
+              </Command>
+            )}
+            {form && (
+              <div className="toolForm">
+                <div className="row">
+                  <b>{safeName(form)}</b>
+                  <span className="spacer" />
+                  <button onClick={() => tool("")}>
+                    <X size={16} />
                   </button>
+                </div>
+                {form === "analysis_configure" ? (
+                  <>
+                    {component("id")}
+                    {component("title")}
+                    <div className="mappingGrid">
+                      {[
+                        "valueColumn",
+                        "unit",
+                        "unitColumn",
+                        "groupColumn",
+                        "design",
+                        "test",
+                      ].map(component)}
+                    </div>
+                    <details
+                      className="extraFields"
+                      open={Boolean(opts.hash || opts.batchColumn)}
+                    >
+                      <summary>指定附件或批次列</summary>
+                      {component("hash")}
+                      {component("batchColumn")}
+                    </details>
+                  </>
                 ) : (
-                  <p key={id}>记录已移除</p>
-                );
-              })}
-            </details>
-          ))}
-        </>
-      ) : (
-        <>
-          <p>只保存你主动收藏的本地指令。点击可重新编辑。</p>
-          {memory.map((t) => (
-            <div className="row" key={t}>
+                  fields(form).map(component)
+                )}
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    const args = Object.fromEntries(
+                      fields(form)
+                        .filter((k) => opts[k] !== undefined)
+                        .map((k) => [k, opts[k]]),
+                    );
+                    const op = { name: form, arguments: args };
+                    assign(
+                      editing >= 0
+                        ? pending.map((t, i) => (i === editing ? op : t))
+                        : [...pending, op],
+                    );
+                    tool("");
+                  }}
+                >
+                  {editing < 0 ? "加入计划" : "更新步骤"}
+                </button>
+              </div>
+            )}
+            {pending.length > 0 && !form && !batch && (
+              <div className="toolSteps">
+                {pending.map((c, i) => (
+                  <div className="row" key={i}>
+                    <small>{i + 1}</small>
+                    {safeName(c.name)}
+                    <span className="grow crop">
+                      {c.arguments.title ||
+                        c.arguments.query ||
+                        rows.find((t) => t.id === c.arguments.id)?.title}
+                    </span>
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        addTool(c.name);
+                        options({ ...c.arguments });
+                        editStep(i);
+                      }}
+                    >
+                      编辑
+                    </button>
+                    <button
+                      className="icon"
+                      title="上移"
+                      disabled={!i}
+                      onClick={() => reorder(i, i - 1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      className="icon"
+                      title="下移"
+                      disabled={i === pending.length - 1}
+                      onClick={() => reorder(i, i + 1)}
+                    >
+                      ↓
+                    </button>
+                    <button
+                      aria-label="移除步骤"
+                      onClick={() => reorder(i, -1)}
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {choice?.choices.map((t) => (
               <button
-                className="cmdRow crop"
+                className="cmdRow"
+                key={t.id}
                 onClick={() => {
-                  change(t);
-                  mode("任务");
+                  const text = q.replace(choice.phrase, t.id);
+                  change(text);
+                  void preview(text, []);
                 }}
               >
-                {t}
+                {t.title}
+                <small>
+                  {a.projects.find((p) => p.id === t.projectId)?.title ||
+                    "独立记录"}{" "}
+                  · v{t.rev}
+                </small>
               </button>
-              <button onClick={() => pinned(memory.filter((v) => v !== t))}>
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
-        </>
-      )}
-      {err && (
-        <div role="alert" className="notice">
-          {err}
-        </div>
-      )}
+            ))}
+            {choice && <small>{choice.message}</small>}
+            {batch && (
+              <>
+                {!!batch.changes.length && (
+                  <div className="planHeading">
+                    <b>核对 {batch.changes.length} 项变更</b>
+                    <button
+                      className="stepsButton"
+                      aria-expanded={expanded}
+                      onClick={() => expand(!expanded)}
+                    >
+                      {expanded ? "收起" : "查看"} {batch.steps.length} 个步骤{" "}
+                      <ChevronRight size={15} />
+                    </button>
+                  </div>
+                )}
+                {(!batch.changes.length || expanded) && (
+                  <div className="toolSteps">
+                    {batch.steps.map((s, i) => (
+                      <div className="agentStep" key={i}>
+                        <div className="row">
+                          <Check size={15} />
+                          <b>
+                            {i + 1}　
+                            {s.call.name === "record_create"
+                              ? "新建" +
+                                (labels[s.call.arguments.kind] || "记录")
+                              : safeName(s.call.name)}
+                          </b>
+                          {Object.values(s.call.arguments)
+                            .filter(
+                              (v) => typeof v === "string" && /^\$\d+$/.test(v),
+                            )
+                            .map((v, j) => (
+                              <small key={j}>← 步骤 {v.slice(1)}</small>
+                            ))}
+                          <span className="spacer" />
+                          <small>
+                            {reads.has(s.call.name) ? "已读取" : "预览"}
+                          </small>
+                        </div>
+                        {reads.has(s.call.name) && <pre>{s.info}</pre>}
+                        {reads.has(s.call.name) &&
+                          s.ids.slice(0, 12).map((id, j) => {
+                            const x = rows.find((t) => t.id === id);
+                            return x ? (
+                              <button
+                                key={j}
+                                className="bound"
+                                onClick={() => jump(x)}
+                              >
+                                {x.title} ↗
+                              </button>
+                            ) : null;
+                          })}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {!!batch.changes.length && (
+                  <div className="reviewRows">
+                    <Sequence
+                      rows={batch.changes.filter(
+                        (t) => !excluded.includes(t.id),
+                      )}
+                    />
+                    {batch.changes.map((x) => (
+                      <label className="diff3" key={x.id}>
+                        <input
+                          type="checkbox"
+                          disabled={saving || retry}
+                          checked={!excluded.includes(x.id)}
+                          onChange={(e) =>
+                            exclude(
+                              e.target.checked
+                                ? excluded.filter((i) => i !== x.id)
+                                : [...excluded, x.id],
+                            )
+                          }
+                        />
+                        <div>
+                          <b>
+                            {x.title} · {x.rev ? "更新" : "新建"}
+                            {labels[x.kind]}
+                          </b>
+                          <pre>
+                            {describe(
+                              x,
+                              rows.find((t) => t.id === x.id),
+                              [...batch.changes, ...rows],
+                            )}
+                          </pre>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <div className="row commitBar">
+                  <button
+                    className="btn"
+                    disabled={saving || retry}
+                    onClick={() => assign(batch.steps.map((t) => t.call))}
+                  >
+                    编辑步骤
+                  </button>
+                  <button
+                    className="btn"
+                    disabled={saving}
+                    onClick={() => change("")}
+                  >
+                    取消
+                  </button>
+                  <button
+                    className="btn"
+                    disabled={saving || retry}
+                    onClick={stash}
+                  >
+                    <Pause size={15} />
+                    稍后
+                  </button>
+                  <span className="spacer" />
+                  {batch.changes.length > 0 && (
+                    <button
+                      className="btn primary"
+                      disabled={
+                        saving || !filtered.length || (used.current && !retry)
+                      }
+                      onClick={commit}
+                    >
+                      {retry ? "复用原编号重试" : "确认执行"} ·{" "}
+                      {filtered.length}
+                    </button>
+                  )}
+                  {!batch.changes.length && batch.effects.length > 0 && (
+                    <button
+                      className="btn primary"
+                      onClick={() => effect(batch)}
+                    >
+                      打开
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </>
+        ) : stage === "历史" ? (
+          <>
+            {chat.history8(() => mode("任务"))}
+            {suspended.map((t) => (
+              <div className="cmdRow" key={t.id}>
+                <Pause size={15} />
+                <b>{t.calls.map((c) => safeName(c.name)).join("、")}</b>
+                <button
+                  onClick={() => {
+                    if (jobs.some((j) => j.id === t.id)) {
+                      error("该计划已有提交记录，请先检查操作历史，避免重复");
+                      return;
+                    }
+                    assign(t.calls);
+                    mode("任务");
+                    void preview("", t.calls, t);
+                  }}
+                >
+                  继续核对
+                </button>
+                <button
+                  onClick={() => sync(suspended.filter((i) => i.id !== t.id))}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            ))}
+            {jobs.map((j) => (
+              <details key={j.id} className="agentStep">
+                <summary>
+                  {j.status} · {j.steps.map(safeName).join("、")} ·{" "}
+                  {new Date(j.at).toLocaleString()}
+                </summary>
+                {j.ids.map((id) => {
+                  const x = a.items.find((t) => t.id === id);
+                  return x ? (
+                    <button key={id} className="cmdRow" onClick={() => jump(x)}>
+                      {x.title} v{x.rev} ↗
+                    </button>
+                  ) : (
+                    <p key={id}>记录已移除</p>
+                  );
+                })}
+              </details>
+            ))}
+          </>
+        ) : (
+          <>
+            <p>只保存你主动收藏的本地指令。点击可重新编辑。</p>
+            {memory.map((t) => (
+              <div className="row" key={t}>
+                <button
+                  className="cmdRow crop"
+                  onClick={() => {
+                    change(t);
+                    mode("任务");
+                  }}
+                >
+                  {t}
+                </button>
+                <button onClick={() => pinned(memory.filter((v) => v !== t))}>
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </>
+        )}
+        {err && (
+          <div role="alert" className="notice">
+            {err}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

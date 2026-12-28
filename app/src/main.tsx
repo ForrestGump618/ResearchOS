@@ -1,3 +1,4 @@
+import { sameEvidence } from "./agent/receipt";
 import { Palette, Bot, History, FilePenLine } from "lucide-react";
 import { Compass } from "lucide-react";
 import { Explore } from "./Explore";
@@ -488,7 +489,11 @@ function App() {
             "identifier",
             "archived",
             "pinned",
-          ].some((key) => (x[key] ?? null) !== (r[key] ?? null))
+            "activity",
+            "discussionId",
+            "template8",
+          ].some((key) => (x[key] ?? null) !== (r[key] ?? null)) ||
+          !sameEvidence(r, x)
         )
           throw Error("读回不一致，请查看历史记录");
         return x;
@@ -987,10 +992,6 @@ function App() {
             project={agentProject}
             expanded={large8}
             toggle={() => full(!large8)}
-            minimize={() => {
-              setDock(false);
-              full(false);
-            }}
             close={() => {
               setDock(false);
               full(false);
@@ -1012,7 +1013,7 @@ function App() {
               if (!pending) close();
             }}
           >
-            <small>Research OS　0.8.0</small>
+            <small>Research OS　0.8.1</small>
           </Head>
           <div className="settingsGrid71">
             <nav aria-label="设置分类" className="settingsNav71">
@@ -1248,3 +1249,5 @@ createRoot(document.getElementById("root")!).render(
 import "./agent/dock8.css";
 import "./controls8.css";
 import "./finish8.css";
+import "./agent/receipt.css";
+import "./buttons81.css";

@@ -10,6 +10,9 @@ import {
   Table2,
   FilePenLine,
   ArrowUpRight,
+  ChevronRight,
+  Undo2,
+  BookOpen,
   Orbit,
   CalendarCheck,
   Database,
@@ -21,6 +24,9 @@ import { toast } from "sonner";
 import { normalizeAssistantMarkdown } from "./markdown";
 import type { Item } from "../model";
 import type { Actions } from "../types";
+import { ReplayButton } from "../data/ReplayButton";
+import { savedVersion } from "./receipt";
+import { labels } from "../model";
 import { Glyph } from "../ui";
 
 function CopyAction({
@@ -124,60 +130,111 @@ export type Exchange = {
 };
 export function ResponseActions({
   value,
+  job,
   a,
   open,
   project,
   close,
 }: {
   value: Exchange;
+  job?: ReturnType<typeof import("../Journal").jobsFor>[number];
   a: Actions;
   open: (x: Item) => void;
   project?: Item;
   close: () => void;
 }) {
-  const affected = (value.ids || [])
-    .map((id) =>
-      a.items.find(
-        (x) =>
-          x.id === id &&
-          !x.deleted &&
-          (!project || x.projectId === project.id || x.id === project.id),
-      ),
-    )
+  const visible = (id: string) =>
+    a.items.find(
+      (x) =>
+        x.id === id &&
+        !x.deleted &&
+        (!project || x.projectId === project.id || x.id === project.id),
+    );
+  const affected = (value.ids || []).map(visible).filter((x): x is Item => !!x);
+  const refs = (value.refs8 || [])
+    .map((r) => visible(r.id))
     .filter((x): x is Item => !!x);
-  return (
-    <footer className="replyFoot7">
-      {affected.map((x) => (
+  const row = (x: Item) => {
+    const old = job?.targets.find((t) => t.id === x.id)?.old;
+    const kind = x.activity === "实验" ? "experiment" : x.kind;
+    const label = x.querySnapshot
+      ? "分析结果"
+      : x.template8
+        ? "模板"
+        : labels[kind] || "记录";
+    return (
+      <div className="receiptRow81" key={x.id}>
         <button
+          className="jump81"
           key={x.id}
-          className="chipJump7"
-          title={x.title}
+          title={label + " · " + x.title}
           onClick={() => open(x)}
         >
-          <Glyph kind={x.kind} size={15} />
+          <Glyph kind={kind} size={16} />
           <span className="crop">{x.title}</span>
+          <small>
+            {label}
+            {old !== undefined ? " · " + savedVersion(old, x.rev) : ""}
+          </small>
           <ArrowUpRight size={14} />
         </button>
-      ))}
-      <span className="spacer" />
-      <CopyAction title="复制回答" make={() => value.text} />
-      <button
-        className="icon"
-        title="存为笔记"
-        aria-label="存为笔记"
-        onClick={() => {
-          close();
-          a.create("note", {
-            title: value.q.slice(0, 60),
-            body: value.text,
-            projectId: project?.id,
-            tags: ["助手笔记"],
-          });
-        }}
-      >
-        <FilePenLine size={15} />
-      </button>
-    </footer>
+        {x.querySnapshot && old !== undefined && x.rev === old + 1 && (
+          <ReplayButton key={x.id + x.rev} note={x} items={a.items} />
+        )}
+      </div>
+    );
+  };
+  return (
+    <>
+      {job?.status === "已撤销" ? (
+        <div className="receipt81 undone81">
+          <Undo2 size={15} />
+          已撤销
+        </div>
+      ) : affected.length > 0 || job ? (
+        <details
+          className="receipt81"
+          open={affected.length > 0 && affected.length <= 4}
+        >
+          <summary>
+            {job?.status === "已保存" ? <Check size={16} /> : null}
+            {job ? job.status + " · " + job.targets.length + " 项" : "相关记录"}
+            {affected.length > 0 && <ChevronRight size={15} />}
+          </summary>
+          <div className="rows81">{affected.map(row)}</div>
+        </details>
+      ) : null}
+      <footer className="replyFoot7">
+        {refs.length ? (
+          <details className="sources81">
+            <summary>
+              <BookOpen size={15} />
+              参考 {refs.length} 项<ChevronRight size={14} />
+            </summary>
+            {refs.map(row)}
+          </details>
+        ) : (
+          <span className="spacer" />
+        )}
+        <CopyAction title="复制回答" make={() => value.text} />
+        <button
+          className="icon"
+          title="存为笔记"
+          aria-label="存为笔记"
+          onClick={() => {
+            close();
+            a.create("note", {
+              title: value.q.slice(0, 60),
+              body: value.text,
+              projectId: project?.id,
+              tags: ["助手笔记"],
+            });
+          }}
+        >
+          <FilePenLine size={15} />
+        </button>
+      </footer>
+    </>
   );
 }
 export function Starters({
@@ -205,7 +262,7 @@ export function Starters({
     [
       ChartSpline,
       "研究进展",
-      "根据已有记录总结研究进展，把最新结果和证据缺口排在前面。",
+      "上次做到了哪里？先说最新结果，有待核对的地方请指出原文。",
     ],
     [
       Database,

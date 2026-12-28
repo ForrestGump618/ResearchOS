@@ -19,7 +19,7 @@ export const taskOnly=(x:Item)=>!x.inactive&&["task","experiment"].includes(x.ki
 export const asset=(x:Item)=>!["task","experiment","event","delivery","project","sample"].includes(x.kind)
 export function overview(rows:Item[]){
  const datasets=rows.filter(x=>x.kind==="dataset"),refs=rows.filter(x=>x.kind==="reference"),runs=rows.filter(x=>x.kind==="run"&&x.run).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)), latest=runs[0]
- const gaps=[!refs.length&&"尚缺文献证据",!datasets.length&&"尚未关联队列",!runs.length&&"尚无冻结结果",latest?.run.summary.comparison?.blocked&&"组间比较待验证",runs.some(x=>!rows.some(y=>y.id===x.analysisId))&&"运行来源缺失"].filter(Boolean)
+ const gaps=[latest?.run.summary.comparison?.blocked&&"组间比较未完成",runs.some(x=>!rows.some(y=>y.id===x.analysisId))&&"找不到原分析记录"].filter(Boolean)
  const planned=rows.filter(taskOnly)
  return {datasets,refs,runs,latest,gaps,planned,done:planned.filter(t=>t.status==="done").length}
 }

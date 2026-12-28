@@ -14,7 +14,7 @@ it("TNBC: 按患者汇总，缺失结局不作阴性，小组阻止推断",()=>{
  const x={...makeItem("run","描述统计 1"),run:{summary:s}}
  expect(resultLabel(x)).toContain("未执行")
  expect(refOf(x).title).toContain("未执行")
- expect(overview([x]).gaps).toContain("组间比较待验证")
+ expect(overview([x]).gaps).toContain("组间比较未完成")
 })
 it("行顺序不改变组间方向，手动选择参照组可反转",()=>{
  const rows=(csv+"\nU5,B05,baseline,35,0\nU6,B06,baseline,14,1\nU7,B07,baseline,23,0\nU8,B08,baseline,12,1").split(/\r?\n/)

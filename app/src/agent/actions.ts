@@ -113,7 +113,7 @@ export const extra: Schema = {
   project_summary: ["汇总项目进度", id, []],
   project_membership: ["归入项目", id.concat(["project", "projectRev"]), []],
   project_archive: ["归档项目", id, []],
-  experiment_prepare: ["查看准备缺口", id, []],
+  experiment_prepare: ["查看还需准备的事项", id, []],
   experiment_repeat: ["复制实验计划", id, []],
   experiment_observe: ["追加实验观察", id.concat("body"), []],
   method_extract: ["提取方法模板", id, []],

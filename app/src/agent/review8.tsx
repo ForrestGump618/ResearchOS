@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { diffArrays, diffChars } from "diff";
-import { Check, X, Pencil, ArrowRight } from "lucide-react";
+import { Check, X, Pencil, ArrowRight, Undo2 } from "lucide-react";
 import { Item, labels, makeItem, dateKey, refOf } from "../model";
 import { Actions } from "../types";
 import { Pop } from "../ui";
@@ -13,6 +13,7 @@ export type Piece = {
   before: string;
   after: string;
   keep: boolean;
+  decided?: boolean;
   fixed: boolean;
 };
 export function chunks(before: string, after: string) {
@@ -69,6 +70,23 @@ type Pending = {
   reject: (e: Error) => void;
   external?: string;
 };
+function field81(key: string, value: any, items: Item[]) {
+  if (value == null || value === "") return "—";
+  if (["projectId", "parentId"].includes(key))
+    return items.find((x) => x.id === value)?.title || "未关联";
+  if (key === "status")
+    return (
+      (
+        {
+          todo: "待办",
+          done: "已完成",
+          doing: "进行中",
+          waiting: "等待",
+        } as Record<string, string>
+      )[value] || value
+    );
+  return typeof value === "boolean" ? (value ? "是" : "否") : String(value);
+}
 function Mark({ p }: { p: Piece }) {
   const changes =
     p.before.length + p.after.length < 2500
@@ -155,15 +173,21 @@ export function useReview8(a: Actions) {
     }
     finish(rows);
   }
+  const pieces = review?.pieces.flat().filter((p) => !p.fixed) || [];
+  const handled = pieces.filter((p) => p.decided).length;
+  const remaining = pieces.length - handled;
+  const title = review && (
+    <div className="bar8 reviewTitle81">
+      <strong>{review.external ? "发送至外部工具" : "审阅修改"}</strong>
+      {pieces.length > 0 && (
+        <span aria-live="polite">
+          {remaining ? "待处理 " + remaining : "已处理"}
+        </span>
+      )}
+    </div>
+  );
   const view = review && (
-    <section className="review8 stack8">
-      <div className="bar8">
-        <h3>{review.external ? "发送至外部工具" : "审阅修改"}</h3>
-        <span className="spacer" />
-        <button onClick={() => finish()} aria-label="关闭审阅">
-          <X />
-        </button>
-      </div>
+    <section className="review8 stack8" aria-label="审阅修改">
       <div className="scroll8">
         {review.external && <pre>{review.external}</pre>}
         {review.rows.map((x, i) => {
@@ -211,24 +235,46 @@ export function useReview8(a: Actions) {
                         } as Record<string, string>
                       )[k]
                     }
-                    　{String(old?.[k] ?? "")}
+                    {field81(k, old?.[k], a.items)}
                     <ArrowRight />
-                    {String(
-                      a.items.find((t) => t.id === x[k])?.title || x[k] || "—",
-                    )}
+                    {field81(k, x[k], [...review.rows, ...a.items])}
                   </div>
                 ) : null,
               )}
               {review.pieces[i].map((p, j) => {
                 const key = i + "-" + j;
-                return p.fixed ? null : (
-                  <div
-                    className={"hunk8" + (p.keep ? "" : " rejected8")}
-                    key={key}
-                  >
+                if (p.fixed) return null;
+                const decide = (value?: boolean) => {
+                  p.decided = value !== undefined;
+                  p.keep = value !== false;
+                  if (edit === key) set("");
+                  show({ ...review });
+                };
+                if (p.decided)
+                  return (
+                    <div className="processed81" key={key}>
+                      <span className="outcome81">
+                        {p.keep ? <Check /> : <X />}
+                        {p.keep ? "已采用" : "已拒绝"}
+                      </span>
+                      <span className="crop grow">
+                        {(p.keep ? p.after : p.before).trim() || "删除此段"}
+                      </span>
+                      <button
+                        title="撤回决定"
+                        aria-label="撤回决定"
+                        onClick={() => decide()}
+                      >
+                        <Undo2 />
+                      </button>
+                    </div>
+                  );
+                return (
+                  <div className="hunk8" key={key}>
                     {edit === key ? (
                       <textarea
                         autoFocus
+                        aria-label="修改建议"
                         value={p.after}
                         onChange={(e) => {
                           p.after = e.target.value;
@@ -239,31 +285,25 @@ export function useReview8(a: Actions) {
                     ) : (
                       <Mark p={p} />
                     )}
-                    <div className="bar8">
-                      <button onClick={() => set(edit === key ? "" : key)}>
-                        <Pencil />
-                        {edit === key ? "完成" : "编辑"}
-                      </button>
-                      <span className="spacer" />
+                    <div className="bar8 hunkActions81">
                       <button
-                        aria-pressed={p.keep}
-                        onClick={() => {
-                          p.keep = true;
-                          show({ ...review });
-                        }}
+                        className="icon"
+                        aria-label={edit === key ? "完成编辑" : "编辑"}
+                        title={edit === key ? "完成编辑" : "编辑"}
+                        onClick={() => set(edit === key ? "" : key)}
                       >
-                        <Check />
-                        采用
+                        {edit === key ? <Check /> : <Pencil />}
                       </button>
                       <button
-                        aria-pressed={!p.keep}
-                        onClick={() => {
-                          p.keep = false;
-                          show({ ...review });
-                        }}
+                        className="reject81"
+                        onClick={() => decide(false)}
                       >
                         <X />
                         拒绝
+                      </button>
+                      <button className="adopt81" onClick={() => decide(true)}>
+                        <Check />
+                        采用
                       </button>
                     </div>
                   </div>
@@ -273,11 +313,29 @@ export function useReview8(a: Actions) {
           );
         })}
       </div>
-      <div className="bar8">
-        <button className="btn" onClick={() => finish()}>
+      <div className="bar8 reviewFooter81">
+        {pieces.length > 0 && (
+          <div className="progress81">
+            <span>
+              已处理 {handled} / {pieces.length}
+            </span>
+            <div
+              role="progressbar"
+              aria-label="审阅进度"
+              aria-valuenow={handled}
+              aria-valuemin={0}
+              aria-valuemax={pieces.length}
+            >
+              <i
+                style={{ transform: "scaleX(" + handled / pieces.length + ")" }}
+              />
+            </div>
+          </div>
+        )}
+        <span className="spacer" />
+        <button className="btn ghost81" onClick={() => finish()}>
           取消
         </button>
-        <span className="spacer" />
         <button className="btn primary" onClick={accept}>
           {review.external
             ? "允许本次发送"
@@ -288,7 +346,7 @@ export function useReview8(a: Actions) {
       </div>
     </section>
   );
-  return { propose, view };
+  return { propose, view, title };
 }
 export type Review8 = ReturnType<typeof useReview8>;
 export function Result8({
@@ -299,6 +357,7 @@ export function Result8({
   project,
   guard,
   id,
+  jobs,
   source,
   rev,
   selection,
@@ -310,6 +369,7 @@ export function Result8({
   project?: Item;
   guard: Review8;
   id?: string;
+  jobs: ReturnType<typeof import("../Journal").jobsFor>;
   source?: string;
   rev?: number;
   selection?: string;
@@ -452,11 +512,29 @@ export function Result8({
           </div>
         )}
       </Pop>
-      {job && (
-        <button onClick={() => void a.undo8?.(job).then(() => mark(""))}>
-          撤销本次操作
-        </button>
-      )}
+      {job &&
+        jobs.some(
+          (j) =>
+            j.id === job &&
+            j.status === "已保存" &&
+            j.targets.every((t) =>
+              a.items.some((x) => x.id === t.id && x.rev === t.old + 1),
+            ),
+        ) && (
+          <button
+            disabled={busy}
+            onClick={async () => {
+              lock(true);
+              try {
+                await a.undo8?.(job);
+              } finally {
+                lock(false);
+              }
+            }}
+          >
+            撤销本次操作
+          </button>
+        )}
     </div>
   );
 }
