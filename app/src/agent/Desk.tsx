@@ -169,8 +169,8 @@ export function Desk({
   useEffect(() => {
     const el = composer.current;
     if (!el) return;
-    el.style.height = "auto";
-    el.style.height = Math.min(164, Math.max(52, el.scrollHeight)) + "px";
+    el.style.height = "0px";
+    el.style.height = Math.min(164, Math.max(42, el.scrollHeight)) + "px";
   }, [q]);
   function change(v: string) {
     set(v);
@@ -734,7 +734,7 @@ export function Desk({
                   placeholder={
                     chat.pending
                       ? "还有什么要补充的？"
-                      : "想问什么，或想让我帮你做什么？"
+                      : "想聊点什么？"
                   }
                   value={q}
                   disabled={saving}

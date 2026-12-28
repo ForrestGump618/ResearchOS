@@ -1,5 +1,5 @@
-import {prior,review,live} from "./dots"
-import {store6} from "./pulse"
+import {prior,review,live,roadmap,dotsKey,type Plan} from "./dots"
+import {store6,type Watch} from "./pulse"
 import {restricted} from "../evidence/record"
 import { sourceTools, type Directory } from "./directory";
 import type { Call } from "./actions";
@@ -110,6 +110,8 @@ export function services(
     );
   offer("activity_review","查看当前范围内的时间冲突、任务进度、逾期、前置任务、待筛文献和长期未更新课题",[])
   if(!only){
+    offer("project_roadmap","读取当前范围最近的 DOTS 计划，含里程碑、最新排期、建议和待调整项。未采用的建议不算实际日程。",[])
+    offer("paper_updates","查看当前范围文献订阅的未读论文标题和来源，可选关键词 query。未阅读全文时仅按题目初筛。",[],["query"])
     offer("history_search","从同范围的其他已保存会话查找相关记录。返回值仅供参考。",["query"])
     offer("memory_search","检索可用于助手的记忆或关注对象，空查询返回最近记录",[],["query"])
     offer("memory_forget","按 memory_search 返回的记忆 id 移除一项明确指定的偏好或关注",["id"])
@@ -211,6 +213,17 @@ export function services(
       )
         throw Error("请精简复核目标");
       return { report: await delegate(v.prompt) };
+    }
+    if(c.name==="project_roadmap"){
+      const {read}=await import("./runtime")
+      return roadmap(read<Plan|undefined>(dotsKey(ws,"plan",project?.id),undefined),items,project?.id)
+    }
+    if(c.name==="paper_updates"){
+      const {unreadHits}=await import("./pulse")
+      const query=String(v.query||"").trim().toLowerCase()
+      return read6<Watch>(key6(ws,"radar")).filter(w=>w.project===project?.id).flatMap(w=>unreadHits(w)
+        .filter(h=>!query||(h.title+" "+w.query).toLowerCase().includes(query))
+        .map(h=>({title:h.title,doi:h.doi,pmid:h.pmid,source:h.source,year:h.year}))).slice(0,20)
     }
     if(["history_search","activity_review","memory_search","memory_forget","follow_record"].includes(c.name)){
       const pool=live(items,project?.id).filter(t=>!restricted(t,items))

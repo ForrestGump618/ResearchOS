@@ -1,7 +1,7 @@
 <div align="center">
   <img src="app/icon.svg" alt="Research OS" width="76">
   <h1>Research OS</h1>
-<p><a href="docs/dots-0.9.1.md"><strong>0.9.1 开发版 · DOTS 记忆、主动跟进与后台提醒</strong></a></p>
+<p><a href="docs/dots-0.9.2.md"><strong>0.9.2 开发版 · 季度计划、跨会话跟进与提醒</strong></a></p>
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>

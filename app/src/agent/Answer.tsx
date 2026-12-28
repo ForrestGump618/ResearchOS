@@ -116,6 +116,7 @@ export const Answer = memo(function Answer({ text }: { text: string }) {
 });
 
 export type Exchange = {
+  at92?: number;
   source8?: string;
   rev8?: number;
   sel8?: string;

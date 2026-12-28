@@ -666,7 +666,7 @@ body
   ) {
   --field-surface: var(--edit-active);
   outline: none !important;
-  box-shadow: inset 0 -2px var(--edit-mark) !important;
+  box-shadow: none !important;
 }
 body
   :is(
@@ -689,7 +689,7 @@ body .ros-date-field input[data-date-type] {
   min-height: 36px;
 }
 body .editor :is(.titleField, .writing):focus {
-  box-shadow: inset 0 -2px #7997a8 !important;
+  box-shadow: none !important;
   border-radius: 0 !important;
 }
 body .modal .agentInput,
@@ -703,7 +703,7 @@ body .modal .agentInput:focus-within {
 }
 body .modal .agentInput:focus-within {
   background: var(--edit-active);
-  box-shadow: inset 0 -2px var(--edit-mark);
+  box-shadow: none;
 }
 body .modal .agentInput textarea {
   resize: none;
@@ -725,7 +725,7 @@ body .modal .captureLine:focus-within {
     var(--edit-fill) 52%,
     transparent
   );
-  box-shadow: inset 0 -1px #7b96a661;
+  box-shadow: none;
 }
 body .captureLine textarea[data-command] {
   padding: 5px 0;

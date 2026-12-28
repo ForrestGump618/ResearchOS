@@ -571,7 +571,7 @@ export function Workbench({
       <label className="find8">
         <Search />
         <input
-          placeholder="搜索"
+          placeholder={"筛选"+(tab==="所有项目"?"项目":labels[kind])}
           value={query}
           onChange={(e) => filter(e.target.value)}
         />
@@ -586,9 +586,9 @@ export function Workbench({
           <Rows3 />
         </IconBtn>
       )}
-      <button className="btn primary" onClick={create}>
+      <button className="btn primary localAdd92" onClick={create} title={"新建"+(tab==="模板"?"模板":labels[kind])}>
         <Plus />
-        {tab === "模板" ? "模板" : labels[kind]}
+        <span>{tab === "模板" ? "模板" : labels[kind]}</span>
       </button>
     </div>
   );

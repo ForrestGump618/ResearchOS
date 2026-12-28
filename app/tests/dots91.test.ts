@@ -1,7 +1,7 @@
 import {describe,it,expect} from "vitest"
 import {makeItem,Item} from "../src/model"
-import {review,live,applyStep,packet,scheduleTimes,recall,parsePlan} from "../src/agent/dots"
-import {pendingMemo,dueWatch} from "../src/agent/pulse"
+import {roadmap,duePlan,planStamp,review,live,applyStep,packet,scheduleTimes,recall,parsePlan} from "../src/agent/dots"
+import {mergeWatch,unreadHits,unreadStamp,pendingMemo,dueWatch} from "../src/agent/pulse"
 import {requestedService} from "../src/agent/intent9"
 
 const date="2026-12-28"
@@ -67,5 +67,57 @@ describe("DOTS",()=>{
    expect(requestedService("watch_publications","每天帮我看看有没有新的睡眠研究。")).toBe(true)
    expect(requestedService("watch_publications","帮我找两篇睡眠研究")).toBe(false)
    expect(dueWatch({id:"p",feeds:["PubMed"],daily:true,query:"sleep",hidden:[],hits:[],retryAfter:Date.now()+50000})).toBe(false)
+ })
+})
+
+describe("0.9.2 连续跟进",()=>{
+ const hit=(id:string)=>({id,title:"论文"+id,source:"PubMed",pmid:id,type:"article",via:["PubMed"]})
+ const watch={id:"w",query:"a",feeds:["PubMed"],daily:true,hidden:[],hits:[hit("1"),hit("2")],unseen:0}
+ it("文献刷新按标识去重，先来的旧文献不会挤掉未读项",()=>{
+   const next={...watch,...mergeWatch(watch,[hit("1"),hit("3"),hit("3")])}
+   expect(unreadHits(next).map(x=>x.id)).toEqual(["3"])
+   expect(next.unseen).toBe(1)
+   const other={...next,...mergeWatch(next,[hit("2"),hit("1"),hit("3")])}
+   expect(unreadStamp(next)).toEqual(unreadStamp(other))
+   expect(planStamp([], [watch])).not.toBe(planStamp([],[next]))
+   expect(planStamp([], [watch],"foreign")).toBe(planStamp([],[next],"foreign"))
+ })
+ it("同一天冷却，跨天后重新检查",()=>{
+   const plan={stamp:"a",at:now.getTime(),steps:[],horizon:90,model:"test"}
+   expect(duePlan(plan,"b",90,plan.at+60000)).toBe(false)
+   expect(duePlan(plan,"b",90,plan.at+14400000)).toBe(true)
+   expect(duePlan(plan,"a",90,plan.at+14400000)).toBe(false)
+   expect(duePlan(plan,"a",90,plan.at+86400000)).toBe(true)
+ })
+ it("季度里程碑按周期校验且同批计划避免交叠",()=>{
+   const p=packet(rows,project.id,date)
+   const x={source:p.find(r=>r.item.id===t.id)!.key,date:"2027-02-01",reason:"回访",title:"阶段小结",time:"14:00",endTime:"15:00"}
+   const s=JSON.stringify([x,{...x,title:"核查",time:"14:30"}])
+   expect(()=>parsePlan(s,p,date,30)).toThrow()
+   expect(parsePlan(s,p,date,90).map(t=>t.time)).toEqual(["14:00",undefined])
+ })
+ it("计划回查使用调整后的真实日期，归档时隐藏",()=>{
+   const plan={stamp:"",at:0,model:"test",steps:[{title:t.title,source:t.id,rev:t.rev,date,reason:"",done:event.id}]}
+   expect(roadmap(plan,[project,t,{...event,date:"2027-01-10"}],project.id,date)[0].date).toBe("2027-01-10")
+   expect(roadmap(plan,[{...project,archived:true},t,event],project.id,date)).toEqual([])
+ })
+ it("完成或受限的任务不会按旧建议写入",()=>{
+   const step={source:t.id,rev:1,title:"核对",reason:"",date,time:"14:00",endTime:"15:00"}
+   for(const change of [{status:"done" as const},{restricted:true}])expect(()=>applyStep(step,[project,{...t,...change}],true,now)).toThrow()
+ })
+ it("提醒随日程移动，原时刻撤销",()=>{
+   const next={...event,time:"11:00",endTime:"12:00"}
+   expect(scheduleTimes([project,next],[],now.getTime())).toEqual([Date.parse(date+"T10:45")/1000])
+   expect(scheduleTimes([project,{...next,status:"done"}],[],now.getTime())).toEqual([])
+ })
+ it("已排日程的任务不再提示待安排",()=>{
+   expect(review([project,{...t,date:undefined},{...event,parentId:t.id}],project.id,date).some(x=>x.label==="待安排")).toBe(false)
+ })
+ it("最新更正排在原说法之前，并携带当前记录",()=>{
+   const a={q:"随访编号",text:"MO-308",ids:[t.id],at92:1}
+   const b={...a,q:"随访编号更正",text:"MO-412",at92:2}
+   const hits=recall([{id:"1",turns:[a,b]}],"2","上回的随访编号？",[project,{...t,rev:2}])
+   expect(hits.map(t=>t.answer)).toEqual(["MO-412","MO-308"])
+   expect(hits[0].latest[0].rev).toBe(2)
  })
 })

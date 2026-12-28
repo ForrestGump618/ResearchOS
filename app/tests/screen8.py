@@ -42,6 +42,13 @@ def run(p):
   click('时间线');check('timeline')
   for n in ['文献','任务','日历','数据','写作']:
    nav(n);check(n)
+   field=p.locator(".find8 input:visible").first
+   if field.count():
+    field.focus()
+    p.wait_for_timeout(220)
+    assert field.evaluate("e=>[e,e.parentElement].every(t=>!getComputedStyle(t).boxShadow.includes('inset'))")
+    print('PASS flat search',n)
+    if n=='文献':screen('find92')
    if n=="数据":
     p.locator(".tree8 .ros-trigger").click()
     p.locator(".ros-option").first.wait_for()
@@ -63,6 +70,24 @@ def run(p):
 
   p.locator('.entry8 .line8').first.click();p.locator('.ProseMirror').wait_for()
   click('智能工作台');p.locator('.desk').wait_for();check('assistant')
+  for w in (740,1440):
+   p.set_viewport_size(dict(width=w,height=700 if w==740 else 850))
+   p.wait_for_timeout(320)
+   editor=p.locator('.agentInput').first
+   height=editor.bounding_box()['height']
+   click('参考范围');p.locator('.scopeMenu92').wait_for()
+   screen('scope'+str(w))
+   assert abs(editor.bounding_box()['height']-height)<1
+   rect=p.locator('.scopeMenu92').bounding_box()
+   assert rect['x']>=0 and rect['x']+rect['width']<=w
+   click('只看已引用的资料')
+   assert p.locator('.scope92').inner_text().strip()=='仅引用'
+   click('参考范围');p.locator('.scopeMenu92 button').first.click()
+   click('引用资料');p.locator('.pick92').wait_for()
+   assert abs(editor.bounding_box()['height']-height)<1
+   p.keyboard.press('Escape')
+   p.locator('.pick92').wait_for(state='detached')
+  print('PASS stable scope and reference picker')
   handle=p.locator('.dockAI8 .resize8').first
   handle.hover()
   screen('grip91')

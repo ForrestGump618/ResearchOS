@@ -1,0 +1,101 @@
+/* Keep the conversation steady while choosing context. */
+body .os8 .dockAI8 .agentInput {
+  background:color-mix(in srgb,var(--paper) 80%,var(--weak))!important;
+  border:1px solid color-mix(in srgb,var(--ink) 11%,transparent)!important;
+  border-radius:18px!important;
+  padding:10px 12px 9px;
+  box-shadow:0 3px 14px #34475a09!important;
+  transition:box-shadow .19s,border-color .19s;
+}
+body .os8 .dockAI8 .agentInput:focus-within {
+  border-color:color-mix(in srgb,var(--brand7) 27%,transparent)!important;
+  box-shadow:0 4px 16px #34475a0d,0 0 0 3px #7388990a!important;
+}
+body .os8 .dockAI8 .agentInput textarea {
+  min-height:46px!important; padding:7px 6px 4px!important; display:block;
+  font:inherit;font-size:14px;line-height:1.6;
+}
+body .os8 .agentInput .entryModes81 {margin:0;padding:0;min-height:0;gap:4px}
+body .os8 .agentInput .refs8 {gap:6px;align-items:center}
+body .os8 .agentInput .scope92 {
+  display:inline-flex;gap:5px;align-items:center;padding:4px 8px;
+  font-size:13px;color:var(--muted);background:var(--weak);border-radius:8px
+}
+body .os8 .agentInput .scope92:is(:hover,[aria-expanded=true]) {color:var(--brand7);background:var(--selected7)}
+body .os8 .agentInput .scope92 svg {margin:0}
+body .os8 .agentInput .scope92 svg:last-child {opacity:.65;width:12px!important}
+body .os8 .dockAI8 .composerActions71 .send7 {border-radius:50%!important;width:32px!important;min-width:32px!important;height:32px!important}
+body .os8 .dockAI8 .composerActions71 .send7:disabled {background:var(--weak)!important;color:var(--muted)!important;opacity:1}
+body .os8 .dockAI8 .composerActions71 button.icon svg {width:17px!important;height:17px!important}
+.popover:has(.scopeMenu92),.popover:has(.pick92){border-radius:13px;padding:5px;box-shadow:0 6px 25px #27374516,0 1px 4px #27374508}
+.scopeMenu92 {display:grid;min-width:202px;max-width:min(310px,75vw);max-height:min(350px,45vh);overflow:auto;gap:2px}
+.scopeMenu92 strong {font-size:12px;font-weight:500;color:var(--muted);padding:9px 10px 4px}
+body .scopeMenu92 button {display:flex;align-items:center;gap:9px;font-size:14px;min-height:36px;padding:7px 10px;text-align:left;border-radius:8px;overflow-wrap:anywhere}
+body .scopeMenu92 button:is(:hover,[aria-pressed=true]) {background:var(--weak);color:var(--brand7)}
+.scopeMenu92 svg {width:16px;height:16px;flex:none}
+.scopeMenu92 button[aria-pressed=true] svg:last-child {margin-left:auto}
+body .popover .pick92 {width:min(340px,78vw);max-height:min(310px,42vh);overflow:auto;border:none;margin:0;padding:4px;display:grid;gap:4px}
+body .popover .pick92 button {padding:7px;border-radius:7px;text-align:left;overflow-wrap:anywhere}
+body .popover .pick92 button:hover {background:var(--weak)}
+body .os8 .topbar .searchBtn {width:32px!important;min-width:32px!important;padding:0!important;justify-content:center;gap:0;background:transparent;border:0;box-shadow:none}
+body .os8 .topbar .searchBtn:is(:hover,:focus-visible){background:var(--selected7)}
+body .os8 .topbar .searchBtn :is(kbd,span) {display:none!important}
+html body .shell.os8 .head8 button.btn.localAdd92 {height:32px!important;min-width:32px!important;padding:0 9px!important;background:var(--weak)!important;color:var(--brand7)!important;box-shadow:none!important;border:none!important}
+html body .shell.os8 .head8 button.btn.localAdd92:hover {background:var(--selected7)!important}
+body .os8 .head8 .find8 {height:32px;border:0;box-shadow:none;border-radius:8px;max-width:clamp(100px,19vw,190px)}
+html body .shell.os8.showDock8 .head8 button.btn.localAdd92 span {display:none}
+html body .shell.os8.showDock8 .head8 button.btn.localAdd92 {padding:0!important}
+body .os8 .topbar .addBtn {font-weight:500!important;border-radius:8px!important}
+html body .shell.os8.showDock8 .topbar button.btn.addBtn {background:var(--selected7)!important;color:var(--brand7)!important;}
+html body .shell.os8.showDock8 .topbar button.btn.addBtn:hover {background:color-mix(in srgb,var(--brand7) 16%,var(--paper))!important}
+.dots91 .period92 {display:flex;gap:2px;background:var(--weak);padding:3px;border-radius:9px;margin-right:auto}
+.dots91 .period92 button {font-size:13px;padding:5px 9px;border-radius:7px;color:var(--muted)}
+.dots91 .period92 button[aria-pressed=true] {background:var(--paper);color:var(--brand7);box-shadow:0 1px 4px #23344513}
+.dots91 .changed92 {display:flex;align-items:center;gap:10px;color:var(--brand7);margin:8px 0;font-size:13px;line-height:1.6}
+.dots91 .changed92 svg {flex:none}
+.dots91 .plan91 article {transition:background .18s;animation:rise91 .2s ease-out}
+.dots91 .plan91 article p {line-height:1.6;margin:5px 0 7px}
+.dots91 .plan91 article>strong {font-size:15px}
+.dots91 .plan91 .source91 {min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+html body :is(.os8,.modal,.popover,.scrim) input[type=checkbox][type]:not([role=switch]) {
+  border:1px solid color-mix(in srgb,var(--quiet) 36%,transparent)!important;
+  background:transparent!important;border-radius:5px!important;
+}
+html body :is(.os8,.modal,.popover,.scrim) input[type=checkbox][type]:not([role=switch]):is(:checked,:indeterminate){
+  border-color:transparent!important;background:color-mix(in srgb,var(--brand7) 13%,var(--paper))!important;
+}
+html body :is(.os8,.modal,.popover,.scrim) input[type=checkbox][type]:not([role=switch]):checked::after{
+  border-color:var(--brand7)!important;
+}
+html body :is(.os8,.modal,.popover,.scrim) input[type=checkbox][type]:not([role=switch]):indeterminate::after{
+  background:var(--brand7)!important;
+}
+html body :is(.os8,.modal,.popover,.scrim) input[type=checkbox][type]:not([role=switch]):hover:not(:focus-visible) {
+  border-color:color-mix(in srgb,var(--brand7) 52%,transparent)!important;box-shadow:none!important
+}
+html body :is(.os8,.modal,.popover,.scrim) input[type=checkbox][type][role=switch]::after {box-shadow:none!important}
+html body :is(.os8,.modal,.popover,.scrim) input[type=checkbox][type][role=switch]:checked {background:color-mix(in srgb,var(--brand7) 86%,var(--paper))!important}
+html body :is(.dockAI8,.dots91,.scopeMenu92,.head8,.topbar) button:is(.btn,.icon,.toolsChip71,.scope92):not(:focus-visible) {box-shadow:none!important;border-color:transparent!important}
+html body :is(.dockAI8,.dots91,.head8,.topbar) button:is(.btn,.scope92,.icon,.toolsChip71):not(.primary,.send7,[aria-pressed=true]):not(:hover){background:transparent!important}
+html body :is(.dockAI8,.dots91,.head8,.topbar,.scopeMenu92) button:focus-visible {outline:2px solid color-mix(in srgb,var(--brand7) 60%,transparent)!important;outline-offset:1px}
+html body .dots91 .period92 button[aria-pressed=true] {box-shadow:none;color:var(--brand7);background:var(--selected7)}
+html body .os8 .dockAI8 .agentInput .composerActions71 button.send7 {border-radius:50%!important}
+
+html body .popover .scopeMenu92 button {justify-content:flex-start!important;font-weight:450;width:100%}
+html body .popover .scopeMenu92 button:not([aria-pressed]) svg {margin-left:0}
+html body .popover .scopeMenu92 button:not([aria-pressed]) {color:var(--muted)}
+html body .shell.os8 .head8 .find8:focus-within,body :is(.ros-search,.searchLine):focus-within{
+  background:color-mix(in srgb,var(--brand7) 8%,var(--paper))!important;
+  box-shadow:none!important
+}
+html body :is(.find8,.ros-search,.searchLine,.agentInput) input:not([type=checkbox]):focus {
+  border:0!important;background:transparent!important;box-shadow:none!important
+}
+html body .shell.os8 .dockAI8 .agentInput .entryModes81 {min-height:0;margin:0!important}
+html body .shell.os8 .dockAI8 .agentInput textarea {min-height:42px!important;margin:0!important}
+html body .shell.os8 .agentInput {gap:3px!important}
+html body .shell.os8 .head8 button.btn.localAdd92:hover,html body .shell.os8.showDock8 .topbar button.btn.addBtn:hover{
+  background:color-mix(in srgb,var(--brand7) 14%,var(--paper))!important
+}

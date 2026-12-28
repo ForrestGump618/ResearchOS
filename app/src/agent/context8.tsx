@@ -1,3 +1,4 @@
+import {useFloating,autoUpdate,offset,flip,shift,useDismiss,useInteractions,FloatingPortal,FloatingFocusManager} from "@floating-ui/react"
 import { useEffect, useState } from "react";
 import { Item, dateKey, labels, searchable } from "../model";
 import { Actions, PdfHandoff } from "../types";
@@ -8,7 +9,7 @@ import { skills, ports } from "./runtime";
 import { Select } from "../Select";
 import { Pop, IconBtn } from "../ui";
 import {
-  AtSign,
+  AtSign, Check, ChevronDown, History,
   X,
   Mic,
   Folder,
@@ -45,6 +46,7 @@ export function useContext8(
   const editor = target && editors8.get(target.id);
   useEffect(() => {
     pin([]);
+    set("");
     omit("");
     compare(undefined);
     hide(false);
@@ -172,8 +174,18 @@ export function useContext8(
     filter("");
     change(q.replace(/[/@]$/, ""));
   }
+  const floating=useFloating({
+    open:!!menu,onOpenChange:v=>{if(!v){set("");filter("")}},
+    placement:"top-start",strategy:"fixed",
+    middleware:[offset(7),flip(),shift({padding:10})],whileElementsMounted:autoUpdate,
+  })
+  const dismiss=useDismiss(floating.context)
+  const {getFloatingProps}=useInteractions([dismiss])
   const picker = menu ? (
-    <div className="picker8">
+    <FloatingPortal>
+    <FloatingFocusManager context={floating.context} modal={false} initialFocus={menu==="技能"?0:-1}>
+    <div ref={floating.refs.setFloating} style={floating.floatingStyles} className="popover" {...getFloatingProps()}>
+    <div className="picker8 pick92">
       <div className="bar8">
         <strong>{menu}</strong>
         <span className="spacer" />
@@ -215,48 +227,8 @@ export function useContext8(
               {s.name}
             </button>
           ))
-      ) : (
-        <>
-          <label>
-            <input
-              type="checkbox"
-              checked={only}
-              onChange={(e) => limit(e.target.checked)}
-            />{" "}
-            仅检索当前引用
-          </label>
-          {target && (
-            <button
-              onClick={() =>
-                void history(target.id)
-                  .then((rows) => {
-                    const t = rows
-                      .filter((t) => t.rev < target.rev)
-                      .sort((x, y) => y.rev - x.rev)[0];
-                    if (!t) throw Error("暂无历史版本");
-                    compare(t);
-                    finish();
-                  })
-                  .catch(a.error)
-              }
-            >
-              引用上一版本
-            </button>
-          )}
-          {!!linked.length && (
-            <>
-              <strong>自动关联</strong>
-              {linked.map((t) => (
-                <button key={t.id} onClick={() => a.open(t)}>
-                  {t.title}
-                </button>
-              ))}
-              <button onClick={() => hide(true)}>移除自动关联</button>
-            </>
-          )}
-        </>
-      )}
-    </div>
+      ) : null}
+    </div></div></FloatingFocusManager></FloatingPortal>
   ) : null;
   const speech =
     (window as any).SpeechRecognition ||
@@ -273,7 +245,7 @@ export function useContext8(
   }
   const bar = (
     <>
-      <div className="refs8">
+      <div className="refs8" ref={floating.refs.setReference}>
         {target && chip(target, "当前", detach)}
         {excerpt && (
           <span className="ref8">
@@ -290,16 +262,45 @@ export function useContext8(
         )}
         {previous &&
           chip(previous, "v" + previous.rev, () => compare(undefined))}
-        <button disabled={disabled} onClick={() => set(menu ? "" : "范围")}>
-          <Layers3 />
-          {only
-            ? "仅引用"
-            : linked.length
-              ? "关联 " + linked.length
-              : project
-                ? "项目范围"
-                : "工作区"}
-        </button>
+        {!disabled && <Pop cls="scope92" title="参考范围" button={<><Layers3 />
+          {only?"仅引用":project?"当前项目":"工作区"}<ChevronDown /></>}>
+          {close=><div className="scopeMenu92" role="group" aria-label="参考范围">
+            {[false,true].map(v=><button key={String(v)} aria-pressed={only===v}
+              onClick={()=>{limit(v);close()}}>
+              {v?<AtSign/>:<Layers3/>}{v?"只看已引用的资料":project?"当前项目":"整个工作区"}
+              {only===v&&<Check/>}
+            </button>)}
+          {target && (
+            <button
+              onClick={() =>
+                void history(target.id)
+                  .then((rows) => {
+                    const t = rows
+                      .filter((t) => t.rev < target.rev)
+                      .sort((x, y) => y.rev - x.rev)[0];
+                    if (!t) throw Error("暂无历史版本");
+                    compare(t);
+                    close();
+                  })
+                  .catch(a.error)
+              }
+            >
+              <History/>引用上一版本
+            </button>
+          )}
+          {!!linked.length && (
+            <>
+              <strong>自动关联</strong>
+              {linked.map((t) => (
+                <button key={t.id} onClick={() => {close();a.open(t)}}>
+                  {t.title}
+                </button>
+              ))}
+              <button onClick={() => {hide(true);close()}}>移除自动关联</button>
+            </>
+          )}
+          </div>}
+        </Pop>}
       </div>
       {picker}
     </>

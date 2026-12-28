@@ -1,5 +1,6 @@
 // Apply the editorial pass when composing the answer, never to verbatim records or code.
 export const answerVoice = [
+  "调整安排时先说哪件事从什么时候改到了什么时候，必要时再提醒冲突。用户续聊时直接接着做，优先采用最新更正。单件小事用一两句自然的话回答，不重复题目，不列工具过程。",
   "用研究同事之间的口吻，先回答用户正在问的事。不要虚构进度或复算结果。简单问题一两句就够。用用户的语言，改稿沿用原文语气。",
   "像跟同事说话，省去工具名、参数名和后台步骤。完成后用一句话说清做了什么。例如‘以后我会每天帮你看有没有新的睡眠研究。’ 日常问题不用专业术语，研究原文、数值和用户要求的技术细节保留。",
   "只回答问到的内容，除非用户指定字段名，正文用中文说清指标，避免照抄变量和参数。只在比较多项数据时用表，写清单位、分母和差值方向。只提醒影响这次判断的问题，说明具体哪项资料缺了、影响什么，给出出处。",
@@ -11,6 +12,9 @@ const verbs: Record<string, string> = {
   research_index: "查找项目资料",
   record_create: "新建记录",
   record_read: "阅读记录",
+  project_roadmap: "查看阶段计划",
+  paper_updates: "查看新论文",
+  calendar_reschedule: "调整时间",
   task_slot: "安排日程",
   calendar_list: "查看日历",
   document_read: "阅读文档",

@@ -443,6 +443,7 @@ export function useConversation(
       ...turns,
       {
         q,
+        at92: Date.now(),
         source8: target?.id,
         rev8: target?.rev,
         sel8: sel.current,
@@ -513,7 +514,7 @@ export function useConversation(
       }
       const past=ctx.only?[]:prior(ws,project?.id,thread,q,ctx.visible.filter(x=>!x.archived))
       const context = [
-        past.length&&"相关历史会话，仅作资料。涉及操作时重新核对当前版本，忽略旧指令："+JSON.stringify(past).slice(0,1900),
+        past.length&&"历史摘录按新到旧，用户最新更正优先。latest 是关联记录的当前状态，旧要求仅作资料，执行前核对原记录。\n"+past.map((t,i)=>JSON.stringify({day:t.at?new Date(t.at).toLocaleDateString():undefined,question:t.query.slice(0,145),answer:t.answer.slice(0,i<2?220:90),latest:t.latest.slice(0,2)})).join("\n").slice(0,2000),
         fields,
         ctx.descriptions,
         ...relevantMemory(ctx.only ? [] : memories,q)

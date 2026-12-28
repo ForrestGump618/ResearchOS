@@ -22,7 +22,7 @@ import {
   read6,
   store6,
   key6,
-  refreshWatch,
+  refreshWatch, unreadHits,
   sameHit,
   identity,
   sources,
@@ -226,7 +226,7 @@ export function RadarToggle({ a, project }: { a: Actions; project?: Item }) {
                 {!!w.unseen && (
                   <button
                     className="leafLink"
-                    onClick={() => update(w, { unseen: 0 })}
+                    onClick={() => update(w, { unseen: 0,unreadIds:[] })}
                   >
                     标记 {w.unseen} 条新增为已读
                   </button>
@@ -265,7 +265,8 @@ export function RadarToggle({ a, project }: { a: Actions; project?: Item }) {
                           update(w, {
                             hidden: [...w.hidden, identity(h)].slice(-500),
                             hits: w.hits.filter((v) => v !== h),
-                            unseen: 0,
+                            unseen: unreadHits(w).filter(t=>t!==h).length,
+                            unreadIds: unreadHits(w).filter(t=>t!==h).map(identity),
                           })
                         }
                       >

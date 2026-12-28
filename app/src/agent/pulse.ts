@@ -29,6 +29,7 @@ export type Watch = {
   hits: Hit[];
   hidden: string[];
   unseen?: number;
+  unreadIds?: string[];
 };
 export type Memo = {
   id: string;
@@ -179,20 +180,27 @@ export async function scan(w: Watch, p?: Item, request: typeof call = call) {
     statuses.push(name + " · " + rows.length + " 条，新增 " + news.length);
     fresh.push(...rows.map((t) => ({ ...t, via: [name] })));
   });
-  const hits = mergeHits(w.hits, fresh).filter(
-    (h) => !w.hidden.includes(identity(h)),
-  );
   return {
     ...w,
     version,
     checked: outcomes.some(o=>o.status==="fulfilled")?new Date().toISOString():w.checked,
     retryAfter:outcomes.some(o=>o.status==="rejected")?Date.now()+3600000:undefined,
     state: statuses,
-    hits,
-    unseen:
-      (w.unseen || 0) +
-      hits.filter((t) => !w.hits.some((h) => sameHit(t, h))).length,
+    ...mergeWatch(w,fresh),
   };
+}
+export function unreadHits(w:Watch){
+  const keys=new Set(w.unreadIds)
+  return w.unreadIds?w.hits.filter(t=>keys.has(identity(t))):w.hits.slice(0,w.unseen||0)
+}
+export function mergeWatch(w:Watch,fresh:Hit[]){
+  const hits=mergeHits(w.hits,fresh).filter(t=>!w.hidden.includes(identity(t)))
+  const previous=unreadHits(w)
+  const unreadIds=hits.filter(t=>!w.hits.some(h=>sameHit(t,h))||previous.some(h=>sameHit(t,h))).map(identity)
+  return {hits,unreadIds,unseen:unreadIds.length}
+}
+export function unreadStamp(w:Watch){
+  return unreadHits(w).map(identity).sort().join("|")
 }
 export async function refreshWatch(ws: string, w: Watch, p?: Item) {
   const k = key6(ws, "radar");

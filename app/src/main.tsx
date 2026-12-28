@@ -833,7 +833,7 @@ function App() {
             </button>
           )}
           <button
-            className="searchBtn"
+            className="searchBtn" title={isMac?"全局搜索 ⌘ K":"全局搜索 Ctrl K"}
             aria-label="全局搜索"
             onClick={() => dialog("search")}
           >
@@ -866,8 +866,8 @@ function App() {
           >
             <Orbit />
           </IconBtn>
-          <button className="btn primary addBtn" onClick={add}>
-            <Plus /> 新建
+          <button className="btn primary addBtn" aria-label="新建" title="新建" onClick={add}>
+            <Plus /> <span>新建</span>
           </button>
           {!dock && <WindowButtons />}
         </div>
@@ -1250,3 +1250,4 @@ import "./buttons81.css";
 import "./studio9.css";
 import {Notice} from "./agent/DotsPanel"
 import "./dots91.css"
+import "./dots92.css"

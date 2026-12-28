@@ -38,7 +38,7 @@ def main(p):
  }""",["ros.six."+ws+".memory",now.strftime("%Y-%m-%d"),now.strftime("%H:%M")])
  p.locator('.clock91').filter(has_text='1 个时刻').wait_for()
  print('PASS queued',p.locator('.clock91').inner_text())
- p.screenshot(path=root.parent/"qa91/clock.png")
+ p.screenshot(path=root.parent/"qa92/clock.png")
  p.keyboard.press('Escape')
  p.wait_for_timeout(300)
  assert main_visible()
