@@ -1,0 +1,34 @@
+# Dependencies and generated bundles
+node_modules/
+dist/
+target/
+src-tauri/gen/
+coverage/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local settings, credentials and workspaces
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+*.pem
+*.sqlite*
+.test-home/
+.researchos/
+ResearchOS.json
+*.rosplan.json
+Workspace/
+Profile/
+qa/
+qa7/
+outputs/
+playwright-report/
+test-results/

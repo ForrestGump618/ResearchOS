@@ -1,0 +1,165 @@
+.ros-select {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--ink, #1b1b1b);
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+}
+.ros-select .ros-trigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 33px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  color: inherit;
+  text-align: left;
+}
+.ros-select .ros-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+  color: inherit;
+}
+.ros-trigger > svg {
+  flex: none;
+  color: #686868;
+  transition: transform 0.13s;
+}
+.ros-trigger[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.ros-trigger[aria-disabled="true"] {
+  opacity: 0.52;
+  cursor: default;
+}
+.ros-trigger:focus-visible {
+  outline: 2px solid #232323;
+  outline-offset: 2px;
+}
+.ros-select:has(.ros-trigger[aria-expanded="true"]) {
+  border-color: #bcbcbc;
+}
+.ros-select:is(.statusSelect, .projectChoice, .ev-stance) .ros-trigger {
+  min-height: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.ros-select.ev-stance {
+  border-radius: 20px;
+  padding: 5px 9px;
+}
+.dl-settings .ros-select,
+.pl-panel .ros-select,
+.ev-panel .ros-select:not(.ev-stance) {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 400;
+}
+.pl-dep .ros-select {
+  width: auto;
+  max-width: 45%;
+}
+.ros-menu {
+  box-sizing: border-box;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  background: #ffffff;
+  color: #202020;
+  border: 1px solid #e7e7e7;
+  border-radius: 14px;
+  box-shadow:
+    0 10px 38px #14141425,
+    0 2px 7px #1b1b1b0c;
+  font-size: 14px;
+  line-height: 1.4;
+  isolation: isolate;
+  user-select: none;
+  overflow: hidden;
+  max-height: 376px;
+  max-width: min(390px, 96vw);
+}
+.ros-menu .ros-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-width: thin;
+  outline: none;
+  padding: 0;
+  background: white;
+}
+.ros-option,
+.ros-empty,
+.ros-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  gap: 14px;
+  border-radius: 9px;
+  min-height: 35px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ros-option {
+  cursor: pointer;
+}
+.ros-option > :is(svg) {
+  flex: none;
+}
+.ros-option[aria-selected="true"] {
+  color: #101010;
+  font-weight: 600;
+}
+.ros-option[data-active="true"] {
+  background: #eeeeee;
+}
+.ros-option[aria-disabled="true"],
+.ros-empty,
+.ros-group {
+  cursor: default;
+  color: #7a7a7a;
+}
+.ros-group {
+  font-size: 12px;
+  padding-bottom: 2px;
+}
+.ros-find {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px 6px;
+  border-bottom: 1px solid #ececec;
+  margin-bottom: 2px;
+  flex: none;
+}
+.ros-find svg {
+  color: #747474;
+  flex: none;
+}
+.ros-menu .ros-find input:not([type="checkbox"]) {
+  padding: 4px;
+  background: transparent;
+  font: inherit;
+  border: 0;
+  min-width: 0;
+  width: 100%;
+  height: 30px;
+  outline: none;
+  box-shadow: none;
+}
+

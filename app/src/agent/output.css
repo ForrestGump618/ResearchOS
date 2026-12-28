@@ -1,0 +1,746 @@
+body .modal.leafAgent .ra-inner {
+  scroll-padding-block: 16px 136px;
+  overscroll-behavior: contain;
+}
+body
+  .modal.leafAgent
+  :is(
+    .desk,
+    .chatThread,
+    .turn,
+    .agentInput,
+    .leafReview,
+    .answer7,
+    .working7,
+    .streaming7
+  ) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+body .modal.leafAgent .chatThread {
+  gap: 20px;
+}
+body .modal.leafAgent .deskTabs {
+  padding: 0 1px 8px;
+  border-bottom: 1px solid var(--divider);
+}
+body .modal.leafAgent .entry7 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: auto;
+  max-width: 400px;
+  padding: 24px 0;
+  color: var(--brand7);
+}
+.entry7 h3 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.entry7 > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.entry7 > div > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--nav7);
+}
+.entry7 > div > button svg,
+.chipJump7 svg {
+  color: var(--brand7);
+}
+.entry7 > div > button:hover {
+  background: var(--selected7);
+}
+body .modal.leafAgent .agentInput {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 70%, var(--selected7));
+  border: 1px solid var(--divider);
+  padding: 12px 14px;
+  box-shadow: 0 5px 20px #233d4c0b;
+}
+body .modal.leafAgent .agentInput:focus-within {
+  border-color: color-mix(in srgb, var(--brand7) 40%, transparent);
+  background: var(--paper);
+  box-shadow: 0 4px 18px #2849670f;
+}
+body .modal.leafAgent .agentInput textarea {
+  display: block;
+  line-height: 1.65;
+  padding: 5px 4px !important;
+  font-size: 15px;
+  min-height: 52px;
+  max-height: 164px;
+  overflow-y: auto;
+  resize: none;
+  color: var(--body7);
+}
+body .modal.leafAgent .agentInput > .row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+body .modal.leafAgent .agentInput .ros-trigger {
+  max-width: 150px;
+}
+body .modal.leafAgent .agentInput .send7 {
+  border-radius: 10px;
+  min-width: 34px;
+}
+body .modal.leafAgent .turn,
+body .working7 {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+body .modal.leafAgent .working7 {
+  padding: 0;
+  display: block;
+  border: none;
+}
+body .scrim .modal.ra-assistant.leafAgent {
+  width: min(clamp(740px, 55vw, 900px), calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+}
+.userMessages71 {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  margin: 0 0 10px;
+  min-width: 0;
+}
+.userMessages71 > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(calc(100% - 44px), 82%);
+}
+.userMessages71 > div > span {
+  max-width: 100%;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--selected7);
+  color: var(--body7);
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 450;
+  padding: 9px 14px;
+  border-radius: 12px 4px 12px 12px;
+  box-sizing: border-box;
+}
+.userMessages71 .avatar71 {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 0 32px;
+  height: 32px;
+  margin-top: 2px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #515363, #1f202f);
+  color: #fff;
+}
+.avatar71 img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+}
+body .desk .agentInput .stop71 {
+  background: var(--selected7);
+  color: var(--brand7);
+  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+}
+body .desk .agentInput .stop71:hover {
+  color: #884f4f;
+  background: #bc74741a;
+}
+@media (max-width: 780px) {
+  body .scrim .modal.ra-assistant.leafAgent .ra-inner {
+    padding-inline: 6px;
+  }
+}
+body .modal.leafAgent .desk .answer7 {
+  white-space: normal;
+  user-select: text;
+  max-height: none;
+  overflow: visible;
+  line-height: 1.7;
+  color: var(--body7);
+  padding: 10px 1px 0;
+  font-size: 15px;
+}
+body .modal.leafAgent .answer7 :is(p, li, ul, ol, blockquote) {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+body .modal.leafAgent .answer7 p {
+  margin: 6px 0;
+}
+body .modal.leafAgent .answer7 :is(h1, h2, h3, h4) {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 15px 0 7px;
+}
+.answer7 :is(ol, ul) {
+  padding-left: 1.4em;
+}
+.answer7 li::marker {
+  color: var(--brand7);
+}
+.answer7 strong {
+  font-weight: 630;
+  color: var(--brand7);
+}
+.answer7 blockquote {
+  border-left: 3px solid #83a5b8;
+  padding-left: 13px;
+  margin: 12px 0;
+}
+.answer7 code {
+  font:
+    13px/1.65 ui-monospace,
+    Consolas,
+    monospace;
+  color: var(--brand7);
+  border-radius: 4px;
+  padding: 1px 4px;
+  background: var(--weak);
+}
+body .answer7 pre {
+  background: var(--weak);
+  border-radius: 9px;
+  padding: 12px;
+  overflow: auto;
+  white-space: pre-wrap;
+  max-height: 350px;
+}
+.answer7 .outTable7 {
+  position: relative;
+  padding: 0 32px 0 0;
+  max-width: 100%;
+  margin: 14px 0;
+  min-width: 0;
+}
+body .answer7 .outTable7 table {
+  display: table;
+  min-width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+body .answer7 .outTable7 :is(td, th) {
+  padding: 9px 12px;
+  text-align: left;
+  white-space: normal;
+  min-width: 74px;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--divider);
+}
+body .answer7 .outTable7 th {
+  background: var(--weak);
+  font-weight: 600;
+  color: var(--brand7);
+}
+.outTable7 tr:hover {
+  background: var(--weak);
+}
+body .modal .outTable7 .copyAction7 {
+  position: absolute;
+  top: 2px;
+  right: 0;
+}
+body .modal .replyFoot7 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 7px 0 0;
+  flex-wrap: wrap;
+}
+body .modal .replyFoot7 .icon,
+body .modal .outTable7 .icon {
+  width: 28px;
+  height: 29px;
+  color: var(--quiet);
+  border-radius: 7px;
+}
+body .modal .replyFoot7 .icon:hover,
+body .modal .outTable7 .icon:hover {
+  background: var(--weak);
+}
+body .modal .replyFoot7 .chipJump7 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 68%;
+  border-radius: 7px;
+  padding: 6px 10px;
+  color: var(--brand7);
+  background: var(--selected7);
+  font-size: 13px;
+}
+body .modal .replyFoot7 .chipJump7 svg {
+  flex-shrink: 0;
+}
+body .modal .icon.copied7 {
+  color: #428772;
+}
+body .modal.leafAgent .trail7 {
+  padding: 15px 1px;
+}
+body .modal.leafAgent .trail7 span:before {
+  background: #61899c;
+}
+@keyframes orbitAppear7 {
+  from {
+    opacity: 0.1;
+    transform: rotate(-35deg) scale(0.86);
+  }
+}
+@keyframes ink7 {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+:root:not([data-still="true"]) .entry7 .orbit7 {
+  animation: orbitAppear7 var(--duration-slow) var(--ease-smooth-out);
+}
+:root:not([data-still="true"]) .entry7 > div > button {
+  animation: rise7 var(--duration-fast) var(--ease-smooth-out) backwards;
+  transition:
+    background-color var(--duration-quick) ease,
+    scale var(--duration-quick) var(--ease-smooth-out);
+}
+:root:not([data-still="true"]) .entry7 > div > button:nth-child(even) {
+  animation-delay: 40ms;
+}
+:root:not([data-still="true"]) .entry7 > div > button:active {
+  scale: 0.97;
+}
+:root:not([data-still="true"]) :is(.chipJump7, .outTable7, .replyFoot7) {
+  animation: stateIn7 var(--duration-fast) var(--ease-smooth-out);
+}
+:root:not([data-still="true"]) .copyAction7 svg {
+  animation: checkIn7 var(--duration-fast) var(--ease-smooth-out);
+}
+:root:not([data-still="true"]) .streaming7 .answer7 > p:last-child:after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  margin-left: 5px;
+  background: var(--brand7);
+  animation: ink7 1.2s linear infinite;
+}
+body .shell .library .resources7 .listTop .localSearch {
+  min-width: 140px;
+}
+@container workspace (max-width:959px) {
+  body .shell .library .resources7 .listTop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 10px;
+  }
+  body .shell .library .resources7 .listTop .localSearch {
+    flex-shrink: 0;
+  }
+  body .shell .library[data-tab="文献"] .listTop .localSearch {
+    order: 1;
+    flex: 1 0 100%;
+    max-width: none;
+    width: 100%;
+  }
+  body .shell .library .rowTabs.switch {
+    min-width: max-content;
+  }
+}
+
+/* Reserve the composer height in layout. Only the messages scroll. */
+body .modal.leafAgent .ra-inner:has(.chatThread) {
+  min-height: 0;
+  overflow: hidden;
+  max-height: none;
+}
+body .modal.leafAgent .ra-inner .desk:has(.chatThread) {
+  min-height: 0;
+  max-height: 100%;
+  flex: 1 1 0;
+  gap: 10px;
+}
+body .modal.leafAgent .desk .chatThread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  justify-content: flex-start;
+  overscroll-behavior: contain;
+  padding: 4px 8px 6px 0;
+}
+body .modal.leafAgent .chatThread > * {
+  flex-shrink: 0;
+}
+body .modal.leafAgent .chatThread > :first-child {
+  margin-top: auto;
+}
+body .modal.leafAgent .desk:has(.chatThread) .agentInput {
+  position: relative;
+  bottom: auto;
+  flex: none;
+}
+body .modal.leafAgent .replyFoot7 {
+  padding-top: 5px;
+  min-height: 36px;
+}
+@media (max-height: 700px) {
+  body .modal.leafAgent .ra-inner {
+    padding: 6px 21px 16px;
+  }
+  body .modal.leafAgent .agentInput {
+    padding: 8px 11px;
+  }
+  body .modal.leafAgent .agentInput textarea {
+    max-height: 102px;
+  }
+  body .modal.leafAgent .deskTabs {
+    padding-bottom: 3px;
+  }
+  body .modal.leafAgent .chatThread {
+    gap: 10px;
+  }
+}
+
+.effort71,
+.effort71 > div,
+.steps71 summary,
+.intake71 summary,
+.intake71 > div button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.effort71 {
+  justify-content: space-between;
+  font-size: 14px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.effort71 > div {
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--soft7, #eff2f5);
+}
+.effort71 button {
+  color: inherit;
+  font-size: 13px;
+  border-radius: 8px;
+  min-width: 48px;
+  padding: 6px 12px;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+.effort71 button[aria-pressed="true"] {
+  background: #fff;
+  color: #305268;
+  box-shadow: 0 1px 4px #19314018;
+  font-weight: 600;
+}
+.steps71,
+.intake71 {
+  color: var(--muted7, #637581);
+  font-size: 13px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+.steps71 summary,
+.intake71 summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 32px;
+  gap: 6px;
+}
+.steps71 summary::-webkit-details-marker,
+.intake71 summary::-webkit-details-marker {
+  display: none;
+}
+.steps71 summary > svg {
+  transition: transform 0.18s;
+}
+.steps71[open] summary > svg {
+  transform: rotate(90deg);
+}
+.steps71 ol {
+  padding-left: 26px;
+  line-height: 1.8;
+  margin: 6px 0;
+}
+.steps71 small,
+.intake71 small {
+  font-size: 12px;
+  color: inherit;
+  white-space: nowrap;
+}
+.intake71 {
+  margin: 0 0 5px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #7797ab10;
+}
+.intake71 summary span,
+.intake71 button span {
+  flex: 1;
+  text-align: left;
+}
+.intake71 > div {
+  max-height: min(150px, 19vh);
+  overflow: auto;
+  padding-bottom: 4px;
+}
+.intake71 > div button {
+  width: 100%;
+  padding: 5px 2px;
+  color: inherit;
+}
+body .modal.leafAgent .desk .steps71 .answer7 {
+  font-size: 14px;
+  color: inherit;
+  padding: 0 14px;
+}
+body .modal.leafAgent .desk .agentInput .ros-trigger {
+  max-width: 122px;
+  font-size: 13px;
+}
+body .modal.leafAgent .desk .agentInput label.icon {
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+}
+
+.shelfLocal71 {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.shelfLocal71 details {
+  flex: 1 1 190px;
+}
+.shelfLocal71 details input {
+  min-width: 0;
+  width: 100%;
+}
+.shelfLocal71 .btn {
+  font-size: 13px;
+  min-height: 32px;
+}
+.shelfLocal71 .bound {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.interject71 {
+  animation: rise7 0.15s ease-out;
+}
+.interjectStatus71 {
+  color: var(--muted);
+  padding: 0 4px;
+  font-size: 13px;
+}
+
+body .modal.leafAgent .desk .agentInput {
+  background: color-mix(in srgb, var(--paper) 94%, #c4bba9);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 23px;
+  padding: 10px 11px 9px;
+  box-shadow:
+    0 3px 12px #24241a08,
+    0 1px 2px #24241a04;
+  transition:
+    box-shadow 0.18s,
+    border-color 0.18s;
+}
+body .modal.leafAgent .desk .agentInput:focus-within {
+  border-color: color-mix(in srgb, var(--brand7) 23%, transparent);
+  box-shadow: 0 4px 16px #24241a0d;
+}
+body .modal.leafAgent .desk .agentInput textarea {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 5px 7px !important;
+  outline-offset: 0;
+}
+body .leafAgent .desk .agentInput .composerActions71 {
+  gap: 4px;
+  align-items: center;
+  flex-wrap: nowrap;
+  margin: 6px 0 0;
+  min-height: 36px;
+}
+.composerActions71 .spacer {
+  flex: 1 1 0;
+}
+body .leafAgent .composerActions71 .composerPlus71 {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--body7);
+  transition: transform 0.16s;
+}
+body .leafAgent .composerActions71 .composerPlus71[aria-expanded="true"] {
+  transform: rotate(45deg);
+  background: #84807718;
+}
+body .leafAgent .composerActions71 .toolsChip71 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  border-radius: 18px;
+  background: #85817612;
+  color: var(--muted);
+  height: 32px;
+  padding: 0 11px;
+  font-size: 14px;
+}
+body
+  .leafAgent
+  .composerActions71
+  .toolsChip71:is(:hover, [aria-pressed="true"]) {
+  background: #85817624;
+  color: var(--body7);
+}
+.composerModel71 {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0;
+  margin-right: 7px;
+}
+body .modal.leafAgent .desk .agentInput .composerModel71 .ros-trigger {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--body7);
+  height: 32px;
+  padding: 0 5px;
+  gap: 3px;
+  border-radius: 9px;
+  max-width: min(34vw, 235px);
+  min-width: 0;
+}
+body
+  .modal.leafAgent
+  .desk
+  .agentInput
+  .composerModel71
+  .ros-trigger[aria-label="本次推理等级"] {
+  flex: none;
+  color: var(--muted);
+  padding-left: 1px;
+}
+.composerModel71 .ros-trigger[aria-label="当前模型"] svg {
+  display: none;
+}
+body
+  .modal.leafAgent
+  .desk
+  .agentInput
+  .composerModel71
+  .ros-trigger:is(:hover, [aria-expanded="true"]) {
+  background: #85817616 !important;
+}
+body .leafAgent .desk .agentInput .composerActions71 :is(.send7, .stop71) {
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-width: 36px;
+  width: 36px;
+  height: 36px;
+  box-shadow: none;
+  transition:
+    transform 0.14s,
+    opacity 0.16s;
+}
+body .leafAgent .desk .agentInput .composerActions71 .send7 {
+  background: #2e312e !important;
+  color: #fff;
+}
+body .leafAgent .desk .agentInput .composerActions71 .send7:disabled {
+  opacity: 0.46;
+}
+body .leafAgent .desk .agentInput .composerActions71 .send7:active {
+  transform: scale(0.94);
+}
+body .leafAgent .desk .agentInput .composerActions71 .send7.plan71 {
+  display: flex;
+  width: auto;
+  border-radius: 19px;
+  padding-inline: 12px;
+}
+body .popover .composerMenu71 {
+  display: grid;
+  min-width: 198px;
+  padding: 5px;
+}
+body .popover .composerMenu71 > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 37px;
+  padding: 7px 11px;
+  text-align: left;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.composerMenu71 button:hover {
+  background: var(--selected7);
+}
+
+body .modal.leafAgent .desk .agentInput .composerModel71 .ros-select {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  max-width: min(34vw, 235px);
+}
+body .composerModel71 .ros-select:has([aria-label="本次推理等级"]) {
+  flex-shrink: 0;
+}
+body .popover .leafMenu.composerMenu71 {
+  grid-template-columns: 1fr;
+  min-width: 198px;
+  gap: 1px;
+}

@@ -1,0 +1,494 @@
+import { Breakdown, category } from "./Signals";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import {
+  Radar,
+  RefreshCw,
+  BellRing,
+  Trash2,
+  BookmarkCheck,
+  EyeOff,
+} from "lucide-react";
+import { Actions } from "./types";
+import { Item, makeItem, dateKey } from "./model";
+import { Modal, Head, IconBtn } from "./ui";
+import { DateInput } from "./DateInput";
+import {
+  Memo,
+  Watch,
+  Hit,
+  read6,
+  store6,
+  key6,
+  refreshWatch,
+  sameHit,
+  identity,
+  sources,
+  dueWatch,
+  remember,
+  pendingMemo,brief,withoutLegacy,
+} from "./agent/pulse";
+const msg = (e: any) => toast.error(String(e).replace(/^Error: /, ""));
+function useRows<T>(key: string) {
+  const [, render] = useState(0);
+  useEffect(() => {
+    const tick = () => render((n) => n + 1);
+    window.addEventListener("ros-pulse", tick);
+    return () => window.removeEventListener("ros-pulse", tick);
+  }, []);
+  return read6<T>(key);
+}
+export function RadarToggle({ a, project }: { a: Actions; project?: Item }) {
+  const [filters, filter] = useState<Record<string, string>>({});
+  const [open, set] = useState(false),
+    [q, edit] = useState(""),
+    [daily, repeat] = useState(false),
+    [feeds, pick] = useState(["PubMed"]),
+    [busy, setBusy] = useState("");
+  const key = key6(a.ws, "radar"),
+    all = useRows<Watch>(key),
+    list = all.filter((w) => w.project === project?.id);
+  const locked =
+    project?.restricted || localStorage.getItem("research.localOnly") === "1";
+  function update(w: Watch, v?: Partial<Watch>) {
+    store6(
+      key,
+      read6<Watch>(key).flatMap((t) =>
+        t.id !== w.id ? [t] : v ? [{ ...t, ...v }] : [],
+      ),
+    );
+  }
+  async function run(w?: Watch) {
+    if (!a.ws || busy || locked) return;
+    try {
+      if (!w) {
+        if (!q.trim() || !feeds.length || all.length >= 12)
+          throw Error("请填写关键词并选择来源，最多保存 12 组追踪");
+        if (
+          list.some(
+            (t) => t.query === q.trim() && t.feeds.join() === feeds.join(),
+          )
+        )
+          throw Error("已有相同追踪，请直接刷新");
+        w = {
+          query: q.trim(),
+          feeds,
+          project: project?.id,
+          daily,
+          id: crypto.randomUUID(),
+          hits: [],
+          hidden: [],
+        };
+        store6(key, [w, ...all]);
+        edit("");
+      }
+      setBusy(w.id);
+      if (!(await refreshWatch(a.ws, w, project)))
+        throw Error("已有检索在运行，稍后可再次刷新");
+    } catch (e) {
+      msg(e);
+    } finally {
+      setBusy("");
+    }
+  }
+  function known(hit:Hit){return a.items.find(t=>t.projectId===project?.id&&["reference","note"].includes(t.kind)&&sameHit(hit,t as any))}
+  function collect(hit: Hit, w: Watch) {
+    const paper = !["news", "repository", "trial"].includes(hit.type);
+    const saved = a.items.find(
+      (t) =>
+        t.projectId === project?.id &&
+        t.kind === (paper ? "reference" : "note") &&
+        sameHit(hit, t as any),
+    );
+    set(false);
+    if (saved) return a.open(saved);
+    const url =
+      hit.url ||
+      "https://europepmc.org/article/" +
+        encodeURIComponent(hit.source) +
+        "/" +
+        encodeURIComponent(hit.id);
+    a.edit({
+      ...makeItem(paper ? "reference" : "note", hit.title, project?.id),
+      body: [
+        hit.journal,
+        hit.year || hit.date,
+        hit.type,
+        hit.via.join(" / "),
+        hit.origin,
+        url,
+        paper ? "题录待核对" : "信息线索，未作为论文证据",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+      doi: hit.doi || undefined,
+      pmid: hit.pmid || undefined,
+      url,
+      publicQuery: w.query,
+      checkedAt: w.checked,
+      radar: hit.via,
+      scope: "unknown",
+      publication: "unknown",
+      tags: [hit.type === "preprint" ? "预印本" : "雷达收录"],
+    });
+  }
+  return (
+    <>
+      <button className="btn" onClick={() => set(true)}>
+        <Radar />
+        文献雷达
+      </button>
+      {open && (
+        <Modal
+          label="文献雷达"
+          cls="panel6 column leafAgent"
+          onClose={() => set(false)}
+        >
+          <Head title="文献雷达" onClose={() => set(false)} />
+          <div className="scroll grow inner6">
+            <div className="box6">
+              <input
+                aria-label="追踪关键词"
+                placeholder="研究关键词，如 AI imaging"
+                maxLength={300}
+                value={q}
+                onChange={(e) => edit(e.target.value)}
+              />
+              <div className="bar6">
+                {sources.map((t) => (
+                  <button
+                    aria-pressed={feeds.includes(t)}
+                    key={t}
+                    onClick={() =>
+                      pick(
+                        feeds.includes(t)
+                          ? feeds.filter((f) => f !== t)
+                          : [...feeds, t],
+                      )
+                    }
+                  >
+                    {t}
+                  </button>
+                ))}
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={daily}
+                    onChange={(e) => repeat(e.target.checked)}
+                  />
+                  每日追踪
+                </label>
+              </div>
+              <small>
+                {locked
+                  ? "当前设置限制联网"
+                  : ""}
+              </small>
+              <div className="bar6">
+                <button
+                  disabled={!!busy || locked || !q.trim() || !feeds.length}
+                  className="btn primary"
+                  onClick={() => run()}
+                >
+                  添加追踪
+                </button>
+              </div>
+            </div>
+            {list.map((w) => (
+              <section key={w.id} className="group6">
+                <div className="bar6">
+                  <b className="grow">{w.query}</b>
+                  <button
+                    onClick={() => update(w, { daily: !w.daily })}
+                    disabled={!w.feeds.length||(locked && !w.daily)}
+                  >
+                    {!w.feeds.length?"历史记录":w.daily ? "暂停追踪" : "开启每日追踪"}
+                  </button>
+                  <IconBtn
+                    title="刷新追踪"
+                    disabled={!!busy||locked||!w.feeds.length}
+                    onClick={() => {if(w.feeds.length)void run(w)}}
+                  >
+                    <RefreshCw />
+                  </IconBtn>
+                  <IconBtn title="移除追踪" onClick={() => update(w)}>
+                    <Trash2 />
+                  </IconBtn>
+                </div>
+                <small>
+                  {w.checked
+                    ? new Date(w.checked).toLocaleString()
+                    : "尚未完成"}
+                  　{busy === w.id ? "检索中…" : w.daily ? "每日追踪" : ""}
+                </small>
+                {!!w.unseen && (
+                  <button
+                    className="leafLink"
+                    onClick={() => update(w, { unseen: 0 })}
+                  >
+                    标记 {w.unseen} 条新增为已读
+                  </button>
+                )}
+                <Breakdown
+                  w={w}
+                  choose={(v) => filter({ ...filters, [w.id]: v })}
+                />
+                {w.hits
+                  .filter(
+                    (h) => !filters[w.id] || category(h) === filters[w.id],
+                  )
+                  .map((h) => (
+                    <div key={identity(h)} className="bar6 result6">
+                      <div className="grow">
+                        {h.title}<small>{[h.pmid&&"PMID "+h.pmid,h.doi].filter(Boolean).join(" · ")}</small>{(h as any).abstract&&<details><summary>摘要</summary>{(h as any).abstract}</details>}
+                        <small>
+                          {[
+                            category(h),
+                            h.origin || h.journal,
+                            h.via.join(" · "),
+                            h.date?.slice(0, 10) || h.year,
+                          ]
+                            .filter(Boolean)
+                            .join("　")}
+                        </small>
+                      </div>
+                      <button onClick={() => collect(h, w)}>
+                        {known(h)?"查看已收录":["news", "repository", "trial"].includes(h.type)
+                          ? "存线索"
+                          : "收录"}
+                      </button>
+                      <IconBtn
+                        title="忽略此条"
+                        onClick={() =>
+                          update(w, {
+                            hidden: [...w.hidden, identity(h)].slice(-500),
+                            hits: w.hits.filter((v) => v !== h),
+                            unseen: 0,
+                          })
+                        }
+                      >
+                        <EyeOff />
+                      </IconBtn>
+                    </div>
+                  ))}
+              </section>
+            ))}
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+export function Companion({ a, project }: { a: Actions; project?: Item }) {
+  const [open, set] = useState(false),
+    [q, edit] = useState(""),
+    [day, date] = useState(""),
+    [now, tick] = useState(dateKey());
+  const key = key6(a.ws, "memory"),
+    all = useRows<Memo>(key),
+    rows = all.filter((m) => m.project === project?.id);
+  const feeds = useRows<Watch>(key6(a.ws, "radar"));
+  const snapshot = a.items;
+  const {due,agenda,papers}=brief(snapshot,project?.id,now)
+  const updates=feeds.filter(t=>t.project===project?.id).reduce((n,w)=>n+(w.unseen||0),0)
+  useEffect(()=>{
+    const k=key6(a.ws,"radar"),data=read6<Watch>(k)
+    if(data.some(w=>w.feeds.includes("AI4S")))store6(k,data.map(withoutLegacy))
+  },[a.ws])
+  const count =
+    rows.filter((m) => pendingMemo(m, a.items, now)).length +
+    feeds.filter((t) => t.project === project?.id && t.unseen).length;
+  useEffect(() => {
+    const active = rows.filter((m) => pendingMemo(m, snapshot, now));
+    const ids = active.map(
+      (m) =>
+        m.id +
+        "-" +
+        (snapshot.find((t) => t.id === m.target)?.rev || m.day || 0),
+    );
+    const shown = key6(a.ws, "shown." + (project?.id || "all"));
+    if (ids.some((id) => !read6<string>(shown).includes(id)) && !open) {
+      toast(active.length + " 条关注有更新", {
+        action: { label: "查看", onClick: () => set(true) },
+      });
+    }
+    localStorage.setItem(shown, JSON.stringify(ids));
+  }, [a.ws, project?.id, now, count, snapshot, open]);
+  useEffect(() => {
+    const run = () => {
+      tick(dateKey());
+      if (!a.ws || localStorage.getItem("research.localOnly") === "1") return;
+      const watches = read6<Watch>(key6(a.ws, "radar"));
+      for (const t of watches.filter(dueWatch)) {
+        const p = a.projects.find((p) => p.id === t.project);
+        if (t.project && (!p || p.restricted || p.archived)) continue;
+        void refreshWatch(a.ws, t, p).catch(msg);
+        break;
+      }
+    };
+    const timer = setInterval(run, 60000);
+    const soon = setTimeout(run, 1500);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(soon);
+    };
+  }, [a.ws, now, a.projects.map((p) => p.id + p.rev).join(",")]);
+  function update(m: Memo, v?: Partial<Memo>) {
+    store6(
+      key,
+      read6<Memo>(key).flatMap((t) =>
+        m.id !== t.id ? [t] : v ? [{ ...t, ...v }] : [],
+      ),
+    );
+  }
+  return (
+    <>
+      <IconBtn
+        title="记忆与关注"
+        className="agentLaunch pulse6"
+        onClick={() => set(true)}
+      >
+        {count ? <BellRing /> : <BookmarkCheck />}
+        {!!count && <i />}
+      </IconBtn>
+      {open && (
+        <Modal
+          label="记忆与关注"
+          cls="panel6 column leafAgent"
+          onClose={() => set(false)}
+        >
+          <Head title="记忆与关注" onClose={() => set(false)} />
+          <div className="inner6 scroll grow">
+            {(due.length+agenda.length+papers.length+updates)>0&&<section className="today71">
+              <div className="bar7"><h3 className="grow">今天</h3><button className="btn" onClick={()=>{set(false);a.agent?.("请查看今天日程和到期待办，优先列出时间冲突、遗漏和可用时段，给出今日安排。",project)}}>规划今天</button></div>
+              <div className="pulseStats71">{[["到期待办",due.length],["日程",agenda.length],["待筛文献",papers.length],["新线索",updates]].map(([label,n])=><span key={label}>{label}<b>{n}</b></span>)}</div>
+              {[...agenda,...due,...papers].slice(0,5).map(x=><button key={x.id} className="briefRow71" onClick={()=>{set(false);a.open(x)}}><span>{x.kind==="task"?((x.dueOn||x.date)<now?"逾期":"今天"):x.kind==="reference"?"待筛":x.time||"全天"}</span><span className="crop">{x.title}</span></button>)}
+            </section>}
+            <div className="box6">
+              <b>{project?.title || "工作区"}</b>
+              <input
+                placeholder="记住一个偏好或需要回访的事情…"
+                aria-label="记忆内容"
+                value={q}
+                maxLength={600}
+                onChange={(e) => edit(e.target.value)}
+              />
+              <div className="bar6">
+                <span>提醒日</span>
+                <DateInput
+                  aria-label="提醒日"
+                  type="date"
+                  value={day}
+                  onChange={(e) => date(e.target.value)}
+                />
+                <button
+                  className="btn primary"
+                  disabled={!q.trim()}
+                  onClick={() => {
+                    try {
+                      remember(a.ws, {
+                        project: project?.id,
+                        text: q.trim(),
+                        day,
+                      });
+                      edit("");
+                      date("");
+                    } catch (e) {
+                      msg(e);
+                    }
+                  }}
+                >
+                  记住
+                </button>
+              </div>
+              <small>仅本机保存 · 最多引用 5 条已勾选记忆</small>
+            </div>
+            {feeds.some((w) => w.project === project?.id) && (
+              <div className="group6">
+                <RadarToggle a={a} project={project} />
+                <small>
+                  {feeds
+                    .filter((w) => w.project === project?.id)
+                    .map((w) => w.query + " · 新增 " + (w.unseen || 0))
+                    .join("　")}
+                </small>
+              </div>
+            )}
+            {[...rows]
+              .sort(
+                (s, t) =>
+                  Number(pendingMemo(t, a.items)) -
+                  Number(pendingMemo(s, a.items)),
+              )
+              .map((m) => {
+                const t = a.items.find(
+                  (t) => t.id === m.target && t.projectId === m.project,
+                );
+                return (
+                  <section key={m.id} className="group6">
+                    <div className="bar6">
+                      <b className="grow">{m.text}</b>
+                      {t && (
+                        <button
+                          onClick={() => {
+                            set(false);
+                            a.open(t);
+                          }}
+                        >
+                          打开
+                        </button>
+                      )}
+                      <IconBtn title="忘记此条" onClick={() => update(m)}>
+                        <Trash2 />
+                      </IconBtn>
+                    </div>
+                    <div className="bar6">
+                      <small>
+                        {m.target
+                          ? !t
+                            ? "原记录已移走"
+                            : t.rev !== m.rev
+                              ? "有新版本 · v" + t.rev
+                              : "关注中 · v" + t.rev
+                          : m.day || "长期记忆"}
+                      </small>
+                      {pendingMemo(m, a.items) && (!m.target || t) && (
+                        <button
+                          onClick={() => update(m, { read: true, rev: t?.rev })}
+                        >
+                          已阅
+                        </button>
+                      )}
+                      {!m.target && (
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={!!m.include}
+                            onChange={() => update(m, { include: !m.include })}
+                          />
+                          用于助手
+                        </label>
+                      )}
+                      <button
+                        onClick={() => {
+                          set(false);
+                          a.create("task", {
+                            title: m.text.slice(0, 100),
+                            body: m.text,
+                            date: m.day,
+                            projectId: m.project,
+                          });
+                        }}
+                      >
+                        转为任务
+                      </button>
+                    </div>
+                  </section>
+                );
+              })}
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}

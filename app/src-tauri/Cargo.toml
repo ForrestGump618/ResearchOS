@@ -1,0 +1,39 @@
+[package]
+name = "research-os"
+version = "0.7.1"
+edition = "2021"
+rust-version = "1.90.0"
+description = "Research OS"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+tokio = { version = '1', features = ['time'] }
+flate2 = "1"
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version="1", features= ["float_roundtrip"] }
+time = { version = "0.3", features = ["formatting"] }
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+base64 = "0.22"
+rusqlite = { version = "0.37", features = ["bundled", "hooks", "limits"] }
+walkdir = "2"
+png = "0.18"
+rfd = "0.15"
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "json"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+strip = true
+
+[profile.dev]
+debug = 0
+

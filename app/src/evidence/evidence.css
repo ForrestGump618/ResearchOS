@@ -1,0 +1,262 @@
+.ev-panel {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.ev-panel > section {
+  border-block-end: 1px solid var(--line);
+  padding: 16px 0;
+}
+.ev-panel > section:first-child {
+  padding-top: 2px;
+}
+.ev-panel > section:last-child {
+  border-bottom: none;
+}
+.ev-panel p,
+.ev-panel summary,
+.ev-row > span,
+.ev-warn,
+.ev-panel .ev-grid label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ev-panel p {
+  margin: 7px 0;
+}
+.ev-panel h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.ev-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.8;
+  max-width: 100%;
+  margin: 10px 0;
+}
+.ev-panel .ev-copy {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.ev-panel b,
+.ev-row,
+.ev-flex,
+.ev-check,
+.ev-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ev-panel b {
+  font-weight: 600;
+}
+.ev-panel .ev-row {
+  justify-content: space-between;
+  margin-block: 5px 10px;
+}
+.ev-panel .ev-row:last-child {
+  margin-bottom: 0;
+}
+.ev-line {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.ev-line:first-of-type {
+  border: 0;
+}
+.ev-panel .ev-title {
+  font-size: 14px;
+  font-weight: 550;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.ev-panel .ev-title:only-child {
+  display: flex;
+  margin-block: 5px;
+  min-height: 28px;
+}
+.ev-panel .ev-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ev-panel .ev-title svg {
+  flex-shrink: 0;
+}
+.ev-panel summary {
+  cursor: pointer;
+  padding-block: 6px;
+}
+.ev-panel .ev-button,
+.ev-panel .ev-icon,
+.ev-tabs button {
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 13px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.ev-panel .ev-button {
+  border: 1px solid var(--line);
+  background: rgba(255,255,255, 0.8);
+}
+.ev-panel .ev-icon {
+  padding: 6px;
+  color: var(--muted);
+}
+.ev-panel .ev-icon:hover,
+.ev-panel .ev-button:hover,
+.ev-tabs button:hover {
+  background: #eeeeee;
+}
+.ev-panel .ev-tabs {
+  margin-bottom: 10px;
+  gap: 6px;
+}
+.ev-panel .ev-tabs button {
+  background: #f4f4f4;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ev-panel .ev-tabs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+.ev-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  gap: 10px;
+}
+.ev-panel input:not([type='checkbox']),
+.ev-panel select,
+.ev-panel textarea {
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+  display: block;
+  min-height: 36px;
+  font-size: 14px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  margin: 5px 0;
+  box-sizing: border-box;
+  color: var(--ink);
+}
+.ev-panel textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+.ev-panel select.ev-stance {
+  width: auto;
+  min-height: 30px;
+  padding: 3px 8px;
+  font-size: 13px;
+  border-radius: 20px;
+}
+.ev-panel .ev-check {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ev-panel .ev-check input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--ink);
+  margin: 0;
+  min-height: auto;
+}
+.ev-panel .ev-warn,
+.ev-panel .ev-notes p,
+.ev-panel [role='alert'] {
+  color: #383838;
+}
+.ev-panel .ev-warn .ev-button {
+  margin-left: 12px;
+}
+.ev-panel .ev-notes {
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: #efefef;
+  margin-bottom: 12px;
+}
+.ev-modal.modal {
+  width: min(840px, 93vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.ev-modal .ev-content {
+  overflow: auto;
+  min-height: 0;
+  padding: 16px 24px;
+}
+.ev-foot {
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 22px;
+}
+.ev-track {
+  overflow: hidden;
+  margin: 8px 0;
+}
+.ev-track > div {
+  display: flex;
+  touch-action: pan-y pinch-zoom;
+}
+.ev-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  background: #ffffff;
+}
+.ev-scroll,
+.ev-run .dl-scroll {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 360px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ev-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: white;
+}
+.ev-scroll th,
+.ev-scroll td {
+  white-space: nowrap;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 9px;
+}
+.ev-scroll th {
+  font-weight: 550;
+  background: #f3f3f3;
+}
+.ev-scroll thead th {
+  position: sticky;
+  top: 0;
+}
+@container (max-width:460px) {
+  .ev-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+

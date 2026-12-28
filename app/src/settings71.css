@@ -1,0 +1,572 @@
+body .scrim .modal.settings.studio71 {
+  --prefs-rule: color-mix(in srgb, var(--ink) 9%, transparent);
+  --prefs-bg: color-mix(in srgb, var(--paper) 97%, #acb3b8);
+  width: min(984px, calc(100vw - 54px));
+  height: min(756px, calc(100vh - 50px));
+  max-height: calc(100vh - 38px);
+  max-width: calc(100vw - 30px);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--prefs-rule);
+  border-radius: 17px;
+  box-shadow:
+    0 22px 80px #1c283c22,
+    0 2px 8px #1c283c09;
+}
+body .studio71.settings .modalHead {
+  flex: none;
+  min-height: 65px;
+  margin: 0;
+  padding: 0 19px 0 26px;
+  border-bottom: 1px solid var(--prefs-rule);
+  background: none;
+  gap: 17px;
+}
+body .studio71.settings .modalHead h2 {
+  font-size: 20px;
+  font-weight: 620;
+}
+body .studio71.settings .modalHead small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.settingsGrid71 {
+  display: grid;
+  grid-template-columns: 202px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+}
+.settingsNav71 {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 16px;
+  gap: 7px;
+  background: var(--prefs-bg);
+  border-right: 1px solid var(--prefs-rule);
+  overflow: auto;
+}
+body .studio71 .settingsNav71 button {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 14px;
+  min-height: 44px;
+  background: none;
+  color: var(--nav7);
+  border-radius: 8px;
+  border: 0;
+  text-align: left;
+  flex: none;
+  box-shadow: none;
+  position: relative;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+body .studio71 .settingsNav71 button:hover,
+body .studio71 .settingIndex > button:hover,
+body .studio71 .manage > button:hover {
+  background: var(--prefs-bg);
+  color: var(--ink);
+}
+body .studio71 .settingsNav71 button:hover {
+  background: var(--prefs-rule);
+}
+body .studio71 .settingsNav71 button[aria-current] {
+  color: var(--brand7);
+  background: var(--selected7);
+  font-weight: 600;
+}
+body .studio71 .settingsNav71 button:nth-child(4) {
+  margin-top: 22px;
+}
+.settingsNav71 button:nth-child(4)::before {
+  content: "";
+  position: absolute;
+  inset: -13px 12px auto;
+  border-top: 1px solid var(--prefs-rule);
+}
+.settingsPage71 {
+  min-width: 0;
+  overflow: auto;
+  padding: 32px 44px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+body
+  .studio71
+  .settingsPage71
+  :is(.scroll, .pref3, .leafSection, .settingIndex) {
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  max-height: none;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+body .studio71 .settingsPage71 .settingsTitle71,
+body .studio71 .settingsPage71 .leafBack {
+  font-size: 18px;
+  font-weight: 600;
+  padding: 0;
+  line-height: 29px;
+  margin: 0 0 23px;
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+body .studio71 .settingsPage71 .leafBack svg {
+  width: 18px;
+  height: 18px;
+  color: var(--brand7);
+}
+body .studio71 .settingsPage71 .leafBack:hover {
+  color: var(--brand7);
+}
+body .studio71 .settingIndex > button,
+body .studio71 .manage > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  border: 0;
+  border-bottom: 1px solid var(--prefs-rule);
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0 6px;
+  min-height: 64px;
+  font-size: 14px;
+  font-weight: 500;
+  width: 100%;
+  text-align: left;
+  color: var(--body7);
+  transition: background 0.15s;
+}
+body .studio71 .settingIndex > button > span {
+  flex: 1;
+  min-width: 110px;
+}
+body .studio71 .settingIndex > button > svg,
+body .studio71 .manage > button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--brand7);
+  stroke-width: 1.65;
+}
+body .studio71 .settingIndex > button > svg:last-child {
+  width: 15px;
+  color: var(--muted);
+}
+body .studio71 .settingIndex > button > small {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 42%;
+}
+body .studio71 .settingsPage71 .path {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  user-select: text;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  padding: 0 0 18px;
+  margin: 0;
+  line-height: 1.55;
+  border-bottom: 1px solid var(--prefs-rule);
+  border-radius: 0;
+}
+body .studio71 .path svg {
+  flex: none;
+}
+body .studio71 .path span {
+  overflow-wrap: anywhere;
+}
+body .studio71 .manage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 0;
+}
+body .studio71 .manage > button {
+  min-height: 58px;
+}
+body .studio71 .manage > button:after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin-left: auto;
+  margin-right: 4px;
+  opacity: 0.48;
+}
+body .studio71 .settingsPage71 p.sub {
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+body .studio71 .looks > .row,
+body .studio71 .pref3 .settingLine,
+body .studio71 .settingsPage71 .listLine {
+  min-height: 50px;
+  margin: 0;
+  gap: 12px;
+  border-bottom: 1px solid var(--prefs-rule);
+  border-radius: 0;
+  padding: 10px 0;
+  flex-wrap: wrap;
+}
+body .studio71 .looks > .row:last-child {
+  border: none;
+}
+body .studio71 .provider71 .providerTitle71 h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+body .studio71 .providerTitle71 {
+  margin: 0;
+  padding: 6px 0 10px;
+  color: var(--brand7);
+}
+body .studio71 .savedProviders71:not(:empty) {
+  margin-bottom: 15px;
+}
+body .studio71 .pref3 .configFields71 {
+  display: block;
+  gap: 0;
+  margin: 0;
+}
+body .studio71 .pref3 .configRow71,
+body .studio71 .provider71 .effort71,
+body .studio71 .provider71 .configMore71 > label.row {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  min-height: 62px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--body7);
+  border-bottom: 1px solid var(--prefs-rule);
+}
+body .studio71 .configRow71 > label {
+  color: inherit;
+  font-size: 14px;
+  margin: 0;
+}
+body .studio71 .configEntry71 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+body .studio71 .configEntry71 > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+body .studio71 .configEntry71 :is(.btn, .icon) {
+  flex: none;
+}
+body .studio71 .configEntry71 > .btn {
+  display: flex;
+  gap: 6px;
+  color: var(--brand7);
+  font-size: 13px;
+  background: transparent;
+}
+body .studio71 .configEntry71 > .btn:hover {
+  background: var(--prefs-bg);
+}
+body .studio71 .settingsPage71 .pref3 .configRow71 input:not([type="checkbox"]),
+body .studio71 .settingsPage71 .pref3 .provider71 .ros-select {
+  background: var(--prefs-bg) !important;
+  color: var(--ink);
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  min-height: 37px;
+  height: 37px;
+  font-size: 14px;
+  border-radius: 8px;
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+}
+body .studio71 .settingsPage71 .pref3 .provider71 .ros-trigger {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--body7);
+  min-width: 0;
+  min-height: 35px;
+  font-size: 14px;
+}
+body
+  .studio71
+  .settingsPage71
+  .pref3
+  .configRow71
+  input:not([type="checkbox"]):focus,
+body .studio71 .settingsPage71 .pref3 .provider71 .ros-select:focus-within {
+  background: var(--paper) !important;
+  border-color: color-mix(in srgb, var(--brand7) 44%, transparent) !important;
+  outline: none !important;
+}
+body .studio71 .settingsPage71 .configEntry71 > .ros-select {
+  max-width: 50%;
+  width: 50%;
+}
+body .studio71 .provider71 .effort71 > div {
+  justify-self: start;
+  border-radius: 0;
+  background: none;
+  gap: 5px;
+  padding: 0;
+}
+body .studio71 .provider71 .effort71 button {
+  height: 32px;
+  font-size: 14px;
+  border-radius: 7px;
+  min-width: 52px;
+  color: var(--muted);
+  background: none;
+  box-shadow: none;
+}
+body .studio71 .provider71 .effort71 button[aria-pressed="true"] {
+  background: var(--selected7);
+  color: var(--brand7);
+  font-weight: 600;
+}
+body .studio71 .provider71 .effort71 button:hover {
+  background: var(--prefs-bg);
+}
+body .studio71 .provider71 .configMore71 {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: none;
+}
+body .studio71 .provider71 .configMore71 summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  font-size: 14px;
+  list-style: none;
+  color: var(--body7);
+  cursor: pointer;
+}
+.configMore71 summary::-webkit-details-marker {
+  display: none;
+}
+.configMore71 summary svg {
+  transition: transform 0.18s;
+}
+.configMore71[open] summary svg {
+  transform: rotate(180deg);
+}
+body
+  .studio71
+  .provider71
+  .configMore71
+  > label.row:has(input[type="checkbox"]) {
+  display: flex;
+}
+body .studio71 .provider71 .configMore71 > label.row .ros-select {
+  justify-self: end;
+  width: min(190px, 100%);
+}
+body .studio71 .provider71 .configFoot71 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 17px 0 4px;
+  border-top: 1px solid var(--prefs-rule);
+}
+body .studio71 .configFoot71 .btn {
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 14px;
+}
+body .studio71 .configFoot71 small:empty {
+  min-width: 0;
+  flex: 1;
+}
+body .studio71 .configFoot71 small:not(:empty) {
+  flex: 1 1 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 810px) {
+  body .scrim .modal.settings.studio71 {
+    width: calc(100vw - 32px);
+    height: calc(100vh - 32px);
+    max-height: calc(100vh - 32px);
+  }
+  .settingsGrid71 {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .settingsNav71 {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 0;
+    background: none;
+    border-right: none;
+    border-bottom: 1px solid var(--prefs-rule);
+    padding: 0 15px;
+  }
+  body .studio71 .settingsNav71 button {
+    padding: 0 9px;
+    border-radius: 0;
+    min-height: 42px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  body .studio71 .settingsNav71 button:nth-child(4) {
+    margin: 0;
+  }
+  .settingsNav71 button:nth-child(4)::before {
+    display: none;
+  }
+  body .studio71 .settingsNav71 button[aria-current] {
+    background: none;
+    box-shadow: inset 0 -2px var(--brand7);
+  }
+  body .studio71 .modalHead {
+    min-height: 53px !important;
+  }
+  .settingsPage71 {
+    padding: 24px 30px;
+  }
+  body .studio71 .settingIndex > button,
+  body .studio71 .manage > button {
+    min-height: 54px;
+  }
+  body .studio71 .settingsPage71 .settingsTitle71,
+  body .studio71 .settingsPage71 .leafBack {
+    margin-bottom: 16px;
+    font-size: 17px;
+  }
+  body .studio71 .pref3 .configRow71,
+  body .studio71 .provider71 .effort71 {
+    min-height: 56px;
+    padding-block: 9px;
+  }
+}
+@media (max-width: 690px) {
+  .settingsNav71 svg {
+    display: none;
+  }
+  body .studio71 .settingsNav71 button {
+    padding: 0 6px;
+  }
+  .settingsPage71 {
+    padding-inline: 18px;
+  }
+  body .studio71 .pref3 .configRow71,
+  body .studio71 .provider71 .effort71 {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 7px;
+  }
+}
+@media (max-width: 510px) {
+  body .studio71 .pref3 .configRow71,
+  body .studio71 .provider71 .effort71 {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .settingsNav71 {
+    overflow-x: auto;
+  }
+}
+
+body .studio71 .settingsPage71 .pref3 .configRow71 #provider-endpoint {
+  grid-column: auto !important;
+}
+body .studio71 .settingsPage71 .configRow71 > label {
+  font-weight: 500;
+}
+body .studio71 .settingsPage71 .provider71 .configFoot71 {
+  position: sticky;
+  bottom: -32px;
+  z-index: 2;
+  background: var(--paper);
+  padding-bottom: 22px;
+  margin-bottom: -22px;
+}
+body .studio71 .settingsPage71 .provider71 .configMore71[open] {
+  padding-bottom: 14px;
+}
+body .studio71 .settingsPage71 .provider71 .configMore71 > summary {
+  height: 57px;
+}
+body .studio71 .settingsPage71 .provider71 .effort71 > div {
+  flex-wrap: wrap;
+}
+body .studio71 .settingsPage71 .provider71 .effort71 button {
+  min-width: 47px;
+  padding: 0 11px;
+}
+body .studio71 .settingsPage71 .provider71 input {
+  scroll-margin-block: 12px 100px;
+}
+body .studio71 .settingsPage71 .provider71 .configFoot71 small:not(:empty) {
+  color: var(--muted);
+  padding-bottom: 3px;
+}
+@media (max-width: 960px) {
+  body .studio71 .settingsPage71 .provider71 .configFoot71 {
+    bottom: -24px;
+    padding-bottom: 16px;
+    margin-bottom: -16px;
+  }
+  .settingsPage71 {
+    padding: 24px 28px;
+  }
+}
+@media (max-width: 690px) {
+  .settingsPage71 {
+    padding: 22px 20px;
+  }
+  .settingsNav71 {
+    padding-inline: 8px;
+  }
+}
+
+body .studio71 .settingsPage71:has(.configFoot71) {
+  scroll-padding-bottom: 98px;
+}
+@media (max-height: 720px) {
+  body .studio71 .provider71 .savedProviders71:empty + .providerTitle71 {
+    display: none;
+  }
+  body .studio71 .settingsPage71 .provider71 .configMore71 > summary {
+    height: 46px;
+  }
+}

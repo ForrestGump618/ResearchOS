@@ -1,0 +1,222 @@
+import {call as desktop} from "../bridge";
+import { Item, makeItem, refOf, frozen } from "../model";
+import {
+  emptyPlan,
+  readSheet,
+  validate,
+  review,
+  numeric,
+  fmt,
+  Plan,
+} from "../data/engine";
+import { testText } from "../data/contrast";
+import { restricted } from "../evidence/record";
+import type { Call, Change } from "./actions";
+const id = ["id", "rev"];
+export const labTools: Record<string, [string, string[], string[]]> = {
+  cohort_query:["只读 SQLite 分析。表 cohort，列为原始字段名，类型 TEXT，缺失 NULL，先查 table_dictionary。支持 WITH、聚合、分组、窗口。最多100行",id.concat("sql"),["hash"]],
+  cohort_save:["执行只读 SQL 并保存可追溯分析笔记和结果。表 cohort。body 写分析目的和局限",id.concat(["sql","title","body"]),["hash"]],
+  table_dictionary: ["核对表格字段与有效值", id, ["hash"]],
+  analysis_configure: [
+    "从表格创建分析映射",
+    id.concat("valueColumn"),
+    [
+      "hash",
+      "title",
+      "unitColumn",
+      "groupColumn","referenceGroup",
+      "batchColumn",
+      "unit",
+      "design",
+      "test",
+    ],
+  ],
+  analysis_review: ["预检分析分母与组间比较", id, []],
+  analysis_report: ["从冻结结果生成分析笔记", id, ["title"]],
+  analysis_list: ["列出历次分析运行", id, []],
+  analysis_rows: ["查看冻结结果的贡献行", id.concat("identifier"), []],
+};
+export const labReads = [
+  "table_dictionary","cohort_query",
+  "analysis_review",
+  "analysis_list",
+  "analysis_rows",
+];
+export async function labAction(
+  c: Call,
+  x: Item,
+  items: Item[],
+  all: Item[],
+  read: (hash: string) => Promise<Uint8Array>,
+): Promise<Change> {
+  const n = c.name,
+    v = c.arguments;
+  if (n === "analysis_list")
+    return {
+      data: items
+        .filter((t) => t.kind === "run" && t.analysisId === x.id)
+        .map((t) => ({ ...refOf(t), time: t.run?.timestamp, body: t.body })),
+    };
+  if (n === "analysis_rows" && x.kind === "run" && x.run) {
+    const points = x.run.points.filter((p: any) => p.id === v.identifier);
+    if (!points.length) throw Error("未匹配到此单位编号，请核对大小写与前导零");
+    return {
+      data: { file: x.run.source.name, hash: x.run.source.hash, points },
+    };
+  }
+  if (n === "analysis_report" && x.kind === "run" && x.run) {
+    const r = x.run,
+      s = r.summary;
+    const body = [
+      "## " + x.title,
+      r.source.name + " · " + r.source.hash,
+      "引擎 " + r.engine + " · " + r.timestamp,
+      "有效 " +
+        s.used +
+        " / " +
+        s.total +
+        " 行 · 质控剔除 " +
+        s.invalid +
+        " · 手动排除 " +
+        s.excluded,
+      "读数 " +
+        r.headers[r.plan.value] +
+        " · " +
+        (r.plan.unit || "单位待核对") +
+        " · " +
+        (r.headers[r.plan.id]
+          ? "按 " + r.headers[r.plan.id] + " 汇总"
+          : "按行统计"),
+      ...s.stats.map(
+        (t: any) =>
+          t.group +
+          " · " +
+          (t.n == null ? t.rows + " 行" : "n = " + t.n) +
+          " · 均值 " +
+          fmt(t.mean) +
+          " · SD " +
+          fmt(t.sd) +
+          " · 中位数 " +
+          fmt(t.median),
+      ),
+      testText(s.comparison),
+      ...s.warnings.map((t: string) => "核对 · " + t),
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    return {
+      rows: [
+        {
+          ...makeItem("note", v.title || x.title + " · 分析笔记", x.projectId),
+          body,
+          origin: refOf(x),
+          restricted: restricted(x, all),
+        },
+      ],
+    };
+  }
+  if (n === "analysis_review" && x.lab && !frozen(x)) {
+    const { source, plan } = x.lab;
+    if (!x.files?.some((f) => f.hash === source.hash))
+      throw Error("源文件已变化");
+    const { summary: s } = review(
+      readSheet(await read(source.hash), source.name),
+      plan,
+    );
+    return {
+      data: {
+        有效行: s.used,
+        总行数: s.total,
+        独立单位: s.units,
+        完整配对: s.paired,
+        排除: s.excluded,
+        质控: s.invalid,
+        提示: s.warnings,
+        比较: testText(s.comparison),
+        分组: s.stats.slice(0, 15),
+      },
+    };
+  }
+  if (!["table_dictionary","analysis_configure","cohort_query","cohort_save"].includes(n))
+    throw Error("请选择相应的分析或冻结运行");
+  const list = x.files?.filter(
+    (t) => /\.(csv|tsv)$/i.test(t.name) && (!v.hash || t.hash === v.hash),
+  );
+  if (list?.length !== 1) throw Error("请指定唯一的 CSV 或 TSV 附件");
+  const source = list[0],
+    sheet = readSheet(await read(source.hash), source.name);
+  if(n==="cohort_query"||n==="cohort_save"){
+    if(sheet.headers.some(h=>!h.trim()))throw Error("请先补全列名")
+    const output=await desktop<{columns:string[],rows:unknown[][],inputRows:number}>("analyze_table",{headers:sheet.headers,rows:sheet.rows.map(t=>t.cells),sql:v.sql})
+    if(n==="cohort_query")return {data:output}
+    const body=[v.body,"来源 "+x.title+" · v"+Math.max(1,x.rev)+" · "+source.name+" · "+source.hash,"输入 "+output.inputRows+" 行","~~~sql",v.sql,"~~~","| "+output.columns.join(" | ")+" |","|"+output.columns.map(()=>"---").join("|")+"|",...output.rows.map(r=>"| "+r.map(t=>String(t??"缺失").replace(/[|\r\n]/g," ")).join(" | ")+" |")].join("\n")
+    return {rows:[{...makeItem("note",v.title,x.projectId),tags:["分析结果"],body,origin:refOf(x),querySnapshot:{sql:v.sql,hash:source.hash,output},restricted:restricted(x,all)}]}
+  }
+  if (n === "table_dictionary") {
+    return {
+      data: sheet.headers.map((name, i) => {
+        const col = sheet.rows.map((r) => (r.cells[i] || "").trim()),
+          ok = col.filter((s) => !/^$|^(na|nan|n\/a|null)$/i.test(s));
+        return {
+          列: i + 1,
+          字段: name,
+          缺失: col.length - ok.length,
+          可用数值: ok.filter((s) => numeric(s).value !== null).length,
+          唯一值: new Set(ok).size,
+        };
+      }),
+    };
+  }
+  const column = (s?: string) => {
+    if (!s) return -1;
+    const names = sheet.headers
+      .map((t, i) => (t.trim() === s.trim() ? i : -1))
+      .filter((i) => i >= 0);
+    if (/^#\d+$/.test(s) && +s.slice(1) > 0) return +s.slice(1) - 1;
+    if (names.length !== 1)
+      throw Error("找不到唯一列「" + s + "」，可用 #1 等列号");
+    return names[0];
+  };
+  const design = v.design || "unknown";
+  if (
+    !["unknown", "independent", "paired"].includes(design) ||
+    (v.test && !["比较", "仅描述"].includes(v.test))
+  )
+    throw Error("请核对设计和统计方法");
+  const plan: Plan = {
+    ...emptyPlan,
+    value: column(v.valueColumn),
+    id: column(v.unitColumn),
+    group: column(v.groupColumn),referenceGroup:v.referenceGroup,
+    batch: column(v.batchColumn),
+    unit: v.unit || "",
+    design,
+    test: v.test === "比较",
+  };
+  const err = validate(sheet, plan);
+  if (err) throw Error(err);
+  const { summary: s } = review(sheet, plan);
+  if (!s.used) throw Error("没有有效读数，请重新核对列映射");
+  return {
+    rows: [
+      {
+        ...makeItem("analysis", v.title || x.title + " · 分析", x.projectId),
+        origin: refOf(x),
+        restricted: restricted(x, all),
+        files: [source],
+        lab: { source, plan, layer: "来源待核对", expected: "" },
+        body:
+          "来源 " +
+          source.name +
+          " · " +
+          v.valueColumn +
+          " · 有效 " +
+          s.used +
+          " / " +
+          s.total +
+          " 行\n" +
+          testText(s.comparison),
+      },
+    ],
+  };
+}

@@ -1,0 +1,258 @@
+.ros-date-field {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: #181818;
+  isolation: isolate;
+}
+.ros-date-field input[data-date-type][type="text"] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #dedede;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #181818;
+  font: inherit;
+  font-weight: 400;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 30px 8px 9px;
+  margin: 0;
+  box-sizing: border-box;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.ros-date-field.ros-datetime input[data-date-type][type="text"] {
+  font-size: 13px;
+  padding-inline: 7px 25px;
+}
+.ros-date-field input[data-date-type][type="text"]:disabled {
+  background: #f5f5f5;
+  color: #777777;
+}
+.ros-date-field input::placeholder {
+  color: #767676;
+}
+.ros-date-field button.ros-date-toggle {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 25px;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  height: 27px;
+  color: #666666;
+  display: grid;
+  place-items: center;
+}
+.ros-date-field button.ros-date-toggle:hover:not(:disabled) {
+  background: #ededed;
+  color: #181818;
+}
+.ros-date-error {
+  font-size: 12px;
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  color: white;
+  padding: 1px 6px;
+  background: #202020;
+  border-radius: 5px;
+}
+.ros-date-float {
+  z-index: 1200;
+  color: #181818;
+  background: #ffffff;
+  border-radius: 17px;
+  border: 1px solid #dedede;
+  box-shadow:
+    0 15px 46px #00000022,
+    0 1px 3px #00000011;
+  padding: 12px 12px 9px;
+  max-height: calc(100vh - 16px);
+  max-width: calc(100vw - 16px);
+  overflow: auto;
+  box-sizing: border-box;
+  min-width: 188px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ros-date-body,
+.ros-clock,
+.ros-date-foot {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+}
+.ros-date-float .rdp-root {
+  --rdp-accent-color: #181818;
+  --rdp-accent-background-color: #eeeeee;
+  --rdp-day-width: 36px;
+  --rdp-day-height: 34px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-height: 32px;
+  --rdp-day_button-border-radius: 9px;
+  --rdp-months-gap: 0;
+  --rdp-today-color: #181818;
+  --rdp-nav-height: 36px;
+  --rdp-selected-border: 0;
+  --rdp-weekday-opacity: 1;
+  margin: 0;
+}
+.ros-date-float .rdp-months {
+  position: relative;
+}
+.ros-date-float .rdp-nav {
+  position: absolute;
+  display: flex;
+  right: 0;
+  top: 0;
+  gap: 5px;
+}
+.ros-date-float .rdp-button_next,
+.ros-date-float .rdp-button_previous {
+  width: 32px;
+  height: 32px;
+}
+.ros-date-float .rdp-button_next svg,
+.ros-date-float .rdp-button_previous svg {
+  width: 16px;
+  height: 16px;
+  fill: #363636;
+}
+.ros-date-float .rdp-weekday {
+  color: #737373;
+  font-size: 12px;
+  padding: 5px 0;
+  font-weight: 400;
+}
+.ros-date-float .rdp-month_caption {
+  margin-left: 6px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  min-height: 36px;
+  font-weight: 600;
+}
+.ros-date-float .rdp-month_grid {
+  border-collapse: collapse;
+}
+.ros-date-float .rdp-day {
+  width: 36px;
+  height: 34px;
+  font-size: 14px;
+  text-align: center;
+}
+.ros-date-float .rdp-day_button {
+  width: 34px;
+  height: 32px;
+  border: none;
+  margin: auto;
+  background: #ffffff;
+  color: #191919;
+  font-size: 14px;
+  border-radius: 9px;
+}
+.ros-date-float .rdp-day_button:hover:not(:disabled),
+.ros-date-foot button:hover:not(:disabled),
+.ros-clock-track [role="option"]:hover {
+  background: #eeeeee;
+}
+.ros-date-float .rdp-today .rdp-day_button {
+  box-shadow: inset 0 0 0 1px #888888;
+}
+.ros-date-float .rdp-selected .rdp-day_button,
+.ros-date-float .rdp-selected .rdp-day_button:hover:not(:disabled),
+.ros-clock-track [role="option"][aria-selected="true"],
+.ros-date-foot .ros-date-submit,
+.ros-date-foot .ros-date-submit:hover:not(:disabled) {
+  background: #171717;
+  color: #ffffff;
+  box-shadow: none;
+  font-weight: 550;
+}
+.ros-clock {
+  gap: 5px;
+  flex: 1;
+}
+.rdp-root + .ros-clock {
+  border-left: 1px solid #ededed;
+  padding-left: 10px;
+}
+.ros-clock-part {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  flex: 1;
+  min-width: 49px;
+}
+.ros-clock-part > span {
+  font-size: 13px;
+  color: #616161;
+  padding-block: 6px;
+  line-height: 22px;
+}
+.ros-clock-track {
+  position: relative;
+  text-align: center;
+  width: 100%;
+  height: 225px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #c7c7c7 transparent;
+  border-radius: 9px;
+}
+.ros-clock-track [role="option"] {
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 31px;
+  min-width: 34px;
+  cursor: pointer;
+  margin-block: 1px;
+}
+.ros-date-foot {
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ededed;
+}
+.ros-date-foot button {
+  padding: 6px 11px;
+  height: 32px;
+  color: #252525;
+  font-size: 13px;
+  border-radius: 16px;
+}
+.ros-date-foot button:first-child {
+  margin-right: auto;
+}
+.ros-date-float :focus-visible,
+.ros-date-field input[data-date-type]:focus-visible {
+  outline: 2px solid #161616;
+  outline-offset: 1px;
+}
+.ros-date-float button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (max-height: 390px) {
+  .ros-clock-track {
+    height: 174px;
+  }
+  .ros-date-float .rdp-day {
+    height: 29px;
+  }
+  .ros-date-float .rdp-day_button {
+    height: 27px;
+  }
+}

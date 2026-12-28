@@ -1,0 +1,57 @@
+.bar7,.hit7,.search7,.steps7,.cols7{display:flex;gap:12px;align-items:center;min-width:0}
+.bar7{flex-wrap:wrap}
+.bar7 .grow,.list7 .grow{text-align:left;min-width:0;overflow-wrap:anywhere}
+body .board{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .modal :is(.fields,.ev-grid,.ref7,.prefFields,.dl-block) input:not([type=checkbox]):not([type=radio]):not([type=file]),body .shell .modal textarea:not(.agentInput textarea){padding-inline:13px!important;box-sizing:border-box}
+body :is(.agenda7,.explore7,.overview7){padding:clamp(20px,3vw,44px) clamp(24px,4.2vw,72px);line-height:1.65;min-height:0;overflow-wrap:anywhere}
+body .explore7{gap:18px;overflow:hidden}
+body .overview7{container-type:inline-size}
+.overview7 h2,.agenda7 h2,.hit7 h3,.cols7 h3{margin:0;font-weight:620;letter-spacing:-.02em}
+.overview7 h2{font-size:24px}
+.lead7{margin:8px 0 26px;max-width:80ch;white-space:pre-wrap;max-height:144px;overflow:auto}
+:is(.lead7,.overview7 small,.agenda7 small,.results7 small,.results7 .bar7,.ref7 small,.trail7,.overview7 p){color:var(--muted);font-size:13px}
+.steps7{border-block:1px solid var(--line);background:linear-gradient(110deg,#849f9820,#9baac41a 60%,#beae9d18);border-radius:18px;padding:14px;gap:4px}
+.steps7 button{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 16px;border-radius:13px;line-height:1.4}
+.steps7 span{font-size:13px}
+.steps7 strong{font-weight:530;font-size:25px;font-variant-numeric:tabular-nums}
+.steps7 button:hover,.list7:hover,.collections7 button.selected{background:#8799a21a}
+.cols7{display:grid;grid-template-columns:1.25fr 1fr;gap:5vw;align-items:start}
+.cols7 section{min-width:0}
+.cols7 h3{margin:28px 0 12px;font-size:17px}
+.meter7{height:7px;overflow:hidden;background:#9caeb423;border-radius:12px;margin:18px 0 10px}
+.meter7 i{display:block;height:100%;background:linear-gradient(90deg,#70889d,#99afc2);border-radius:inherit;transform-origin:left}
+.sage i{background:linear-gradient(90deg,#78978d,#a7bbb2)}
+.list7{width:100%;padding:11px 8px;border-radius:12px;text-align:left}
+.round7{border:1.5px solid #799493;border-radius:50%;width:19px;height:19px;display:inline-grid;place-items:center;padding:0;flex-shrink:0}
+.round7:hover{background:#88a7a339}
+.agenda7 section{padding-block:14px;border-bottom:1px solid var(--line)}
+.agenda7 section>.bar7:first-child button{font-weight:620;padding:6px 9px}
+.agenda7 time{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);width:116px}
+.today7{border-radius:12px;background:#809fa82b}
+.search7{padding:9px 14px 9px 20px;border-radius:24px;background:#8a989c13;box-shadow:inset 0 1px 4px #32454c08}
+.search7:focus-within{box-shadow:0 0 0 2px #72969e44}
+body .search7 input{flex:1;background:transparent!important;box-shadow:none!important;font-size:16px;min-width:0}
+.results7{padding:0 12px 20px 0}
+.hit7{align-items:flex-start;padding:21px 10px;border-bottom:1px solid var(--line)}
+.hit7 .grow{min-width:0}
+.hit7 h3{margin:5px 0;line-height:1.5;font-size:16px}
+.hit7 .column{gap:10px;flex-shrink:0}
+.hit7 p{white-space:pre-wrap;max-width:85ch}
+.hit7 details,.ref7 details{padding:9px 0}
+.explore7 .welcome7{padding:11vh 0;text-align:center;opacity:.62}
+.ref7{padding:8px 14px;margin:8px 0}
+.runStatus7{max-width:45%;white-space:normal;text-align:left}
+body .library .listTop,.collections7{flex-wrap:wrap;gap:8px;padding:9px 14px}
+.collections7 button{padding:5px 11px;border-radius:13px}
+body .modal .answer7{padding:12px 16px;line-height:1.75;white-space:normal;overflow:auto;max-height:none;overflow-wrap:anywhere}
+.answer7 :is(p,ul,ol){margin:5px 0}
+.answer7 table{border-collapse:collapse;display:block;overflow:auto}
+.answer7 :is(th,td){padding:7px 11px;border-bottom:1px solid var(--line);text-align:left}
+.answer7 pre{white-space:pre-wrap}
+.trail7{padding:8px 0;display:grid;gap:6px}
+.trail7 span:last-child:before{content:"";display:inline-block;border-radius:50%;background:#75948e;width:8px;height:8px;margin-right:9px}
+body .modal .leafReview{padding:18px}
+body .chatThread:empty:after{content:""}
+body .shell .toolbar .rowTabs{padding:4px 6px}
+@container(max-width:770px){.steps7{display:grid;grid-template-columns:repeat(3,1fr)}.cols7{grid-template-columns:1fr}}
+@keyframes grow7{from{transform:scaleX(0)}}

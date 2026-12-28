@@ -1,0 +1,761 @@
+/* Shared surfaces for the 0.6 editor, watcher and reference sheets */
+body textarea,
+body .modal.leafEditor .editorBody textarea.writing {
+  resize: none !important;
+  field-sizing: content;
+}
+body .modal.leafEditor .editorBody textarea.writing {
+  max-height: none;
+  overflow: hidden;
+  line-height: 1.8;
+}
+body .leafEditor .editorHead,
+body .leafEditor .editorBody,
+body .leafEditor .editorFoot {
+  padding-inline: 28px;
+}
+body .leafEditor .editorBody {
+  scroll-padding-block: 40px;
+  scrollbar-gutter: auto;
+}
+body .leafEditor .editorBody input.titleField:not([type]) {
+  padding: 6px 0 4px;
+}
+body .bar6,
+.tags6 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+body .bar6 {
+  margin: 3px 0;
+}
+body .bar6 button:not(.ros-trigger):not(.primary),
+body .bar6 label,
+.tags6 span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  color: var(--leaf-tone);
+  border: 0;
+  box-shadow: none;
+  border-radius: 9px;
+  min-height: 29px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  transition:
+    background-color 0.14s,
+    color 0.14s,
+    transform 0.16s var(--leaf-ease);
+}
+body .bar6 button:active:not(:disabled) {
+  transform: scale(0.965);
+}
+body .bar6 svg {
+  height: 15px;
+  width: 15px;
+  flex-shrink: 0;
+  stroke-width: 1.7;
+}
+body .bar6 .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body .bar6 input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin: 0;
+}
+body .bar6 button[aria-pressed="true"],
+body .bar6 button[aria-expanded="true"],
+body .bar6 button.chip6,
+.tags6 span {
+  background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+  color: var(--ink) !important;
+}
+.tags6 {
+  display: inline-flex;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  margin-inline: 3px;
+}
+.tags6 span {
+  padding: 1px 6px;
+  min-height: 21px;
+  font-size: 12px;
+}
+body .relations6 > .bar6 {
+  margin: 0 -7px 5px;
+  gap: 2px;
+}
+body .box6 {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  padding: 11px 14px;
+  border-radius: 15px;
+  margin: 6px 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+body .box6 > label {
+  display: flex;
+  align-items: center;
+  color: var(--leaf-tone);
+  gap: 20px;
+  font-size: 13px;
+}
+body .box6 .ros-trigger {
+  flex: 1;
+  max-width: 100%;
+  text-align: left;
+  min-width: 0;
+}
+body .box6 input:not([type="checkbox"]),
+body .box6 .ros-trigger {
+  border: 0 !important;
+  box-shadow: none !important;
+  min-height: 33px;
+  outline: none;
+  background: transparent !important;
+  padding: 5px 6px;
+  border-radius: 8px;
+}
+body .box6 input:not([type="checkbox"]):focus {
+  background: color-mix(in srgb, var(--glass) 88%, transparent) !important;
+}
+.box6 small,
+.panel6 small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--leaf-tone);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+body .prefFields input[aria-label="完整对话接口"] {
+  grid-column: 1/-1;
+}
+body .panel6.modal {
+  width: min(670px, 94vw);
+  height: auto;
+  max-height: calc(100vh - 68px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 23px;
+}
+body .panel6 .modalHead {
+  padding: 19px 25px 10px;
+}
+body .panel6 .inner6 {
+  padding: 0 25px 24px;
+  overflow-wrap: anywhere;
+}
+body .panel6 .group6 {
+  padding: 14px 1px 9px;
+  border-top: 1px solid var(--leaf-edge);
+}
+body .result6 {
+  line-height: 1.5;
+  padding: 11px 0;
+  border-top: 1px solid var(--leaf-edge);
+  font-size: 14px;
+}
+body .pulse6 {
+  position: relative;
+}
+.pulse6 i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  right: 1px;
+  top: 2px;
+  background: #9a725a;
+  box-shadow: 0 0 0 2px var(--glass);
+}
+body .rich6 {
+  position: relative;
+  min-width: 0;
+  margin: 4px 0 10px;
+}
+body .rich6 .bar6 {
+  gap: 2px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  border-radius: 12px;
+  width: fit-content;
+}
+body .rich6 .bar6 button:not(.primary) {
+  padding: 6px 8px;
+}
+.rich6 .tiptap {
+  font: inherit;
+  font-size: var(--bodySize, 15px);
+  line-height: 1.85;
+  min-height: clamp(100px, 15vh, 180px);
+  padding: 10px 2px;
+  color: var(--ink);
+  outline: none !important;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: text;
+  user-select: text;
+  overflow-wrap: anywhere;
+  caret-color: var(--accent);
+}
+.rich6 .tiptap:has(> p:only-child > br:only-child):before {
+  content: attr(data-hint);
+  pointer-events: none;
+  height: 0;
+  float: left;
+  color: var(--muted);
+  opacity: 0.84;
+}
+.rich6 p {
+  margin: 0 0 0.36em;
+}
+.rich6 h2 {
+  font-size: 1.19em;
+  margin: 0.55em 0;
+}
+.rich6 blockquote {
+  padding-left: 13px;
+  border-left: 3px solid var(--accent);
+  color: var(--leaf-tone);
+  margin: 8px 0;
+}
+.rich6 pre {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 12px;
+  padding: 14px;
+  white-space: pre-wrap;
+}
+.rich6 ul,
+.rich6 ol {
+  padding-left: 1.45em;
+}
+.rich6 ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 2px;
+}
+.rich6 li[data-type="taskItem"] {
+  display: flex;
+  gap: 10px;
+}
+.rich6 li[data-type="taskItem"] > div {
+  flex: 1;
+}
+.rich6 table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+}
+.rich6 :is(td, th) {
+  border: 1px solid var(--leaf-edge);
+  padding: 5px 9px;
+  vertical-align: top;
+}
+.rich6 th,
+.rich6 .selectedCell {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.rich6 a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.richWait {
+  min-height: 135px;
+  padding: 15px;
+  color: var(--muted);
+}
+body .library .listTop {
+  height: auto;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@container (max-width:1150px) {
+  .shell .library .rowTabs.switch button {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+}
+@container (max-width:1030px) {
+  .shell .library .rowTabs.switch button svg {
+    display: none;
+  }
+}
+@container (max-width:870px) {
+  .shell .library .rowTabs.switch button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  body .bar6 button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent) 11%, transparent) !important;
+    color: var(--ink) !important;
+  }
+  body .bar6 .primary:hover {
+    background: var(--ink) !important;
+    color: var(--surface) !important;
+  }
+}
+@media all {
+  html:not([data-still="true"]):not([data-keys="true"]) .panel6 .group6,
+  html:not([data-still="true"]):not([data-keys="true"]) .chip6 {
+    animation: soft6 0.18s var(--leaf-ease);
+  }
+}
+@keyframes soft6 {
+  from {
+    opacity: 0.24;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+html[data-still="true"] body .bar6 button {
+  transition: none;
+  transform: none;
+}
+
+/* Keep actions quiet until focused. Status marks and settings switches share a single tint. */
+body .modal input[type="checkbox"],
+body .shell input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 17px !important;
+  height: 17px !important;
+  min-height: 17px !important;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 !important;
+  vertical-align: middle;
+  border-radius: 50% !important;
+  border: 1.4px solid color-mix(in srgb, var(--ink) 38%, transparent) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition:
+    background-color 0.16s,
+    border-color 0.16s,
+    transform 0.14s var(--leaf-ease);
+}
+body .modal input[type="checkbox"]:checked,
+body .shell input[type="checkbox"]:checked {
+  background: var(--leaf-tone) !important;
+  border-color: transparent !important;
+}
+body .modal input[type="checkbox"]:checked:after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border: solid white;
+  border-width: 0 0 1.7px 1.7px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+body
+  .modal
+  :is(
+    .pref3,
+    .fixedChoice,
+    .leafPrivacy,
+    .panelSwitch,
+    .looks,
+    .box6 label,
+    .inner6 label
+  )
+  input[type="checkbox"] {
+  width: 31px !important;
+  min-width: 31px;
+  height: 18px !important;
+  min-height: 18px !important;
+  border: 0 !important;
+  border-radius: 99px !important;
+  background: color-mix(in srgb, var(--ink) 20%, transparent) !important;
+}
+body
+  .modal
+  :is(
+    .pref3,
+    .fixedChoice,
+    .leafPrivacy,
+    .panelSwitch,
+    .looks,
+    .box6 label,
+    .inner6 label
+  )
+  input[type="checkbox"]:after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 0;
+  background: white;
+  box-shadow: 0 1px 3px #172c3d30;
+  transform: translateX(-6.5px);
+  transition: transform 0.19s var(--leaf-ease);
+}
+body
+  .modal
+  :is(
+    .pref3,
+    .fixedChoice,
+    .leafPrivacy,
+    .panelSwitch,
+    .looks,
+    .box6 label,
+    .inner6 label
+  )
+  input[type="checkbox"]:checked {
+  background: var(--leaf-tone) !important;
+}
+body
+  .modal
+  :is(
+    .pref3,
+    .fixedChoice,
+    .leafPrivacy,
+    .panelSwitch,
+    .looks,
+    .box6 label,
+    .inner6 label
+  )
+  input[type="checkbox"]:checked:after {
+  transform: translateX(6.5px);
+}
+body .modal input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 3px;
+}
+body .modal .fields .fixedChoice {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  align-self: end;
+  min-height: 36px;
+}
+body .modal .blackIcon {
+  background: transparent;
+  color: var(--leaf-tone);
+  box-shadow: none;
+  width: auto;
+  min-width: 0;
+}
+body .modal .blackIcon svg {
+  color: inherit;
+  stroke-width: 1.65;
+}
+body .modal .btn,
+body .shell .toolbar .btn,
+body .shell .listTop .btn {
+  border-radius: 99px;
+  padding-inline: 14px;
+}
+body
+  .modal.leafEditor
+  :is(.fields, .prepDetails, .timing, .box6)
+  :is(.ros-trigger, input[type="text"], input:not([type])),
+body .modal .pref3 .prefFields :is(input:not([type="checkbox"]), .ros-trigger) {
+  background: color-mix(in srgb, var(--accent) 4.5%, transparent) !important;
+  border: 0 !important;
+  outline: none;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+body
+  .modal.leafEditor
+  :is(.fields, .prepDetails, .timing, .box6)
+  :is(.ros-trigger, input):focus-visible,
+body .modal .pref3 .prefFields :is(input, .ros-trigger):focus-visible {
+  background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+  box-shadow: 0 0 0 2px var(--leaf-edge) !important;
+}
+body .modal.leafEditor .timing .fixedChoice {
+  gap: 9px !important;
+}
+body .modal.leafEditor .bar6 label {
+  gap: 7px;
+}
+body .modal.leafEditor .slot6 {
+  width: 100%;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  flex-wrap: wrap;
+  line-height: 1.6;
+  text-align: left;
+  padding: 7px 8px;
+  margin-block: 4px;
+  font-size: 13px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.slot6 span {
+  flex: 1;
+  min-width: 80px;
+  overflow-wrap: anywhere;
+}
+.slot6 time {
+  color: var(--leaf-tone);
+  font-variant-numeric: tabular-nums;
+}
+body .rich6 > .bar6 {
+  background: transparent;
+  padding-left: 0;
+  margin-inline-start: -5px;
+}
+body .rich6 > .bar6 button:not(.primary) {
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+}
+body .rich6 > .bar6 button:not([aria-label]) {
+  width: auto;
+  border-radius: 12px;
+}
+body .rich6 .tiptap {
+  min-height: clamp(84px, 12vh, 145px);
+}
+body .leafEditor .editorBody {
+  container-type: inline-size;
+}
+@container (min-width:570px) {
+  body
+    .modal.leafEditor
+    .bodyToggle.visual6:not(:has(button:nth-of-type(3))):not(:has(small)) {
+    float: right;
+    position: relative;
+    z-index: 1;
+    min-height: 36px;
+    padding: 0;
+    gap: 14px;
+    margin: 4px 0 0 0;
+    width: fit-content;
+  }
+  body .modal.leafEditor .bodyToggle.visual6 + .rich6 > .bar6 {
+    margin-right: 150px;
+  }
+}
+body .modal .box6 {
+  background: transparent;
+  padding: 5px 0 8px;
+  border-radius: 0;
+}
+body .modal .box6 .bar6 {
+  gap: 8px;
+}
+body .modal .inner6 .box6 > input:not([type="checkbox"]) {
+  font-size: 16px;
+  padding: 10px 3px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--leaf-edge) !important;
+}
+body .panel6 .box6 small {
+  max-width: 58ch;
+}
+body .modal .leafReview {
+  background: transparent;
+  padding: 5px 0 0;
+  box-shadow: none;
+  border: none;
+}
+.send6 {
+  margin: 0 0 15px;
+  padding: 0 1px;
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.send6 header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.send6 header b {
+  font-size: 17px;
+  letter-spacing: -0.2px;
+}
+.send6 header span {
+  color: var(--leaf-tone);
+  font-size: 13px;
+}
+.send6 .question6 {
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24vh;
+  overflow: auto;
+}
+.send6 .included6 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  color: var(--leaf-tone);
+  font-size: 13px;
+}
+.send6 summary {
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--leaf-tone);
+}
+.send6 details {
+  font-size: 13px;
+  padding: 10px 0;
+  border-block: 1px solid var(--leaf-edge);
+  overflow-wrap: anywhere;
+}
+.send6 details[open] summary {
+  margin-bottom: 10px;
+}
+.send6 details pre {
+  font-family: inherit;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+body .modal .prefFields {
+  column-gap: 12px;
+  row-gap: 10px;
+}
+@media (hover: hover) {
+  body .modal input[type="checkbox"]:hover {
+    border-color: var(--accent) !important;
+  }
+  body .slot6:hover {
+    filter: brightness(0.97);
+  }
+}
+@media (forced-colors: active) {
+  body .modal input[type="checkbox"] {
+    appearance: auto !important;
+  }
+}
+
+body .shell .owner6 {
+  font-size: 12px;
+  background: none;
+  color: var(--leaf-tone);
+  max-width: 32%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 6px 2px;
+}
+.sequence6 {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 16px;
+  line-height: 1.65;
+  font-size: 13px;
+  color: var(--leaf-tone);
+}
+.sequence6 span + span:before {
+  content: "›";
+  padding-right: 8px;
+  opacity: 0.6;
+}
+.sequence6 b {
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+body .reviewRows .diff3 pre:empty {
+  display: none;
+}
+body .reviewRows .diff3 {
+  border-radius: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--leaf-edge);
+  box-shadow: none;
+  padding: 13px 2px;
+}
+body .reviewRows .diff3 pre {
+  font-family: inherit;
+  line-height: 1.75;
+  font-size: 13px;
+  color: var(--leaf-tone);
+}
+.signals6 {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0 12px;
+}
+.split6 {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.meter6 {
+  display: grid;
+  grid-template-columns: 92px 1fr 90px;
+  gap: 14px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--leaf-tone);
+  font-variant-numeric: tabular-nums;
+}
+.meter6 > div,
+.slotTime6 > div {
+  border-radius: 10px;
+  background: var(--leaf-edge);
+  height: 5px;
+  overflow: hidden;
+}
+.meter6 i,
+.slotTime6 i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.slotTime6 {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+.slotTime6 > div {
+  height: 3px;
+}
+.meter6 span:last-child {
+  text-align: right;
+}
+.signals6 summary {
+  font-size: 12px;
+  color: var(--muted);
+}
+@media all {
+  html:not([data-still="true"]) :is(.meter6, .slotTime6) i {
+    transform-origin: left;
+    animation: progress6 0.24s var(--leaf-ease);
+  }
+}
+@keyframes progress6 {
+  from {
+    transform: scaleX(0.3);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}

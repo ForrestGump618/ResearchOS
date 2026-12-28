@@ -1,0 +1,109 @@
+body .shell .library .resources7{padding-bottom:0!important;gap:10px}
+body .shell .library .listTop{min-width:0;flex-wrap:wrap;gap:9px}
+.resources7 .listTop h2{flex-shrink:0}
+body .shell .resource7 {gap:8px}
+.tableMeta7{min-height:38px;gap:9px;align-items:center;font-size:13px;color:var(--quiet)}
+body .shell .tableMeta7 .btn{background:none;font-size:13px;height:30px;padding:0 8px;color:var(--nav7)}
+body .shell .tableMeta7 .btn:is(:hover,.filtered7){background:var(--selected7)}
+.facet7{padding:15px;min-width:190px;max-width:300px;max-height:46vh}
+.facet7 section+section{margin-top:12px;border-top:1px solid var(--divider);padding-top:12px}
+.facet7 b{font-size:13px;color:var(--quiet)}
+.facet7 button{width:100%;padding:8px 4px;justify-content:space-between;overflow-wrap:anywhere}
+.facet7 button:hover,.facet7 button[aria-pressed=true]{background:var(--selected7)}
+.tagBatch7{display:flex;gap:10px;padding:12px}
+.tagBatch7 input{max-width:160px}
+.grid7{position:relative;container:dataset / inline-size;--extra:max(0px,100cqi - 843px);--cells:40px calc(var(--c0) + var(--extra) * .43) calc(var(--c1) + var(--extra) * .1) calc(var(--c2) + var(--extra) * .2) calc(var(--c3) + var(--extra) * .12) minmax(var(--c4),1fr);--minimum:calc(40px + var(--c0) + var(--c1) + var(--c2) + var(--c3) + var(--c4))}
+.gridRow7{min-width:var(--minimum);display:grid;grid-template-columns:var(--cells);align-items:stretch;border-bottom:1px solid var(--divider);font-size:14px;min-height:58px}
+.gridRow7>div{position:relative;min-width:0;text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:0 12px}
+.gridHead7{background:var(--weak);border-top:1px solid var(--divider);position:sticky;top:0;z-index:2;min-height:42px;color:var(--nav7);font-weight:550;font-size:13px}
+.gridHead7>div>button{height:100%;width:100%;justify-content:flex-start;text-align:left;gap:6px}
+.gridHead7>div[aria-sort]:not([aria-sort=none]) button{color:var(--brand7)}
+.gridHead7 svg{width:14px;height:14px}
+.gridHead7 [role=separator]{position:absolute;right:0;inset-block:8px;display:block;width:9px;cursor:col-resize;touch-action:none;border-right:1px solid var(--divider)}
+.gridHead7 [role=separator]:is(:hover,:active,:focus-visible){border-right:2px solid var(--brand7)}
+body .shell .gridRow7>div:first-child{display:grid;place-items:center;padding:0}
+body .shell .grid7 input[type=checkbox]{appearance:none!important;width:16px!important;height:16px!important;border-radius:4px!important;border:1px solid #a7b3be!important;background:transparent!important;box-shadow:none!important;cursor:pointer;display:grid;place-items:center;margin:0!important}
+body .shell .grid7 input[type=checkbox]:is(:checked,:indeterminate){border-color:#365d73!important;background:#365d73!important}
+body .shell .grid7 input[type=checkbox]:is(:checked,:indeterminate)::after{content:"";display:block;width:8px;height:4px;border-left:2px solid white;border-bottom:2px solid white;transform:translateY(-1px) rotate(-45deg)}
+body .shell .grid7 input[type=checkbox]:indeterminate::after{border-left:0;height:0;transform:none}
+body .shell .dataRow7{cursor:pointer;color:var(--body7)}
+body .shell .dataRow7>div:nth-child(n+3){line-height:58px}
+body .shell .dataRow7:hover{background:var(--weak)}
+body .shell .picked7,body .shell .picked7:hover{background:var(--selected7)}
+body .shell .resourceName7.recordLine{display:flex!important;width:100%;gap:11px;padding:0!important;height:100%;min-height:0;outline-offset:-2px;align-items:center;justify-content:flex-start!important;box-shadow:none!important;color:var(--body7);border:0;background:none!important;line-height:1.5;font-size:14px;font-weight:500;text-align:left;overflow:hidden}
+.resourceName7>span,.resourceName7 small{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .shell .resourceName7 small{color:var(--quiet);font-size:12px;margin:2px 0 0}
+body .shell .resourceName7 svg{height:18px;width:18px;flex-shrink:0;color:var(--brand7)}
+body .shell .resourceName7 svg[data-kind=run]{color:#468276}
+body .shell .resourceName7 svg[data-kind=analysis]{color:#796e99}
+body .shell .resourceName7 svg[data-kind=reference]{color:#9e714c}
+.stateDot7{display:inline-block;width:7px;height:7px;background:#68998b;margin-right:8px;border-radius:50%;vertical-align:2px}
+.stateDot7.amber7{background:#c59255}
+.grid7 time{font-size:12px;color:var(--quiet);font-variant-numeric:tabular-nums}
+@container workspace (max-width:1199px){
+ body .shell .library .rowTabs.switch>button{padding:0 9px!important}
+ body .shell .library .rowTabs.switch>button svg{display:none}
+ body .shell .library .padded,body .shell .library .overview7,body .shell .calendar .agenda7{padding-inline:23px!important}
+ body .shell .library>.toolbar,body .shell .calendar>.calendarTools{padding-inline:20px;gap:7px}
+ body .shell .cols7 section:first-child{padding-right:24px}
+ body .shell .cols7 section+section{padding-left:22px}
+ body .shell .overview7 .cols7 {grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+ body .shell .overview7 .steps7{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container workspace (max-width:959px){
+ body .shell .overview7 .cols7 {grid-template-columns:minmax(0,1fr);margin-top:18px}
+ body .shell .overview7 .cols7>section{padding:0;border:0}
+ body .shell .library .overview7 .steps7{display:flex;flex-wrap:wrap;gap:8px}
+ body .shell .library .overview7 .steps7 button{flex:0 0 auto}
+ body .shell .library .rowTabs.switch>button {padding:0 8px!important}
+ body .shell .toolbar .more7 svg{display:none}
+ body .shell .library .localSearch{width:145px}
+ body .shell .library .toolbar .localSearch{max-width:155px}
+ body .shell .grid7{--extra:max(0px,100cqi - 693px);--cells:40px calc(var(--c0) + var(--extra) * .6) var(--c1) calc(var(--c2) + var(--extra) * .2) minmax(var(--c3),1fr);--minimum:calc(40px + var(--c0) + var(--c1) + var(--c2) + var(--c3))}
+ .gridRow7>div:nth-child(6){display:none}
+ body .shell .library .listTop .picker{display:none}
+ body .shell .calendar .projFilter{display:none}
+}
+@container workspace (max-width:719px){
+ body .shell .library .padded,body .shell .library .overview7,body .shell .calendar .agenda7{padding-inline:16px!important}
+ body .shell .library>.toolbar,body .shell .calendar>.calendarTools{padding-inline:12px;gap:4px;flex-wrap:wrap}
+ body .shell .library .rowTabs.switch>button{padding:0 7px!important}
+ body .shell .grid7{--cells:38px calc(var(--c0) + max(0px,100cqi - 406px) * .8) minmax(var(--c3),1fr);--minimum:calc(38px + var(--c0) + var(--c3))}
+ .gridRow7>div:is(:nth-child(3),:nth-child(4)){display:none}
+ body .shell .daySlots7 small{display:none}
+ body .shell .agenda7 .dayLine7{grid-template-columns:85px minmax(0,1fr) 32px;padding-inline:4px}
+ body .shell .daySlots7 time{width:auto}
+ body .shell .library .toolbar .localSearch{width:108px}
+ body .shell .library .more7{padding:0 6px}
+ body .shell .library .listTop{flex-wrap:wrap}
+ .tableMeta7{flex-wrap:wrap}
+}
+:root:not([data-still=true]) :is(.dataRow7,.dayLine7){transition:background-color var(--duration-quick) ease}
+:root:not([data-still=true]) .grid7{animation:rise7 var(--duration-fast) var(--ease-smooth-out)}
+:root:not([data-still=true]) .grid7 input:checked::after{animation:checkIn7 var(--duration-quick) var(--ease-smooth-out)}
+
+
+body .shell .recordLine.resourceName7>span{width:auto;flex:1;font-size:14px;color:var(--body7)}
+body .shell .gridRow7{min-height:0}
+body .shell .gridHead7{height:42px}
+body .shell .gridRow7.dataRow7{height:58px}
+body .shell .gridRow7 [role=cell]{line-height:normal}
+body .shell .gridRow7 [role=cell]:nth-child(n+3){line-height:57px}
+body .shell .gridHead7 button{display:flex;align-items:center}
+body .shell .gridHead7 [role=separator]{right:0;z-index:1}
+body .shell .grid7{overscroll-behavior:contain}
+@container workspace (max-width:745px) {
+ body .shell .grid7{--cells:38px calc(var(--c0) + max(0px,100cqi - 406px) * .8) minmax(var(--c3),1fr);--minimum:calc(38px + var(--c0) + var(--c3))}
+ .gridRow7>div:is(:nth-child(3),:nth-child(4),:nth-child(6)){display:none}
+}
+
+body .shell .library>.toolbar .rowTabs.switch{order:0;width:auto;flex-wrap:nowrap;justify-content:flex-start}
+body .shell .library>.toolbar>.spacer{display:block;flex:1}
+body .shell .library>.toolbar{flex-wrap:nowrap}
+body .shell .library>.toolbar .localSearch{flex:0 1 auto}
+body .shell .library .listTop{padding-inline:0}
+@container workspace (max-width:780px){
+ body .shell .library>.toolbar .rowTabs.switch{height:52px}
+ body .shell .library>.toolbar .localSearch{max-width:126px}
+ body .shell .library .listTop .localSearch{width:144px;max-width:144px}
+}

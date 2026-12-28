@@ -1,0 +1,881 @@
+/* Silver · a continuous desktop surface */
+:root {
+  --ink: #272b30;
+  --muted: #626970;
+  --line: #e5e7ea;
+  --wash: color-mix(in srgb, var(--accent) 8%, white);
+  --base: color-mix(in srgb, var(--surface) 15%, white);
+  --nav: color-mix(in srgb, var(--rail) 23%, #f3f4f6);
+  --strong: color-mix(in srgb, var(--accent) 51%, #1c232b);
+  --glass: rgba(252, 253, 254, 0.93);
+  --green: var(--strong);
+  --motion: 150ms;
+  --blur: 14px;
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-synthesis: none;
+}
+:root[data-contrast="true"] {
+  --ink: #080808;
+  --muted: #353535;
+  --line: #aeb2b4;
+  --strong: #050505;
+}
+:root[data-solid="true"] {
+  --glass: white;
+  --blur: 0px;
+}
+body,
+.shell,
+.loading {
+  background: var(--base);
+}
+.shell,
+.shell.wideNav {
+  gap: 0;
+  padding: 0;
+  isolation: isolate;
+}
+.shell {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+.shell.wideNav {
+  grid-template-columns: 176px minmax(0, 1fr);
+}
+.shell main.column,
+.calendar,
+.sideDay {
+  gap: 0;
+}
+main.column {
+  overflow: hidden;
+}
+b,
+strong,
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 550;
+}
+.shell .glass {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: var(--base);
+}
+.rail {
+  background: var(--nav);
+  border-right: 1px solid var(--line);
+  padding: 10px 0;
+  gap: 14px;
+}
+.profile {
+  width: 32px;
+  height: 32px;
+  margin-inline: 12px;
+  background: #333b44;
+  box-shadow: none;
+}
+.profile .lucide {
+  width: 18px;
+  height: 18px;
+}
+.navGlass,
+.rail .projects {
+  padding: 0 9px;
+  gap: 5px;
+  box-shadow: none;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.navGlass button,
+.projects .projectList button,
+.projects > .row {
+  height: 36px;
+  border-radius: 7px;
+}
+.navGlass .lucide,
+.projects .row .lucide {
+  width: 18px;
+  height: 18px;
+}
+.navGlass button.active,
+.projectList .active,
+.navGlass button.active:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 13%, var(--nav));
+  color: var(--strong);
+  box-shadow: none;
+}
+.projects {
+  border-top: 1px solid #00000010;
+  padding-top: 9px !important;
+}
+.projects .projectList {
+  padding: 0;
+}
+button,
+.icon,
+.switch,
+.switch button,
+.btn,
+.round,
+.searchBtn,
+.localSearch,
+.editorTabs button,
+.boardCard,
+.manage button,
+.editor .projectChoice,
+.editor .statusSelect,
+.ros-trigger,
+.ros-date-field,
+.modal input:not([type="checkbox"], [type="radio"], [type="range"]) {
+  border-radius: 6px;
+  box-shadow: none;
+}
+button {
+  transition:
+    transform var(--motion),
+    opacity var(--motion);
+}
+button:not(.slot, .tile, .plusSlot):active:not(:disabled) {
+  transform: scale(0.98);
+  transition-duration: 90ms;
+}
+button:focus-visible,
+input:focus-visible {
+  outline-color: var(--strong);
+}
+.btn,
+.icon,
+.switch button,
+.icon.round {
+  height: 31px;
+  min-height: 0;
+  font-size: 13px;
+}
+.btn.primary,
+.btn.primary:hover:not(:disabled) {
+  background: var(--strong);
+  box-shadow: none;
+  color: white;
+}
+.btn:not(.primary),
+.switch,
+.searchBtn,
+.round {
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+.btn.primary:hover:not(:disabled) {
+  opacity: 0.89;
+}
+.topbar {
+  height: 48px;
+  gap: 9px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 10px 0 19px;
+  background: var(--base);
+  container-type: inline-size;
+}
+.topbar h1 {
+  font-size: 18px;
+  font-weight: 550;
+  letter-spacing: 0;
+  max-width: 30%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.topbar .titleDrag {
+  min-width: 12px;
+  flex: 0.13;
+}
+#dateBar {
+  flex: 1;
+  min-width: 0;
+}
+.calendarTools {
+  width: 100%;
+  gap: 9px;
+}
+.calendarTools h2 {
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.calendarTools .switch,
+.switch.arrows {
+  padding: 2px;
+  gap: 1px;
+  background: var(--nav);
+  border: none;
+}
+.calendarTools .switch.arrows {
+  background: transparent;
+}
+.calendarTools .switch button,
+.calendarTools .switch:not(.arrows) button {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  min-width: 0;
+}
+.calendarTools .switch.arrows button {
+  width: 24px;
+  padding: 0;
+}
+.calendarTools .switch button.active {
+  color: var(--strong);
+  box-shadow: 0 1px 3px #00000012;
+  background: white;
+}
+.calendarTools .btn,
+.calendarTools .round,
+.toolbar .btn {
+  padding: 0 10px;
+  font-size: 13px;
+  height: 30px;
+  min-height: 0;
+  border-radius: 6px;
+  max-width: 138px;
+  overflow: hidden;
+}
+.topbar .searchBtn {
+  width: clamp(238px, 20vw, 344px);
+  height: 32px;
+  min-width: 0;
+  padding: 0 8px 0 10px;
+  gap: 8px;
+  background: var(--nav);
+  border-color: transparent;
+  color: #60676e;
+  justify-content: flex-start;
+}
+.topbar .searchBtn span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar .searchBtn kbd {
+  font-size: 11px;
+}
+.topbar .addBtn {
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 6px;
+}
+.topbar .windowButtons {
+  padding-left: 6px;
+  margin-left: 3px;
+}
+.topbar .windowButtons .icon {
+  width: 29px;
+}
+.topbar:has(#dateBar) .titleDrag {
+  flex: 0;
+  min-width: 0;
+}
+.topbar:not(:has(#dateBar)) .titleDrag {
+  flex: 1;
+}
+@container (max-width:1110px) {
+  .topbar .searchBtn span,
+  .topbar .searchBtn kbd {
+    display: none;
+  }
+  .topbar .searchBtn {
+    width: 32px;
+    justify-content: center;
+    padding: 0;
+  }
+  .calendarTools .switch:not(.arrows) button {
+    padding: 0 8px;
+  }
+  .topbar .draftsBtn {
+    font-size: 0;
+    padding: 0 6px;
+    gap: 0;
+  }
+}
+@container (max-width:940px) {
+  .calendarTools {
+    gap: 4px;
+  }
+  .calendarTools .switch:not(.arrows) button,
+  .wideNav .calendarTools .switch:not(.arrows) button {
+    padding-inline: 6px;
+  }
+  .topbar .addBtn {
+    font-size: 0;
+    gap: 0;
+    padding: 0 8px;
+  }
+  .calendarTools h2 {
+    font-size: 15px;
+  }
+  .calendarTools .btn {
+    max-width: 68px;
+    padding: 0 5px;
+  }
+  .topbar .windowButtons {
+    gap: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .topbar .windowButtons .icon {
+    width: 24px;
+  }
+  .calendarTools .switch.arrows button {
+    width: 19px;
+  }
+  .calendarTools .round {
+    padding: 0;
+    width: 23px;
+  }
+}
+.calendarLayout {
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 22vw, 316px);
+  gap: 0;
+}
+.timeGrid {
+  padding: 0;
+}
+.dateHeader {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.weekHead {
+  border-radius: 5px;
+  font-size: 13px;
+  gap: 7px;
+}
+.weekHead strong,
+.weekHead.sel strong,
+.weekHead.today:not(.sel) strong {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  box-shadow: none;
+}
+.weekHead.sel strong {
+  background: var(--wash);
+}
+.weekHead.today strong,
+.weekHead.today:not(.sel) strong {
+  background: var(--strong);
+  color: #fff;
+}
+.tickCol span {
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 4px;
+}
+.clockGrid {
+  min-height: calc(var(--hours) * 48px);
+}
+.dayCol,
+.dayCol.highlight + .dayCol {
+  border-color: var(--line);
+}
+.dayCol.weekend {
+  background: #f9f9f8;
+}
+.dayCol.highlight,
+.highlight {
+  background: color-mix(in srgb, var(--accent) 3%, white);
+}
+.slot {
+  border-color: var(--line);
+}
+.nowLine {
+  background: #a47866;
+  height: 1px;
+}
+.nowLine:before {
+  background: #a47866;
+}
+.shell button.tile {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tag) 15%, white);
+  color: color-mix(in srgb, var(--tag) 30%, #15191d);
+  border: 0;
+  border-left: 2px solid var(--tag);
+  box-shadow: none;
+}
+.shell button.tile.waiting {
+  border-left-style: dashed;
+}
+.shell button.tile.done {
+  opacity: 0.65;
+  background: var(--nav);
+}
+.shell button.tile:hover:not(:disabled),
+.shell button.tile:focus {
+  background: color-mix(in srgb, var(--tag) 21%, white);
+  box-shadow: inset 0 0 0 1px var(--tag);
+}
+.shell button.clockTile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 5px 7px;
+  gap: 1px;
+  container-type: size;
+}
+.clockTile b,
+.clockTile.tall b {
+  white-space: nowrap;
+  font: 500 13px/18px inherit;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+  flex-shrink: 0;
+}
+.shell .clockTile small {
+  color: inherit;
+  opacity: 0.88;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 15px;
+  flex-shrink: 0;
+}
+.shell button.clockTile.micro {
+  padding: 0 5px;
+}
+.shell button.clockTile.short {
+  padding: 2px 6px;
+}
+@container (max-height:32px) {
+  .clockTile small {
+    display: none;
+  }
+}
+@container (max-height:16px) {
+  .clockTile b {
+    font-size: 11px;
+    line-height: 13px;
+  }
+}
+@container (max-height:10px) {
+  .clockTile b {
+    visibility: hidden;
+  }
+}
+.stretchEnd {
+  height: 5px;
+  position: absolute;
+  inset: auto 0 0;
+  cursor: ns-resize;
+}
+.sideDay {
+  background: var(--base);
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+.sideDay .padded {
+  padding: 15px 17px;
+}
+.sideDay h2 {
+  font-size: 15px;
+  letter-spacing: 0;
+  font-weight: 550;
+}
+.sideDay .agendaItem,
+.sideDay .agendaItem.current {
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  min-height: var(--row);
+  padding: 3px 1px;
+  margin: 0;
+}
+.sideDay .agendaItem.current,
+.sideDay .agendaItem:hover {
+  background: var(--wash);
+}
+.sideDay .agendaItem .go {
+  height: var(--row);
+  gap: 9px;
+}
+.agendaItem .go b {
+  font-size: 13px;
+  font-weight: 450;
+}
+.agendaItem .agendaTime {
+  min-width: 46px;
+  font-size: 12px;
+  color: var(--muted);
+  border: none;
+}
+.sideDay .agendaItem.current .checkRing {
+  border-color: var(--strong);
+}
+.sideDay .followPane {
+  border-top: 1px solid var(--line);
+}
+.dayEmpty,
+.dayEmpty button {
+  font-size: 13px;
+}
+.dayEmpty > svg {
+  color: var(--muted);
+}
+.library > .toolbar {
+  padding: 12px 18px 0;
+}
+.library > .glass,
+.board {
+  padding: 6px 18px 14px;
+}
+.library .recordLine {
+  border-radius: 4px;
+  padding: 8px 9px;
+}
+.library .switch {
+  border: 0;
+}
+.board .bucket {
+  border-radius: 8px;
+  background: var(--nav);
+}
+.scrim {
+  backdrop-filter: none;
+  background: #20273530;
+}
+.modal,
+.settings.modal,
+.modal.editor {
+  background: #fff;
+  box-shadow:
+    0 14px 58px #10192020,
+    0 2px 7px #141d2410;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.modal.settings {
+  width: 635px;
+}
+.editor .writing,
+.prose {
+  font-size: var(--bodySize);
+  font-family: var(--face), "Microsoft YaHei UI", sans-serif;
+  line-height: 1.7;
+}
+.ros-select-menu,
+.pop,
+.ros-date-pop,
+.ctxMenu,
+.modal.capture {
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  border-radius: 8px;
+}
+.scrim:has(.capture) {
+  align-items: flex-start;
+  padding-top: 13vh;
+}
+.modal.capture {
+  width: 642px;
+  max-height: 76vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.captureLine {
+  padding: 13px 17px;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.captureLine textarea {
+  border: 0;
+  outline: 0;
+  resize: none;
+  flex: 1;
+  padding: 4px 0;
+  background: none;
+  font-size: 16px;
+  min-height: 28px;
+}
+.captureBody {
+  padding: 11px;
+  min-height: 113px;
+  max-height: 53vh;
+}
+.captureFoot {
+  padding: 9px 15px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.captureFoot button {
+  padding: 4px 6px;
+}
+.captureFoot svg,
+.cmdRow svg,
+.shortcuts svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.cmdRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  padding: 8px 11px;
+  gap: 10px;
+  min-height: 38px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.cmdRow b,
+.cmdRow small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmdRow b {
+  font-weight: 500;
+  max-width: 60%;
+}
+.cmdRow small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.cmdRow span,
+.cmdRow > svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.hot,
+.cmdRow:hover:not(:disabled) {
+  background: var(--wash);
+  color: var(--strong);
+}
+.shortcuts,
+.tweaks {
+  padding: 7px 6px;
+  gap: 10px;
+  font-size: 13px;
+}
+.kindGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.kindGrid button {
+  justify-content: flex-start;
+  padding: 10px;
+}
+.cue {
+  padding: 10px 10px 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sheet {
+  max-height: 27vh;
+  overflow: auto;
+  background: white;
+}
+.sheet table {
+  border-collapse: collapse;
+  min-width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.sheet th,
+.sheet td {
+  border: 1px solid var(--line);
+  padding: 4px 9px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheet th {
+  background: var(--nav);
+  font-weight: 500;
+}
+.looks {
+  display: grid;
+  gap: 17px;
+  margin-top: 18px;
+}
+.looks label {
+  font-size: 13px;
+}
+.looks label input {
+  margin: 0 5px;
+}
+.scheme {
+  gap: 6px;
+}
+.scheme button {
+  flex-direction: column;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.scheme i {
+  height: 22px;
+  width: 42px;
+  border-radius: 4px;
+}
+.alarm {
+  position: fixed;
+  right: 18px;
+  top: 55px;
+  padding: 12px 20px;
+  border-radius: 9px;
+  z-index: 89;
+  background: var(--base);
+  box-shadow: 0 6px 30px #0002;
+}
+@media (max-width: 1100px) {
+  .calendarLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sideDay {
+    width: 300px;
+  }
+}
+
+[data-still="true"] * {
+  transition: none !important;
+  animation: none !important;
+}
+[data-dark="true"] {
+  filter: invert(1) hue-rotate(180deg);
+  background: #171819;
+}
+[data-dark="true"] img,
+[data-dark="true"] canvas,
+[data-dark="true"] .sheet img,
+[data-dark="true"] svg:not(.lucide) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+body {
+  margin: 0;
+}
+.topbar .addBtn {
+  min-width: 0;
+}
+.topbar .calendarTools .projFilter {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+}
+@container (max-width:940px) {
+  .calendarTools .projFilter {
+    display: none !important;
+  }
+  .topbar .draftsBtn {
+    max-width: 24px;
+  }
+}
+.shell .dayCol,
+.drawerMask {
+  border-radius: 0;
+}
+.shell .calendarTools {
+  min-width: 0;
+}
+.assetEmpty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  height: 100%;
+  color: var(--muted);
+}
+.assetEmpty h2 {
+  font-size: 16px;
+  font-weight: 450;
+}
+.picker {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+}
+.shell .clockTile {
+  container-name: calEvent;
+}
+@container calEvent (max-width:76px) {
+  .clockTile b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .clockTile small {
+    display: none;
+  }
+}
+
+.modal.organize {
+  width: 655px;
+}
+.pending {
+  background: var(--wash);
+  padding: 9px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.thumb img {
+  width: 42px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.modal.photoView {
+  padding: 8px;
+  width: auto;
+  max-width: 90vw;
+}
+.photoView img {
+  max-width: 85vw;
+  max-height: 82vh;
+  object-fit: contain;
+}
+.shell .topbar {
+  z-index: 8;
+  overflow: visible;
+}
+.popover {
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  border-radius: 8px;
+}
+@container (max-width:810px) {
+  .calendarTools .btn {
+    max-width: 50px;
+  }
+  .topbar .windowButtons .icon {
+    width: 23px;
+  }
+  .calendarTools {
+    gap: 2px;
+  }
+}
