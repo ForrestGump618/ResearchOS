@@ -1,6 +1,8 @@
 /* Layout surfaces. Only overlays float above the workspace. */
 :root{--frame:#f3f5f7;--side:#f0f3f5;--paper:#fff;--weak:#f7f8fa;--divider:#e5e8ec;--ink:#20242b;--body7:#303640;--nav7:#424a56;--quiet:#646d79;--brand7:#365d73;--selected7:#e7eff4;--title7:#191d24;--module7:#222832}
-:root[data-dark=true]{--frame:#1e2228;--side:#1c2025;--paper:#24292f;--weak:#292f36;--divider:#383f47;--ink:#eef1f5;--body7:#dce0e5;--nav7:#d5dce3;--quiet:#adbac6;--brand7:#aed1e6;--selected7:#324654;--title7:#f3f5f8;--module7:#e7ecf0}
+/* The existing dark renderer in mist.css inverts the root surface once.
+   Supply pre-inversion neutrals here so the workspace and legacy forms agree. */
+:root[data-dark=true]{--frame:#dedfe1;--side:#dcdee0;--paper:#e6e7e8;--weak:#d9dbdd;--divider:#c4c7ca;--ink:#15171a;--body7:#202328;--nav7:#2b3135;--quiet:#535b63;--brand7:#22485e;--selected7:#c2d1db;--title7:#121517;--module7:#171b1e}
 :root:not([data-tone="雾白"]):not([data-dark=true]){--side:color-mix(in srgb,var(--rail) 55%,white);--brand7:var(--accent);--selected7:color-mix(in srgb,var(--accent) 11%,white)}
 body .shell{grid-template-columns:76px minmax(0,1fr);padding:0!important;gap:0!important;background:var(--frame)!important;color:var(--ink);--line:var(--divider);--muted:var(--quiet)}
 body .shell.wideNav{grid-template-columns:216px minmax(0,1fr)}
@@ -82,8 +84,8 @@ body .shell .overview7>.lead7{display:-webkit-box;-webkit-line-clamp:2;-webkit-b
 body .shell .overview7 .chip7{display:inline-flex;align-items:center;gap:5px;line-height:1.45;font-size:13px;color:var(--brand7);background:var(--selected7);padding:3px 8px;border-radius:6px;font-weight:500;overflow-wrap:anywhere;max-width:190px}
 body .shell .overview7 .chip7.warn7{color:#88602e;background:#f7f0e4}
 body .shell .overview7 .chip7.ok7{background:#e8f2ed;color:#396954}
-:root[data-dark=true] body .shell .overview7 .chip7.warn7{background:#483a29;color:#f3cd9b}
-:root[data-dark=true] body .shell .overview7 .chip7.ok7{background:#283f38;color:#addec7}
+:root[data-dark=true] body .shell .overview7 .chip7.warn7{background:#efd9be;color:#643c14}
+:root[data-dark=true] body .shell .overview7 .chip7.ok7{background:#c0dcd1;color:#1d4837}
 body .shell .overview7 .kind7{display:inline-flex;color:var(--brand7)}
 body .shell .overview7 .kind7[data-kind=dataset]{color:#518077}
 body .shell .overview7 .kind7[data-kind=paper]{color:#7c6c95}
