@@ -1,11 +1,11 @@
 <div align="center">
   <img src="app/icon.svg" alt="Research OS" width="76">
   <h1>Research OS</h1>
-<p><a href="docs/dots-0.9.2.md"><strong>0.9.2 开发版 · 季度计划、跨会话跟进与提醒</strong></a></p>
+<p><a href="docs/dots-0.9.2.md"><strong>0.9.2 正式版 · 季度计划、跨会话跟进与提醒</strong></a></p>
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>
-    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.8.1"><strong>下载 0.8.1</strong></a> ·
+    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.9.2"><strong>下载 0.9.2</strong></a> ·
     <a href="docs/quick-start.md">跟做示例</a> ·
     <a href="使用与升级.md">使用手册</a> ·
     <a href="app/README.md">开发指南</a> ·
@@ -13,7 +13,7 @@
   </p>
 </div>
 
-![编辑论文时，右侧助手显示逐段修改、已处理数量和撤回按钮](docs/images/review-0.8.1.png)
+![论文审阅时逐段比较原文与建议，单独采用或拒绝修改](docs/images/review-0.9.2.png)
 
 打开课题，先看上次更新了什么、哪些结果需要复核、今天有什么安排。选中一条结果，可以继续查看对应的分析运行、数据集和来源记录。文献、笔记和任务也可以从同一课题中打开。
 
@@ -21,13 +21,23 @@
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
-| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
-| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
+| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/Research-OS-0.9.2-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
+| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/Research-OS-0.9.2-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
+| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/Research-OS-0.9.2-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
 
-Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/SHA256SUMS.txt)
+Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/SHA256SUMS.txt)
 
 第一次使用，建议先在 **设置 → 工作区** 新建一个空工作区，再用 [四行虚构数据](TNBC_QA.csv) 跑一遍[随访研究示例](docs/quick-start.md)。创建课题、整理资料和安排任务都可以直接在界面中完成。
+
+## 用 DOTS 接着上次的工作
+
+打开铃铛里的 **记忆与关注**，选择两周、一个月或三个月，生成阶段计划。需要时，把其中一步排进日历。下次打开新会话，可以直接问「上次那份计划，哪些已经安排好了？」
+
+- 在新会话中接着讨论，优先参考最近更正和关联记录的当前状态。
+- 订阅 PubMed 后，助手可以从未读论文里找出新文章。重复刷新相同结果不会增加未读数。
+- 开启后台提醒后，关闭窗口会保留托盘应用。完全退出后只有已交给系统的定时提醒继续生效。
+
+[设置自动跟进](docs/dots-0.9.1.md) · [0.9.2 使用与验收](docs/dots-0.9.2.md) · [下载测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/Research-OS-0.9.2-QA.zip)
 
 ## 交给研究助手
 
@@ -37,11 +47,18 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 
 执行时可以继续输入。比如在新任务还处于暂存阶段时，补充「撤回刚才的安排，只保留校对终稿」。完成后点击回复底部的记录名称，核对实际写入的内容。
 
+<details>
+<summary>查看助手的参考范围</summary>
+
+![选择参考整个项目，或只看已引用的资料](docs/images/scope-0.9.2.png)
+
+</details>
+
 ### 审阅与复算
 
-写作时在右侧选择「建议」，逐段编辑、采用或拒绝修改。提交后可以从回答下方打开对应版本。要核对分析笔记，点「复算」，或问助手「请用原表复算这份结果」。
+写作时可以让助手生成修订，在右侧逐段编辑、采用或拒绝修改。提交后可以从回答下方打开对应版本。要核对分析笔记，点「复算」，或问助手「请用原表复算这份结果」。
 
-[下载模拟评分表](docs/demo81.csv) · [查看操作步骤和手算结果](docs/studio-0.8.1.md) · [下载测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-QA.zip)
+[下载模拟评分表](docs/demo81.csv) · [查看操作步骤和手算结果](docs/studio-0.8.1.md) · [下载 0.8.1 复算示例记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.8.1/Research-OS-0.8.1-QA.zip)
 
 > [!IMPORTANT]
 > 课题工作区保存在本机。使用远程模型时，提问、选定内容、文件路径、按需读取的文本和查询结果可能发送给模型服务。连接目录前请核对资料范围。配置第三方连接器时，单独检查其工具权限。
@@ -75,6 +92,9 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 
 ## 文档
 
+- [0.9.2 正式版](docs/dots-0.9.2.md) · 阶段计划、跨会话接续、文献更新和提醒
+- [0.9.1 设置指南](docs/dots-0.9.1.md) · 本地记忆、后台运行和自动规划
+- [0.9.0 工作台](docs/studio-0.9.md) · 任务、会话与工具实测
 - [0.8.1 使用与验收](docs/studio-0.8.1.md) · 文档审阅、数据复算和测试范围
 
 - [随访研究示例](docs/quick-start.md) · 导入、核算、排期和结果核对
