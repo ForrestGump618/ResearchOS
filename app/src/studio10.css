@@ -102,7 +102,6 @@ html
     .v10 .tabs10,
     .v10 .overview10,
     .menu10,
-    .preview10,
     .v10 .follow10,
     .v10 .action10
   )
@@ -151,7 +150,6 @@ html
     .tabs10,
     .overview10,
     .menu10,
-    .preview10,
     .follow10
   )
   button:not(:disabled, .tmBar8, .tmDot8):hover,
@@ -173,7 +171,6 @@ html
     .tabs10,
     .overview10,
     .menu10,
-    .preview10,
     .follow10
   )
   button:disabled {
@@ -421,7 +418,6 @@ html body .shell.os8.v10.mini10 {
   max-height: min(520px, 75vh);
   overscroll-behavior: contain;
 }
-.menu10.projects10,
 .menu10.manage10 {
   width: min(340px, 85vw);
 }
@@ -860,8 +856,7 @@ html body .v10 .gallery10 :is(.catalog10, .file10) {
   border-top: 1px solid var(--divider);
   padding-top: 18px;
 }
-.follow10,
-.preview10 {
+.follow10 {
   border-radius: 10px;
   background: var(--mist10);
   padding: 14px;
@@ -872,16 +867,6 @@ html body .v10 .gallery10 :is(.catalog10, .file10) {
   font-size: 13px;
   margin: 10px 0 18px;
   overflow-wrap: anywhere;
-}
-.preview10 pre {
-  max-height: 220px;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font: inherit;
-}
-.v10 .preview10 .row10 {
-  justify-content: flex-end;
 }
 .v10 .follow10 :is(textarea, input) {
   background: var(--paper) !important;

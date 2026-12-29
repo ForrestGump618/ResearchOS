@@ -20,11 +20,11 @@ import {
 } from "./migration";
 import { levels, settings as modelSettings, effortLabels } from "./dsh";
 import { collect, dropped, manifest, type Incoming } from "./intake";
-import { FolderOpen, ChevronRight, Layers3, Database, ArrowUpRight, RefreshCw, CircleAlert, BookOpen, Check, Dot } from "lucide-react";
+import { FolderOpen, ChevronRight, RefreshCw, CircleAlert, BookOpen, Check, Dot } from "lucide-react";
 import { Answer, ResponseActions, Exchange, Starters } from "./Answer";
 import { needsDeepSeekSetup } from "./address";
 import { key6, read6, remember as keepMemo, Memo } from "./pulse";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Item } from "../model";
 import { Actions, PdfHandoff } from "../types";
 import { call } from "../bridge";
@@ -144,7 +144,6 @@ export function excerpt(
 type Request = {
   prompt?: string;
   requestedAt?:Date;
-  included?: string[];
   provider?: string;
   modelName?: string;
   text: string;
@@ -173,7 +172,7 @@ export function useConversation(
   close: () => void,
   settings?: () => void,
 ) {
-  const [preview10,review10]=useState<Request>()
+  const preparing = useRef(0)
   const [again8, retry8] = useState(false);
   const ws = a.ws,
     k = groupKey(ws, "chat." + (project?.id || "all"));
@@ -472,9 +471,18 @@ export function useConversation(
     cache([{ ...threads.find(t=>t.id===thread),id:thread,at:Date.now(),turns:next }, ...others].slice(0,20))
     show(next);
   };
-  useEffect(()=>{review10(undefined)},[thread,project?.id,target?.id,target?.rev,ctx.plain,ctx.only,q,current?.endpoint,current?.model,ctx.descriptions,files,directory])
+  // Preparing a prompt can await an editor flush or a spreadsheet read. Drop a stale
+  // draft if the user changes the conversation or its destination in the meantime.
+  const ephemeral = current === temporary() ? current : undefined
+  useLayoutEffect(() => () => { preparing.current++ }, [
+    ws, thread, project?.id, target?.id, target?.rev, action, blocked, q,
+    ctx.only, ctx.plain, ctx.descriptions, ctx.environment, files, directory,
+    current?.name, current?.endpoint, current?.protocol, current?.slot,
+    current?.model, current?.textOnly, ephemeral,
+  ])
   async function run() {
     if (busy || request || localBusy || !q.trim()) return;
+    const ticket = ++preparing.current
     followView.current = true;
     fail("");
     hits(undefined);
@@ -598,7 +606,6 @@ export function useConversation(
       trace.current = [];
       planRef.current = "";
       setOutline("");
-      const count = relevantMemory(ctx.only?[]:memories,q).length;
       const next: Request = {
         type: "model",
         address: current.endpoint,
@@ -607,33 +614,17 @@ export function useConversation(
         modelName: current.model,
         prompt: q,
         requestedAt,
-        included: ctx.plain?[]:[
-          ...ctx.manual.map(x=>"引用 · "+x.title),...ctx.linked.map(x=>"关联 · "+x.title),
-          project && "项目 · " + project.title,
-          ctx.excerpt&&"选区 · "+Math.min(3000,ctx.excerpt.length)+" 字",
-          fields&&"数据表字段",
-          target && (target.body.length>Math.min(7000,Math.floor(current.budget*0.34))?"正文节选 · ":"记录 · ") + target.title,
-          files.length > 0 && "附件 · " + files.length,
-          !ctx.only&&count && count + " 条记忆",
-          briefing&&"跟进与完成情况",
-          past.length && past.length+" 条相关历史",
-          !ctx.only&&turns.length && "最近 " + Math.min(turns.length, 3) + " 轮对话",
-        ].filter(Boolean) as string[],
       };
-      const external=!/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?=[:/]|$)/i.test(current.endpoint)
-      if(external||!ctx.plain){review10(next);window.requestAnimationFrame(()=>document.querySelector(".preview10")?.scrollIntoView({block:"nearest"}));return}
-      change("")
-      ask(next)
-      await send(true,next)
+      if (ticket !== preparing.current) return;
+      change("");
+      ask(next);
+      await send(next);
     } catch (e) {
-      fail(String(e).replace(/^(Error: )+/, ""));
+      if (ticket === preparing.current) fail(String(e).replace(/^(Error: )+/, ""));
     }
   }
-  async function send(
-    textOnly = false,
-    request: Request | undefined = undefined,
-  ) {
-    if (!request || busy || blocked) return;
+  async function send(request: Request) {
+    if (busy || blocked) return;
     if (
       request.type === "model" &&
       (request.address !== current?.endpoint ||
@@ -693,7 +684,7 @@ export function useConversation(
         if (steps.length) await preview(q, steps);
         else change("");
       } else if (current) {
-        const stream = !ctx.plain && !current.textOnly && !textOnly;
+        const stream = !ctx.plain && !current.textOnly;
         const input = {
           text: request.text,
           endpoint: current.endpoint,
@@ -918,21 +909,6 @@ export function useConversation(
           </div>
         );
       })}
-      {preview10&&<div className="preview10 preview12" role="region" aria-label="发送预览">
-       <div className="destination12">
-         <strong>{preview10.modelName}</strong>
-         <span><Layers3 size={14}/>{ctx.plain?"仅消息":ctx.only?"仅引用":project?"当前项目":"工作区"}</span>
-       </div>
-       <div className="host12"><ArrowUpRight size={14}/><span>{preview10.address.split("/").slice(0,3).join("/")}</span></div>
-       {!ctx.plain&&!current?.textOnly&&<div className="scope12"><Database size={14}/><span>可读 {ctx.visible.length} 条{directory&&!ctx.only?" · 本地目录":""} · 工具结果发送至模型</span></div>}
-       <details className="request12"><summary><ChevronRight size={14}/>发送内容{!!preview10.included?.length&&<b>{preview10.included.length}</b>}</summary>
-       {!!preview10.included?.length&&<div className="items12">
-         {preview10.included.map((v,i)=><span key={i} title={v}>{v}</span>)}
-       </div>}
-       <div>{preview10.provider} · {current?.protocol} API</div>
-       <pre>{preview10.text}</pre></details>
-       <div className="row10"><button onClick={()=>review10(undefined)}>取消</button>
-       <button className="action10" onClick={()=>{const t=preview10;review10(undefined);change("");ask(t);void send(ctx.plain,t)}}>确认发送</button></div></div>}
       {request && (
         <div className="leafReview working7">
           <UserMessages

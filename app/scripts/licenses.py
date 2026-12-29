@@ -161,7 +161,7 @@ def main():
     sections={s:f"L{i:03d}" for i,s in enumerate(docs,1)}
     count=len(modules)
     missing=[m for m in modules if not m["refs"]]
-    lines=["Research OS 0.11.3  |  第三方组件与许可  |  Third-party notices","",
+    lines=["Research OS 0.11.4  |  第三方组件与许可  |  Third-party notices","",
            f"清单含 {count} 个组件版本及 {len(docs)} 份去重文本。",
            "前端按 package-lock.json 与已安装的非开发依赖核对。Rust 按 Cargo.lock 和三个目标的正常及构建依赖树核对。",
            "构建用组件与未进入最终二进制的依赖也可能列入。许可表达式取自组件元数据。原文编号可在下文搜索。",

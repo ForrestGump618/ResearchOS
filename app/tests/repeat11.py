@@ -86,8 +86,8 @@ try:
             click(p, "发送")
             for _ in range(100):
                 p.wait_for_timeout(200)
-                if p.locator(".preview10:visible").count(): click(p, "确认发送")
-                elif p.locator(".review8:visible").count():
+                assert not p.locator(".preview10:visible").count()
+                if p.locator(".review8:visible").count():
                     if partial:
                         assert not any(x.get("querySnapshot") for x in live(p))
                         if reject:
@@ -122,6 +122,39 @@ try:
                 assert saved[0]["querySnapshot"]["output"]["rows"] == [[2,9,18]]
                 label="partial reviewed" if partial else "stream resumed" if resume else "two identical streamed saves"
                 print("PASS "+label+", one durable result, original dataset, batch, experiment and mean 9")
+                if not partial and not resume:
+                    # The first turn saved a new object. It did not expand this project's permission.
+                    p.locator(".side10").get_by_role("button",name="数据",exact=True).click()
+                    p.mouse.move(680,620)
+                    p.wait_for_timeout(740)
+                    p.screenshot(path=root.parent/"qa11"/"saved15.png")
+                    for qtext in ["按刚才的结果说说均值", "有效人数有几个？"]:
+                        n=p.locator(".turn").count()
+                        p.get_by_label("任务描述").fill(qtext)
+                        click(p,"发送")
+                        p.locator(".turn").nth(n).wait_for()
+                        assert not p.locator(".preview10").count()
+                    p.wait_for_timeout(300)
+                    p.locator(".desk").screenshot(path=root.parent/"qa11"/"followups15.png")
+                    assert len(requests)==5
+                    assert len([x for x in live(p) if x.get("querySnapshot")])==1
+                    click(p,"新建会话")
+                    p.get_by_label("任务描述").fill("再看上次结果")
+                    click(p,"发送")
+                    p.locator(".turn").first.wait_for()
+                    assert len(requests)==6
+                    context=requests[-1]["messages"][-1]["content"]
+                    assert "历史摘录" in context and "有效人数有几个" in context
+                    assert "对话摘录 [[" not in context
+                    click(p,"参考范围");click(p,"只看已引用的资料")
+                    p.get_by_label("任务描述").fill("只看当前引用")
+                    click(p,"发送")
+                    p.locator(".turn").nth(1).wait_for()
+                    assert len(requests)==7
+                    limited=requests[-1]["messages"][-1]["content"]
+                    assert "有效人数有几个" not in limited and "再看上次结果" not in limited
+                    assert not p.locator(".preview10").count()
+                    print("PASS direct first message, two followups after save, one result, fresh thread recall and restricted references")
 finally:
     server.shutdown()
     server.server_close()

@@ -69,7 +69,7 @@ def verify_fat(binary,info,resources):
     return result
 
 def build(release):
-    archive_name='Research-OS-0.11.3-macOS-Universal.zip'
+    archive_name='Research-OS-0.11.4-macOS-Universal.zip'
     name=conf['productName']
     version=conf['version']
     path=base/f"assembly-{time.time_ns()}"/(name+'.app')

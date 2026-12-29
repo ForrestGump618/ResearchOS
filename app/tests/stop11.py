@@ -52,8 +52,7 @@ try:
             for _ in range(40):
                 if started.wait(0.1):
                     break
-                if p.locator('.preview10:visible').count():
-                    click(p, '确认发送')
+                assert not p.locator('.preview10:visible').count()
             assert started.is_set(), 'mock did not receive request'
             stop = p.locator(".running11 .stop71")
             stop.wait_for()

@@ -77,11 +77,7 @@ def run(p,model,token):
   changed=False
   for j in range(340 if caseGroup=="cross" else 800):
    p.wait_for_timeout(450)
-   if p.locator(".preview10:visible").count():
-    assert addr.split('/chat')[0] in p.locator(".preview10").inner_text()
-    click(p,"确认发送")
-    p.wait_for_timeout(250)
-    continue
+   assert not p.locator(".preview10:visible").count()
    if p.locator(".review8:visible").count():
     if p.get_by_role("button",name="允许本次发送",exact=True).count():
      value=p.locator(".review8 pre").first.inner_text().strip()

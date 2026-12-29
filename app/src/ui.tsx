@@ -203,7 +203,7 @@ export function Pop({
   const { refs, floatingStyles, context, placement } = useFloating({
     open,
     onOpenChange: setOpen,
-    placement: (title==="添加资料与工具"||title==="参考范围")?"top-start":["添加内容", "选择项目颜色"].includes(title || "")
+    placement: (title==="添加资料与工具"||title==="参考范围")?"top-start":["添加内容", "选择项目颜色", "切换项目"].includes(title || "")
       ? "bottom-start"
       : "bottom-end",
     strategy: "fixed",

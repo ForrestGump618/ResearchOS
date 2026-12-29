@@ -68,8 +68,8 @@ try:
             click(p,"发送")
             for _ in range(100):
                 p.wait_for_timeout(180)
-                if p.locator(".preview10:visible").count():click(p,"确认发送")
-                elif p.locator(".review8:visible").count():click(p,"全部接受")
+                assert not p.locator(".preview10:visible").count()
+                if p.locator(".review8:visible").count():click(p,"全部接受")
                 elif len(requests)>=4 and not p.locator(".working7").count():break
             p.wait_for_timeout(400)
             assert len(requests)==4,len(requests)

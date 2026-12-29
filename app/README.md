@@ -1,6 +1,6 @@
 # Research OS · 开发指南
 
-当前发布版为 [0.11.3 Milo](../docs/milo-0.11.3.md)。
+当前发布版为 [0.11.4 助手对话](../docs/chat-0.11.4.md)。
 
 [首页](../README.md) · [智能体架构](src/assistant/README.md) · [验收矩阵](../验收与能力矩阵.md)
 

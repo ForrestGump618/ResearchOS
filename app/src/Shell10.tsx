@@ -243,12 +243,15 @@ function Projects10({ a, page, pid, entry }: Nav) {
             </button>
           </div>
           <div className="choices10">
+            {!projects.length && q.trim() && <span className="empty15">没有匹配的项目</span>}
             {projects.map((t) => (
               <div
                 className={"row10 " + (t.id === pid ? "sel10" : "")}
                 key={t.id}
               >
                 <button
+                  title={t.title}
+                  aria-current={t.id === pid ? "true" : undefined}
                   onClick={() => {
                     if (!archived) {
                       select(t.id);
@@ -257,7 +260,7 @@ function Projects10({ a, page, pid, entry }: Nav) {
                   }}
                 >
                   <span className="projectIcon11" style={{color:t.color||"var(--brand7)"}}>{t.icon11||<Cat/>}</span>
-                  <span>{t.title}</span>
+                  <span className="projectName15">{t.title}</span>
                 </button>
                 <button
                   title={t.pinned ? "取消置顶" : "置顶"}
