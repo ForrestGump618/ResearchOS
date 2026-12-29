@@ -5,7 +5,7 @@
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>
-    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.11.4"><strong>上一版下载 0.11.4</strong></a> ·
+    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v1.0.0"><strong>下载 1.0.0</strong></a> ·
     <a href="docs/quick-start.md">跟做示例</a> ·
     <a href="使用与升级.md">使用手册</a> ·
     <a href="app/README.md">开发指南</a> ·
@@ -28,15 +28,15 @@
 
 [1.0.0 操作与验收](docs/1.0.0.md) · [数据分析](docs/DATA-1.0.0.md) · [智能体](docs/AGENT-1.0.0.md) · [Milo 与文件操作](docs/MILO-1.0.0.md)
 
-## 上一正式版下载 · 0.11.4
+## 下载 · 1.0.0
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.4/Research-OS-0.11.4-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
-| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.4/Research-OS-0.11.4-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
-| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.4/Research-OS-0.11.4-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
+| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/Research-OS-1.0.0-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
+| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/Research-OS-1.0.0-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
+| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/Research-OS-1.0.0-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
 
-Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.4/SHA256SUMS.txt)
+Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/SHA256SUMS.txt)
 
 第一次使用，建议先在 **设置 → 工作区** 新建一个空工作区，再用 [四行虚构数据](TNBC_QA.csv) 跑一遍[随访研究示例](docs/quick-start.md)。创建课题、整理资料和安排任务都可以直接在界面中完成。
 
@@ -55,7 +55,7 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 - 计划支持两周、一个月、三个月。从批次安排任务，会保留实验和批次的关联。
 - 开启后台提醒后，关闭窗口保留托盘应用。完全退出后，只有已交给系统的定时提醒继续生效。
 
-[使用 Milo 与功能对照](docs/milo-0.11.3.md) · [下载 0.11.4 测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.4/Research-OS-0.11.4-QA.zip)
+[使用 Milo 与功能对照](docs/milo-0.11.3.md) · [下载 1.0.0 测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/Research-OS-1.0.0-QA.zip)
 
 ## 交给研究助手
 
