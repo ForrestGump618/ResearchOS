@@ -218,9 +218,9 @@ export const specs: Record<string, [string, string[], string[]]> = {
   record_create: [
     "新建记录，实验用 experiment，批次用 experiment 并给父实验 experimentId，任务可指定 experimentId 与 batchId。其余 kind 可用 task、event、meeting、note、paper、idea、method、analysis、dataset、sourcefile、reference",
     ["kind", "title"],
-    ["body", "date", "time", "endTime", "lead", "project", "projectRev","attachment","folder","localId","experimentId","batchId"],
+    ["body", "date", "time", "endTime", "lead", "project", "projectRev","attachment","folder","localId","experimentId","batchId","pmid","doi"],
   ],
-  calendar_reschedule: ["改期，省略 endTime 时保留原时长", ["id", "rev", "date"], ["time","endTime"]],
+  calendar_reschedule: ["对已有任务或日程改期，省略 endTime 时保留原时长", ["id", "rev", "date"], ["time","endTime"]],
   task_complete: ["完成待办", ["id", "rev"], []],
   record_append: ["追加正文", ["id", "rev", "body"], []],
   asset_profile: ["计算表格缺失", ["id", "rev", "hash"], []],
@@ -235,6 +235,8 @@ export const tools = Object.entries(specs).map(
         [...required, ...optional].map((k) => [
           k,
           {
+            ...(name==="contact_update"&&k==="weekdays"?{enum:["是","否"]}:{}),
+            ...(name==="lab_entry"&&k==="section"?{enum:["设计","记录","结果"]}:{}),
             type: [
               "lead",
               "rev",
@@ -356,6 +358,7 @@ export function plan(
       if(!experiment||experiment.projectId!==projectId)throw Error("请在同一项目选择实验")
       if(v.batchId&&(v.kind==="experiment"||!items.some(t=>t.kind==="experiment"&&t.id===v.batchId&&t.experimentId===experiment.id&&!t.deleted&&t.projectId===projectId)))throw Error("请检查实验批次")
     }
+    if(v.kind==="reference"&&items.some(t=>t.kind==="reference"&&!t.deleted&&t.projectId===projectId&&((v.pmid&&v.pmid===t.pmid)||(v.doi&&t.doi?.toLowerCase()===v.doi.toLowerCase()))))throw Error("项目内已有该文献，请直接引用")
     return [
       {
         ...makeItem(
@@ -378,9 +381,9 @@ export function plan(
     ["event", "task", "meeting"].includes(x.kind) &&
     !x.plan
   )
-    return [movePlan(v.endTime?{...x,time:v.time,endTime:v.endTime}:x, v.date, v.time || "", items)];
+    return [movePlan({...x,date:x.date||v.date,...(v.endTime?{time:v.time,endTime:v.endTime}:{})},v.date,v.time||"",items)];
   if (name === "task_complete" && x.kind === "task" && !x.inactive)
-    return prepareSave({ ...x, status: "done" }, items);
+    return prepareSave({ ...x, status: "done",stage8:"已完成",follow:undefined }, items);
   if (
     name === "record_append" &&
     v.body.trim() &&

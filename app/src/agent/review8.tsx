@@ -205,6 +205,9 @@ export function useReview8(a: Actions) {
                 · {labels[x.kind]}　{x.title}
               </h4>
               {old && old.title !== x.title && <del>{old.title}</del>}
+              {(["design10","results10"] as const).map(k=>x[k]!==old?.[k]&&<div key={k}><strong>{k==="design10"?"实验设计":"结果与讨论"}</strong><p>{x[k]?.startsWith(old?.[k]||"")?x[k].slice((old?.[k]||"").length):x[k]}</p></div>)}
+              {x.contacts10?.length!==old?.contacts10?.length&&x.contacts10?.length>0&&<p>沟通记录　{x.contacts10.at(-1).text}</p>}
+              {x.links10?.filter((id:string)=>!old?.links10?.includes(id)).map((id:string)=><p key={id}>关联　{[...review.rows,...review.old].find(v=>v.id===id)?.title}</p>)}
               {[
                 "status",
                 "date",
@@ -212,7 +215,7 @@ export function useReview8(a: Actions) {
                 "endTime",
                 "projectId",
                 "activity",
-                "priority",
+                "follow","dueOn","contactTime","waitingFor","priority",
                 "tags",
                 "parentId",
                 "archived",
@@ -228,7 +231,7 @@ export function useReview8(a: Actions) {
                           endTime: "结束",
                           projectId: "项目",
                           activity: "类别",
-                          priority: "优先级",
+                          follow:"下次联系",dueOn:"预计交付",contactTime:"提醒时间",waitingFor:"联系人",priority: "优先级",
                           tags: "标签",
                           parentId: "归属",
                           archived: "归档",
@@ -482,14 +485,14 @@ export function Result8({
       lock(false);
     }
   }
-  const primary = can
+  const primary = id ? [] : can
     ? [selection ? "替换选区" : "追加至文末", "生成修订"]
-    : ["创建任务", "保存为方法"];
+    : target?.kind==="meeting"?["创建任务"]:target?.kind==="reference"?["关联至项目"]:["创建任务","加入日历"];
   return (
     <div className="bar8 result8">
       {primary.map((s) => (
         <button key={s} disabled={busy} onClick={() => void apply(s)}>
-          {s}
+          {s==="关联至项目"&&target?.kind==="reference"?"保存笔记":s}
         </button>
       ))}
       <Pop title="更多回答操作" cls="icon" button={<>···</>}>
@@ -512,7 +515,7 @@ export function Result8({
           </div>
         )}
       </Pop>
-      {job &&
+      {job && job!==id &&
         jobs.some(
           (j) =>
             j.id === job &&

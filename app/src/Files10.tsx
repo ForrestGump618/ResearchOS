@@ -1,3 +1,8 @@
+import {unlink11} from "./workspace11";
+import {references} from "./tasks";
+import {DateInput} from "./DateInput";
+import {history} from "./bridge";
+import {dateKey,frozen} from "./model";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -192,6 +197,24 @@ function Picture({ t, f }: { t: Item; f: any }) {
     </div>
   );
 }
+export function Cover11({rows}:{rows:Item[]}){
+ for(const t of rows){
+   const f=[t.sourceLocal,...(t.files||[])].find(v=>v&&isImage(v.name)&&v.size<=16*1024**2)
+   if(f)return <Picture t={t} f={f}/>
+ }
+ return null
+}
+function History11({a,t}:{a:Actions;t:Item}){
+ const [versions,set]=useState<Item[]>()
+ return <div className="versions11">
+  <button onClick={()=>versions?set(undefined):void history(t.id).then(set).catch(a.error)}>版本记录 · v{t.rev}</button>
+  {versions&&versions.map(v=><div className="row10" key={v.rev}><strong>v{v.rev}</strong><span>{v.updatedAt?.slice(0,10)}</span>
+     {v.aiChange8?.at!==undefined&&<span>助手</span>}
+     {(v.files||[]).map((f,i)=><button key={i} title="导出此版本" onClick={()=>void exportFile(f,v).catch(a.error)}><Copy/>{f.name}</button>)}
+     {v.sourceLocal&&<span>{v.sourceLocal.name} · {v.sourceLocal.hash?.slice(0,10)}</span>}
+  </div>)}
+ </div>
+}
 export function Attach10({
   a,
   target,
@@ -267,6 +290,8 @@ export function Attach10({
 export function Files10({ a, target }: { a: Actions; target?: Item }) {
   const [q, type] = useState(""),
     [grid, set] = useState(false),
+    [dropFiles,hold]=useState<File[]>([]),
+    [since,from]=useState(""),[until,to]=useState(""),[batch,track]=useState(""),[filters,expand]=useState(false),
     [kind, choose] = useState("全部"),
     [msg, say] = useState(""),
     [loading, lock] = useState(false),
@@ -295,8 +320,13 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
         : [undefined]
     ).map((f: any, i: number) => ({ t, f, id: t.id + "-" + i })),
   );
+  const batches=scoped(a.items,a.scope10).filter(v=>v.kind==="experiment"&&v.experimentId)
+  const day=(v:Item)=>v.date||(v.updatedAt?dateKey(new Date(v.updatedAt)):"")
+  const chosen=batches.find(v=>v.id===batch)
   const shown = entries.filter(
     ({ t, f }) =>
+      (!chosen||references(t).has(chosen.id)||references(chosen).has(t.id))&&
+      (!since||day(t)>=since)&&(!until||day(t)<=until)&&
       (kind === "全部" ||
         (kind === "图片" && isImage(f?.name || "")) ||
         (kind === "本地链接" && t.sourceLocal) ||
@@ -395,15 +425,7 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
           )
         )
           void link("folder");
-        else if (
-          files.length &&
-          window.confirm(
-            "将 " +
-              files.length +
-              " 个文件保存为工作区副本？仅链接原件请点「关联原件」。",
-          )
-        )
-          void copy(files);
+        else if(files.length)hold(files)
       }}
     >
       <div className="toolbar10">
@@ -464,6 +486,12 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
           />
         </div>
       </div>
+      {!!dropFiles.length&&<div className="row10 drop11">
+        <strong>{dropFiles.length===1?dropFiles[0].name:dropFiles.length+" 个文件"}</strong>
+        <button onClick={()=>hold([])}>取消</button>
+        <button onClick={()=>{hold([]);void link("files")}}>选择原件关联</button>
+        <button className="action10" onClick={()=>{hold([]);void copy(dropFiles)}}>保存副本</button>
+      </div>}
       <div className="row10 filter10">
         <input
           placeholder="搜索文件、标签或路径"
@@ -479,10 +507,17 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
             <option key={k}>{k}</option>
           ))}
         </Select>
+        <button aria-pressed={filters||!!(since||until||chosen)} onClick={()=>expand(!filters)}>筛选{[since,until,chosen].filter(Boolean).length||""}</button>
         <button aria-label="切换缩略图" onClick={() => set(!grid)}>
           {grid ? <List /> : <LayoutGrid />}
         </button>
       </div>
+      {filters&&<div className="row10 filter10 expand11">
+        {!!batches.length&&<Select aria-label="实验批次" value={chosen?.id||""} onChange={e=>track(e.target.value)}><option value="">全部批次</option>{batches.map(v=><option key={v.id} value={v.id}>{v.number10} {v.title}</option>)}</Select>}
+        <DateInput type="date" aria-label="起始日期" value={since} onChange={e=>from(e.target.value)}/>至
+        <DateInput type="date" aria-label="结束日期" value={until} onChange={e=>to(e.target.value)}/>
+        <button onClick={()=>{track("");from("");to("");choose("全部");type("")}}>清空</button>
+      </div>}
       {msg && (
         <div className="row10">
           {msg}
@@ -574,8 +609,7 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
           {shown.map(({ t, f, id }) => {
             const refs = a.items.filter(
               (v) =>
-                t.links10?.includes(v.id) ||
-                v.links10?.includes(t.id) ||
+                references(t).has(v.id) || references(v).has(t.id) ||
                 v.id === t.experimentId ||
                 v.id === t.batchId ||
                 v.id === t.projectId ||
@@ -597,7 +631,9 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
                 >
                   {ids.includes(id) && <Check />}
                 </button>
-                <button className="fileName10" onClick={() => a.open(t)}>
+                <button className="fileName10" onClick={() => f?.grant?show(id):a.open(t)}
+                 onDoubleClick={()=>{if(f?.grant)void view(f,"open").catch(a.error)}}
+                 onContextMenu={e=>{if(f?.grant){e.preventDefault();void view(f,"reveal").catch(a.error)}}}>
                   {grid && f ? <Picture t={t} f={f} /> : <File />}
                   <strong>{f?.name || t.title}</strong>
                 </button>
@@ -643,6 +679,13 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
                 {source === id && (
                   <div className="provenance10">
                     <div>{f?.path || t.sourceUrl || t.title}</div>
+                    <History11 a={a} t={t}/>
+                    {!frozen(t)&&a.projects.some(v=>v.id!==t.projectId)&&<div className="row10">
+                       <span>共享到</span>{a.projects.filter(v=>v.id!==t.projectId).map(v=>{
+                        const list:string[]=t.shared10||[],yes=list.includes(v.id)
+                        return <button key={v.id} aria-pressed={yes} onClick={()=>void a.save([{...t,shared10:yes?list.filter(id=>id!==v.id):[...list,v.id]}],yes?"已停止共享":"已共享").catch(a.error)}>{yes&&<Check/>}{v.title}</button>
+                       })}
+                    </div>}
                     {f && (
                       <div>
                         {f.size} B · SHA-256 {f.hash}
@@ -668,10 +711,7 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
                                 .save(
                                   [
                                     {
-                                      ...t,
-                                      links10: t.links10.filter(
-                                        (v: string) => v !== target.id,
-                                      ),
+                                      ...unlink11(t,target)
                                     },
                                   ],
                                   "已解除关联，原件保留",

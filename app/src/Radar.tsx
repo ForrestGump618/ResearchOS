@@ -8,7 +8,6 @@ import {
   RefreshCw,
   BellRing,
   Trash2,
-  BookmarkCheck,
   EyeOff,
 } from "lucide-react";
 import { Actions } from "./types";
@@ -361,7 +360,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
         className="agentLaunch pulse6"
         onClick={() => set(true)}
       >
-        {count ? <BellRing /> : <BookmarkCheck />}
+        {count ? <BellRing /> : <Radar />}
         {!!count && <i />}
       </IconBtn>
       {open && (

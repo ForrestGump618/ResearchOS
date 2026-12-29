@@ -689,6 +689,8 @@ export const captions: Record<string, string> = {
   lead: "提前分钟",
   count: "重复周数",
   kind: "记录类型",
+  weekdays:"是否跳过周末，跳过填是，包含周末填否",
+  every:"每隔几天提醒一次，数字字符串",
   quote: "原文选句",
   url: "在线文件地址",
   color: "HEX 颜色",

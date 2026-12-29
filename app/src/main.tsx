@@ -466,6 +466,7 @@ function App() {
   }
   const a: Actions = {
     route10:move8,scope10:scopeId10,
+    date11:(t)=>{if(t.date){pick(t.date);interval(0);move8("tasks","日历",t.projectId||"");full(false)}},
     screen8:
       (page==="tasks"&&entry==="日历")||page === "calendar"
         ? "日历 " + day
@@ -519,6 +520,7 @@ function App() {
         return x;
       }),
     view: (v, d) => {
+      if(["会议与汇报","收集箱","模板","数据","讨论"].includes(v)){move8(v==="收集箱"?"inbox":v==="模板"?"templates":v==="数据"?"files":"meetings","",agentProject?.id);return;}
       if(v==="实验"){move8("experiments","",agentProject?.id);return;}
       if(["任务","看板","任务看板"].includes(v)){move8("tasks",v.includes("看板")?"任务看板":"任务清单",agentProject?.id||p?.id);return;}
       const route8 = menus.find((t) => t[1] === v);
@@ -1179,3 +1181,4 @@ import {Notice} from "./agent/DotsPanel"
 import "./dots91.css"
 import "./dots92.css"
 import "./studio10.css"
+import "./studio11.css"

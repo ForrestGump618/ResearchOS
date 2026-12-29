@@ -21,7 +21,9 @@ export async function openDocument(
 ) {
   if (file.size > 32 * 1024 * 1024) throw Error("阅读器支持 32 MiB 以内的 PDF");
   const lib = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const data = await read(file.hash);
+  const local=file as Attachment&{grant?:string;path?:string}
+  const data = local.grant&&local.path?
+    Uint8Array.from(atob(await (await import("./bridge")).call<string>("view_link",{token:local.grant,path:local.path,hash:file.hash,mode:"pdf"})),c=>c.charCodeAt(0)):await read(file.hash);
   lib.GlobalWorkerOptions.workerSrc = worker;
   return lib.getDocument({
     data,
@@ -82,7 +84,7 @@ export async function pdfAction(
   read: (hash: string) => Promise<Uint8Array>,
 ): Promise<Change> {
   const v = c.arguments,
-    candidates = (x.files || []).filter(
+    candidates = [...(x.files||[]),...(x.sourceLocal?.grant&&!x.files?.some(t=>t.hash===x.sourceLocal.hash)?[x.sourceLocal]:[])].filter(
       (f) => /\.pdf$/i.test(f.name) && (!v.hash || f.hash === v.hash),
     );
   if (candidates.length !== 1) throw Error("请选择唯一的 PDF 附件");

@@ -1,3 +1,4 @@
+import {mergeSections,parentChoices} from "./workspace11";
 import { Resize8 } from "./Workbench";
 import { useEffect, useState } from "react";
 import {
@@ -14,7 +15,8 @@ import {
   Files,
   FlaskConical,
   Folder,
-  FolderKanban,
+  Cat,
+  MoreHorizontal,
   History,
   Home,
   Inbox,
@@ -125,7 +127,7 @@ export function Create10({ a }: { a: Actions }) {
               ["meeting", "会议与汇报", Presentation],
               ["paper", "文稿", FilePenLine],
               ["project", "项目", FolderPlus],
-              ["method", "模板", ClipboardList],
+              ["method", "方法文档", Library],
             ] as const
           ).map(([k, l, I]) => (
             <button
@@ -136,9 +138,7 @@ export function Create10({ a }: { a: Actions }) {
                   k,
                   k === "event"
                     ? { date: dateKey(), time: "09:00" }
-                    : k === "method"
-                      ? { template8: true }
-                      : k === "task"
+                    : k === "task"
                         ? { date: dateKey() }
                         : {},
                 );
@@ -148,6 +148,8 @@ export function Create10({ a }: { a: Actions }) {
               {l}
             </button>
           ))}
+          <button onClick={()=>{close();jump(a,"templates","",a.scope10)}}><ClipboardList/>模板</button>
+          <button onClick={()=>{close();jump(a,"methods","",a.scope10)}}><Library/>方法库</button>
         </div>
       )}
     </Pop>
@@ -193,7 +195,7 @@ function Projects10({ a, page, pid, entry }: Nav) {
       title="切换项目"
       button={
         <>
-          <FolderKanban />
+          <span className="projectIcon11" style={{color:current?.color||"var(--brand7)"}}>{current?.icon11||<Cat/>}</span>
           <strong>
             {current?.title || (pid === personal10 ? "个人空间" : "全部项目")}
           </strong>
@@ -227,6 +229,8 @@ function Projects10({ a, page, pid, entry }: Nav) {
               {l}
             </button>
           ))}
+          <button onClick={()=>{close();jump(a,"templates","",a.scope10)}}><ClipboardList/>模板</button>
+          <button onClick={()=>{close();jump(a,"methods","",a.scope10)}}><Library/>方法库</button>
           <div className="row10">
             <button onClick={() => toggle(!archived)}>
               <Archive />
@@ -252,7 +256,7 @@ function Projects10({ a, page, pid, entry }: Nav) {
                     } else a.edit(t);
                   }}
                 >
-                  <i style={{ background: t.color }} />
+                  <span className="projectIcon11" style={{color:t.color||"var(--brand7)"}}>{t.icon11||<Cat/>}</span>
                   <span>{t.title}</span>
                 </button>
                 <button
@@ -324,7 +328,7 @@ function Manage10({
     choose({ key: "", title: "" });
   };
   return (
-    <Pop title="管理分类" cls="icon10" button={<Settings2 />}>
+    <Pop title="管理分类" cls="icon10 manage11" button={<MoreHorizontal />}>
       {(close) => (
         <div className="menu10 manage10">
           <strong>项目分类</strong>
@@ -379,6 +383,10 @@ function Manage10({
               value={selected.title}
               onChange={(e) => choose({ ...selected, title: e.target.value })}
             />
+            <Select aria-label="上级目录" value={selected.parent||""} onChange={e=>choose({...selected,parent:e.target.value||undefined})}>
+              <option value="">顶层</option>
+              {parentChoices(list,selected.key).map(t=><option key={t.key} value={t.key}>{t.title}</option>)}
+            </Select>
             <input
               aria-label="分类颜色"
               type="color"
@@ -446,11 +454,11 @@ function Manage10({
               <button
                 key={t.id}
                 onClick={() => {
-                  save(t.sections10);
+                  save(mergeSections(list,t.sections10));
                   close();
                 }}
               >
-                应用 · {t.title}
+                合并 · {t.title}
               </button>
             ))}
         </div>
@@ -502,9 +510,9 @@ export function Side10(
                 e.preventDefault();
                 if (drag && drag !== c.key) {
                   const item = list.find((t) => t.key === drag);
-                  if (item && item.parent === c.parent) {
+                  if (item && (!c.parent||parentChoices(list,item.key).some(p=>p.key===c.parent))) {
                     const arr = list.filter((t) => t !== item);
-                    arr.splice(list.indexOf(c), 0, item);
+                    arr.splice(list.indexOf(c), 0, {...item,parent:c.parent});
                     save(arr);
                   }
                 }
@@ -575,7 +583,19 @@ export function Side10(
         </div>
         <div className="sideLabel10">
           <span>项目记录</span>
-          {p && <Manage10 a={a} p={p} list={list} save={save} />}
+          {p && <>
+            <Manage10 a={a} p={p} list={list} save={save} />
+            <Pop title="添加分类" cls="icon10" button={<Plus/>}>{close=><form className="menu10 addSection11" onSubmit={e=>{
+               e.preventDefault()
+               const title=String(new FormData(e.currentTarget).get("title")||"").trim()
+               if(!title)return
+               if(list.some(t=>!t.parent&&t.title===title)){a.error(Error("已有同名分类"));return}
+               save([...list,{key:crypto.randomUUID(),title}]);close()
+            }}>
+              <input autoFocus placeholder="分类名称" name="title" maxLength={36} required/>
+              <button type="submit" className="action10"><Plus/>添加分类</button>
+            </form>}</Pop>
+          </>}
         </div>
         {branch()}
         <div className="sep10" />
@@ -583,8 +603,6 @@ export function Side10(
           [
             ["favorites", "收藏", Star],
             ["recent", "最近使用", History],
-            ["templates", "模板", ClipboardList],
-            ["methods", "方法", Library],
           ] as const
         ).map(([id, title, I]) => (
           <button
@@ -714,7 +732,7 @@ export function Sections10({
           key={l || t}
           className={
             page === id &&
-            (entry === t ||
+            (entry === t || (id==="papers"&&i===0&&["未读","在读","已读"].includes(entry)) ||
               (!entry && (i === 0 || (id === "assets" && i === 1))))
               ? "sel10"
               : ""

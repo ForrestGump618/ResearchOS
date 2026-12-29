@@ -78,7 +78,7 @@ function UserMessages({
   );
 }
 function RunPlan({ plan, trace = [] }: { plan?: string; trace?: string[] }) {
-  if (!plan && trace.length<2) return null;
+  if (!plan && !trace.length) return null;
   return (
     <details className="steps71">
       <summary>
@@ -848,7 +848,7 @@ export function useConversation(
           />
         ))}
       {turns.map((v, i) => (
-        <div key={i} className="turn">
+        <div key={i} className={"turn"+(v.job8?" saved11":"")}>
           <UserMessages avatar={a.avatar} initial={v.q} extra={v.supplements} />
           <RunPlan plan={v.plan} trace={v.trace} />
           <Answer text={v.text} />
@@ -922,11 +922,6 @@ export function useConversation(
             extra={interjections}
           />
           <RunPlan plan={outline} trace={trace.current} />
-          {busy && !live && (
-            <div className="trail7" role="status">
-              <span key={steps.length}>{friendlyStep(steps.at(-1))}</span>
-            </div>
-          )}
           {live && (
             <div className="streaming7">
               <Answer text={live} />
@@ -1012,6 +1007,7 @@ export function useConversation(
     connectFolder,
     localBusy,
     run,
+    progress:friendlyStep(steps.at(-1)),
     pending: !!request,
     cancel,
     steer,

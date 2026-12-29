@@ -2,7 +2,6 @@ import { editors8 } from "../edit8";
 import { useReview8, protected8, ActionMode } from "./review8";
 import { useContext8 } from "./context8";
 import { modeAllowed } from "./graph";
-import { MessageSquarePlus } from "lucide-react";
 import { Sequence } from "../Signals";
 import { useConversation } from "./Conversation";
 import { allowed, audit } from "./runtime";
@@ -170,12 +169,17 @@ export function Desk({
     const el = composer.current;
     if (!el) return;
     el.style.height = "0px";
-    el.style.height = Math.min(164, Math.max(42, el.scrollHeight)) + "px";
-  }, [q]);
+    el.style.height = Math.min(164, Math.max(32, el.scrollHeight)) + "px";
+  }, [q,stage]);
   function change(v: string) {
     set(v);
     assign([]);
   }
+  useEffect(()=>{
+    const active=()=>{if(!chat.pending&&!chat.localBusy)mode("常用")}
+    window.addEventListener("ros:prompts11",active)
+    return ()=>window.removeEventListener("ros:prompts11",active)
+  })
   function jump(x: Item) {
     a.open(x);
   }
@@ -558,6 +562,7 @@ export function Desk({
               !!old &&
               (x.deleted ||
                 x.archived ||
+                x.contacts10?.length!==old.contacts10?.length || x.design10!==old.design10 || x.results10!==old.results10 ||
                 x.follow!==old.follow || x.dueOn!==old.dueOn || x.sourceLocal?.path!==old.sourceLocal?.path ||
                 x.body !== old.body ||
                 x.title !== old.title ||
@@ -674,7 +679,7 @@ export function Desk({
           guard.title
         ) : (
           <div className="row session81">
-            <strong>助手</strong>
+            <strong>AI 助手</strong><span className="spacer titleDrag"/>
             <button
               className="icon"
               disabled={chat.pending || chat.localBusy}
@@ -686,7 +691,7 @@ export function Desk({
                 mode("任务");
               }}
             >
-              <MessageSquarePlus />
+              <Plus />
             </button>
             {stage !== "任务" && (
               <button onClick={() => mode("任务")}>返回对话</button>
@@ -700,18 +705,9 @@ export function Desk({
             >
               <History size={17} />
             </button>
-            <button
-              className="icon"
-              title="常用"
-              disabled={chat.pending || chat.localBusy}
-              aria-label="常用"
-              onClick={() => mode("常用")}
-            >
-              <BookMarked size={17} />
-            </button>
           </div>
         )}
-        <span className="spacer titleDrag" />
+        {guard.view&&<span className="spacer titleDrag" />}
         {chrome}
       </header>
       {guard.view}
@@ -723,19 +719,17 @@ export function Desk({
             )}
             {!batch && !form && (
               <div className="agentInput">
+                {chat.pending&&<div className="running11" role="status"><span>{chat.progress}…</span><button type="button" className="icon stop71" title="停止" aria-label="停止" disabled={saving} onClick={chat.cancel}><Square size={12} fill="currentColor"/></button></div>}
                 {!chat.pending && chat.attachment}
-                <div className="entryModes81">
-                  {!chat.pending && ctx.bar}
-                  <span className="spacer" />
-                </div>
+                {!chat.pending&&<div className="entryModes81">{ctx.bar}</div>}
                 <textarea
                   aria-label="任务描述"
                   ref={composer}
-                  rows={2}
+                  rows={1}
                   placeholder={
                     chat.pending
                       ? "还有什么要补充的？"
-                      : "输入需求，/ 调用技能，@ 添加资料"
+                      : chat.turns.length?"继续提问…":"想做点什么？"
                   }
                   value={q}
                   disabled={saving}
@@ -763,11 +757,7 @@ export function Desk({
                   }}
                 />
                 <div className="row composerActions71">
-                  {chat.pending ? (
-                    <span className="interjectStatus71">
-                      {chat.canSteer ? "执行中" : "生成中"}
-                    </span>
-                  ) : (
+                  {!chat.pending && (
                     <>
                       <Pop
                         cls="icon composerPlus71"
@@ -776,6 +766,8 @@ export function Desk({
                       >
                         {(dismiss) => (
                           <div className="leafMenu composerMenu71">
+                            {ctx.extras11(dismiss)}
+                            <button onClick={()=>{dismiss();editStep(-1);show(!catalog);tool("")}}><ListPlus size={16}/>选择工具</button>
                             <button
                               onClick={() => {
                                 dismiss();
@@ -812,37 +804,11 @@ export function Desk({
                         )}
                       </Pop>
                       {ctx.buttons}
-                      <button
-                        aria-label="选择工具"
-                        title="选择工具"
-                        className="toolsChip71"
-                        aria-pressed={catalog}
-                        onClick={() => {
-                          editStep(-1);
-                          show(!catalog);
-                          tool("");
-                        }}
-                      >
-                        <ListPlus size={15} />
-                        工具
-                      </button>
                     </>
                   )}
                   <span className="spacer" />
                   {!chat.pending && (
                     <div className="composerModel71">{chat.controls}</div>
-                  )}
-                  {chat.pending && (
-                    <button
-                      type="button"
-                      className="icon stop71"
-                      title="停止"
-                      aria-label="停止"
-                      disabled={saving}
-                      onClick={chat.cancel}
-                    >
-                      <Square size={13} fill="currentColor" />
-                    </button>
                   )}
                   {busy >= 0 ? (
                     <button className="btn" onClick={stop}>

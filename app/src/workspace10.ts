@@ -138,7 +138,7 @@ export function link10(row: Item, target: Item): Item {
   };
 }
 export const isData = (x: Item) =>
-  ["sourcefile", "dataset", "analysis", "run"].includes(x.kind) ||
+  !!x.querySnapshot || !!x.sourceLocal?.grant || ["sourcefile", "dataset", "analysis", "run"].includes(x.kind) ||
   !!x.files?.length;
 export function linked10(
   rows: Item[],

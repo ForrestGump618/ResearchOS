@@ -1,3 +1,6 @@
+import {Meeting11} from "./Meeting11";
+import {Cover11} from "./Files10";
+import {foldersOf,folderPath} from "./workspace11";
 import { useState, useEffect, useRef, ReactNode } from "react";
 import {
   ArrowLeft,
@@ -399,6 +402,7 @@ function Detail10({
       <div className="row10 meta10">
         <DateInput
           type="date"
+          placeholder={meeting?"会议日期":"记录日期"}
           aria-label="记录日期"
           value={x.date || ""}
           onChange={(e) => patch({ date: e.target.value })}
@@ -406,10 +410,14 @@ function Detail10({
         {meeting && (
           <DateInput
             type="time"
+            placeholder="开始"
+            aria-label="会议开始"
             value={x.time || ""}
             onChange={(e) => patch({ time: e.target.value })}
           />
         )}
+        {meeting&&<DateInput type="time" aria-label="会议结束" placeholder="结束" value={x.endTime||""} onChange={e=>patch({endTime:e.target.value})}/>}
+        {!meeting&&!parent&&<input aria-label="实验文件夹" placeholder="文件夹 / 子目录" value={x.folder11||""} onChange={e=>patch({folder11:e.target.value})} onBlur={e=>patch({folder11:folderPath(e.target.value)})}/>}
         <input
           placeholder="标签"
           key={x.id}
@@ -453,6 +461,7 @@ function Detail10({
         <div className="scroll10">
           {tab === "总览" ? (
             <>
+              {meeting&&<Meeting11 a={a} x={x} flush={flush}/>}
               <div className="summary10">
                 <button onClick={() => go(meeting ? "汇报材料" : "实验数据")}>
                   <Database />
@@ -573,6 +582,7 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
     name = meeting ? "会议与汇报" : "实验";
   const [q, type] = useState(""),
     [sort, order] = useState("最近更新"),
+    [folder, locate] = useState(""),
     [grid, tiles] = useState(false),
     [limit, more] = useState(50),
     [tag, filter] = useState("");
@@ -596,8 +606,11 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
     meeting ? t.kind === "meeting" : t.kind === "experiment" && !t.experimentId,
   );
   const tags = Array.from(new Set<string>(source.flatMap((t) => t.tags || [])));
+  const paths=foldersOf(source)
+  const current=paths.includes(folder)?folder:""
   const list = source.filter(
     (t) =>
+      (!current||folderPath(t.folder11)===current||folderPath(t.folder11).startsWith(current+"/"))&&
       (!tag || t.tags?.includes(tag)) &&
       (!q ||
         matches(t, q) ||
@@ -635,6 +648,9 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
           value={q}
           onChange={(e) => type(e.target.value)}
         />
+        {!meeting&&paths.length>0&&<Select aria-label="筛选文件夹" value={current} onChange={e=>{locate(e.target.value);more(50)}}>
+          <option value="">全部文件夹</option>{paths.map(p=><option key={p} value={p}>{p}</option>)}
+        </Select>}
         {!!tags.length && (
           <Select value={tag} onChange={(e) => filter(e.target.value)}>
             <option value="">所有标签</option>
@@ -685,9 +701,11 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
                 key={t.id}
                 onClick={() => a.open(t)}
               >
+                {grid&&<Cover11 rows={[t,...related]}/>}
                 <strong>
                   {meeting ? <Presentation /> : <FlaskConical />}
                   <small>{t.number10}</small>
+                  {t.folder11&&<small title={t.folder11}>{folderPath(t.folder11).split("/").pop()}</small>}
                   <span>{t.title}</span>
                 </strong>
                 <span>

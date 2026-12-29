@@ -1,3 +1,4 @@
+import {attachRecord11,describe11,inspectExperiment,editExperiment,changeContact} from "./workspace11"
 import {setPhase} from "../studio"
 import {nextRun,taskOnly} from "../results";
 import { addTags, connectRecord, sourceUrl } from "../relations";
@@ -40,6 +41,9 @@ type Schema = Record<string, [string, string[], string[]]>;
 const id = ["id", "rev"];
 export const extra: Schema = {
   ...labTools,
+  lab_inspect:["查看实验或批次的设计、记录、结果、关联任务、数据及文献",id,[]],
+  lab_entry:["追加到实验或批次，section 传 设计、记录 或 结果。不修改原件，不自动生成任务",id.concat(["section","body"]),[]],
+  contact_update:["记录跟进。decision 选等待、已联系、收到回复或已收到。body 为沟通原话，title 联系人，date 下次联系日，time 提醒时分，expected 承诺日期，every 间隔天数字符串，weekdays 是或否。已收到即完成",id.concat(["decision","body"]),["date","time","title","expected","every","weekdays"]],
   document_read:["分页读取 Markdown 正文，每页 3600 字",id,["page"]],
   document_revise:["生成全文修订提案，body 为完整 Markdown 正文，保留未修改内容",id.concat("body"),[]],
   document_version:["读取指定历史版本的正文，sourceRev 为历史版本",id.concat("sourceRev"),["page"]],
@@ -55,12 +59,12 @@ export const extra: Schema = {
   tag_list: ["按标签检索", ["query"], []],
   discussion_follow: ["从讨论或灵感建立跟进任务", id.concat("title"), ["date"]],
   task_slot: [
-    "给任务安排子日程",
+    "仅为明确的独立子日程使用。任务自身排期、改期直接 calendar_reschedule",
     id.concat("date"),
     ["title", "time", "endTime", "lead"],
   ],
   slot_assign: ["修改日程所属任务", id.concat(["source", "sourceRev"]), []],
-  record_connect: ["关联同项目资料", id.concat(["source", "sourceRev"]), []],
+  record_connect: ["关联同项目资料。把数据、文献或分析笔记的 id/rev 关联到实验或批次的 source/sourceRev，保留原有记录", id.concat(["source", "sourceRev"]), []],
   source_link: ["关联在线原件", id.concat(["title", "url"]), ["body"]],
   gantt_list: ["检查甘特排期", [], ["date", "through"]],
   gantt_schedule: ["设置甘特起止日", id.concat(["date", "through"]), []],
@@ -141,7 +145,7 @@ export const extra: Schema = {
   asset_list: ["检索附件", [], ["query"]],
 };
 export const reads = new Set([
-  ...labReads,"document_read","document_version","research_index","publication_search",
+  ...labReads,"lab_inspect","document_read","document_version","research_index","publication_search",
   "tag_list",
   "gantt_list",
   "pdf_read",
@@ -173,7 +177,7 @@ export type Change = {
   data?: any;
 };
 const short = (x: Item) => ({
-  ...refOf(x),
+  ...describe11(x),
   date: x.date,
   through: x.through,
   time: x.time,
@@ -280,7 +284,7 @@ export async function extended(
     const r=await searchPapers(v.provider||"PubMed",v.query,(v.page||1)-1,"relevance",items.find(t=>t.id===project))
     return data({total:r.total,rows:r.rows.slice(0,6)})
   }
-  if(n==="research_index")return data(items.filter(t=>(!v.kind||t.kind===v.kind||(v.kind==="archived"&&t.kind==="project"&&t.archived))&&(!v.query||t.title.toLowerCase().includes(v.query.toLowerCase()))).slice(0,40).map(t=>({...refOf(t),project:t.projectId,status:t.status})))
+  if(n==="research_index")return data(items.filter(t=>(!v.kind||t.kind===v.kind||(v.kind==="archived"&&t.kind==="project"&&t.archived))&&(!v.query||t.title.toLowerCase().includes(v.query.toLowerCase()))).slice(0,40).map(t=>({...describe11(t),project:t.projectId})))
   if(n==="explore_open")return {show:{view:"探索",date:JSON.stringify({provider:v.provider,query:v.query})}}
   if (n === "view_open") {
     if (
@@ -290,7 +294,7 @@ export async function extended(
         "月",
         "年",
         "状态",
-        "记录",
+        "记录","实验","会议与汇报","收集箱","模板",
         "资产库",
         "时间轴",
         "甘特图","时间线","今日","项目","任务","任务看板","写作","数据","日历","清单","探索","总览","文献","数据集","论文","讨论","方法","看板","设置","回收站","草稿",
@@ -394,6 +398,9 @@ export async function extended(
     });
   }
   if (!x) throw Error("找不到该版本，或超出当前项目范围");
+  if(n==="lab_inspect")return data(inspectExperiment(x,items))
+  if(n==="lab_entry")return rows(editExperiment(x,v.section,v.body))
+  if(n==="contact_update")return rows(changeContact(x,v))
   if(n==="reference_note"&&x.kind==="reference")return rows({...makeItem("note",v.title,x.projectId),origin:refOf(x),body:v.body,restricted:restricted(x,all)})
   if(n==="reference_screen"&&x.kind==="reference"&&["纳入","排除","待定"].includes(v.decision)&&v.body.trim())return rows({...x,screening:v.decision,screenReason:v.body})
   if (n === "tag_add" || n === "tag_remove") {
@@ -421,6 +428,10 @@ export async function extended(
       (!v.time && v.lead != null)
     )
       throw Error("请核对日程起止时间");
+    if((x.experimentId||x.batchId)&&(!v.title||v.title.trim()===x.title.trim())){
+      if(x.status==="done"||x.fixed||x.plan?.started||frozen(x))throw Error("请检查任务状态")
+      return rows({...x,date:v.date,time:v.time||x.time,endTime:v.endTime,lead:v.lead??x.lead})
+    }
     return rows({
       ...makeItem("event", v.title || x.title, x.projectId),
       date: v.date,
@@ -441,7 +452,7 @@ export async function extended(
   )
     return rows({ ...x, parentId: y.id });
   if (n === "record_connect" && y && !frozen(x))
-    return rows(connectRecord(x, y));
+    return rows(attachRecord11(x, y));
   if (
     n === "source_link" &&
     ["task", "dataset", "method", "meeting", "analysis"].includes(x.kind)
@@ -649,7 +660,7 @@ export async function extended(
     if (n === "task_wait" && v.body.trim())
       return rows({
         ...x,
-        status: "waiting",
+        ...setPhase("等待结果"),waitingSince:x.waitingSince||dateKey(),
         waitingFor: v.body,
         follow: v.date || x.follow,
       });

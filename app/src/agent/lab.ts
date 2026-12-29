@@ -1,5 +1,6 @@
+import { resultScope11 } from "./workspace11";
 import {countConflict,checkAggregates} from "./counts";
-import {replayQuery} from "../data/replay81";
+import {replayQuery,readOriginal11,tables11} from "../data/replay81";
 import {call as desktop} from "../bridge";
 import { Item, makeItem, refOf, frozen } from "../model";
 import {
@@ -18,7 +19,7 @@ const id = ["id", "rev"];
 export const labTools: Record<string, [string, string[], string[]]> = {
   cohort_replay:["从分析笔记按原文件和保存的 SQL 只读复算，核对返回值。传笔记 id 和 rev",id,[]],
   cohort_query:["只读 SQLite 分析。表 cohort，列为原始字段名，类型 TEXT，缺失 NULL，先查 table_dictionary。支持 WITH、聚合、分组、窗口。最多100行",id.concat("sql"),["hash"]],
-  cohort_save:["执行只读 SQL 并保存可追溯分析笔记和结果。表 cohort。返回最终查询结果。SQL 一并计算所需的比较值，body 写分析目的和局限",id.concat(["sql","title","body"]),["hash"]],
+  cohort_save:["用原数据集 id、rev 运行 SQL，表 cohort。body 写目的与局限。关联批次时传 batchId，勿用批次替代数据集。只调用一次，返回 output 与 staged 后直接汇报",id.concat(["sql","title","body"]),["hash","batchId"]],
   table_dictionary: ["核对表格字段与有效值", id, ["hash"]],
   analysis_configure: [
     "从表格创建分析映射",
@@ -143,12 +144,12 @@ export async function labAction(
   }
   if (!["table_dictionary","analysis_configure","cohort_query","cohort_save"].includes(n))
     throw Error("请选择相应的分析或冻结运行");
-  const list = x.files?.filter(
+  const list = (n==="analysis_configure"?x.files:tables11(x))?.filter(
     (t) => /\.(csv|tsv)$/i.test(t.name) && (!v.hash || t.hash === v.hash),
   );
   if (list?.length !== 1) throw Error("请指定唯一的 CSV 或 TSV 附件");
   const source = list[0],
-    sheet = readSheet(await read(source.hash), source.name);
+    sheet = readSheet(await readOriginal11(x,source,read), source.name);
   if(n==="cohort_query"||n==="cohort_save"){
     if(sheet.headers.some(h=>!h.trim()))throw Error("请先补全列名")
     const output=await desktop<{columns:string[],rows:unknown[][],inputRows:number}>("analyze_table",{headers:sheet.headers,rows:sheet.rows.map(t=>t.cells),sql:v.sql})
@@ -156,7 +157,7 @@ export async function labAction(
     if(n==="cohort_query")return {data:output}
     if(countConflict(v.body,output))throw Error("正文人数与结果表不符，请区分行数与人数，只在正文保留查询核实的分组人数")
     const body=[v.body,"来源 "+x.title+" · v"+Math.max(1,x.rev)+" · "+source.name+" · "+source.hash,"输入 "+output.inputRows+" 行","~~~sql",v.sql,"~~~","| "+output.columns.join(" | ")+" |","|"+output.columns.map(()=>"---").join("|")+"|",...output.rows.map(r=>"| "+r.map(t=>String(t??"缺失").replace(/[|\r\n]/g," ")).join(" | ")+" |")].join("\n")
-    return {rows:[{...makeItem("note",v.title,x.projectId),tags:["分析结果"],body,origin:refOf(x),querySnapshot:{sql:v.sql,hash:source.hash,output},restricted:restricted(x,all)}]}
+    return {rows:[{...makeItem("note",v.title,x.projectId),tags:["分析结果"],body,origin:refOf(x),...resultScope11(x,v.batchId,items),querySnapshot:{sql:v.sql,hash:source.hash,output},restricted:restricted(x,all)}]}
   }
   if (n === "table_dictionary") {
     return {

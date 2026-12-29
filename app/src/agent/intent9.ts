@@ -43,7 +43,7 @@ export function dayHints(now=new Date()) {
 
 // Restrict validation to an unambiguous relative day for a single scheduled time.
 export function checkSlotDay(prompt:string,name:string,args:Record<string,unknown>,now=new Date()) {
-  if(!(name==="task_slot"||name==="calendar_reschedule"||(name==="record_create"&&args.kind==="event")))return
+  if(!(name==="task_slot"||name==="calendar_reschedule"||(name==="record_create"&&["event","task"].includes(String(args.kind))&&args.date)))return
   const bare=prompt.replace(/[「“《][^」”》]*[」”》]/g,"")
   const days=bare.match(/大后天|后天|今天|明天/g)
   if(days?.length!==1||/周[一二三四五六日天末]|[上下本每]周|星期|每[日天]|(?:\d+|[一二三四五六七八九十])天后|\d+[-/月]\d+|工作日|顺延|推迟|之后|之前|开始连续/.test(bare))return

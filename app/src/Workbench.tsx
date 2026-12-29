@@ -71,7 +71,7 @@ const groups: Record<string, string[]> = {
     "论文",
     "方法",
   ],
-  papers: ["全部文献", "检索与发现", "阅读笔记", "已标注", "系统综述"],
+  papers: ["全部文献", "检索与发现", "阅读笔记", "未读", "在读", "已读", "已标注", "系统综述"],
   tasks: ["任务清单", "任务看板","时间线", "方法", "模板"],
   calendar: ["日历", "时间线"],
   assets: ["数据与分析", "文件", "全部资产", "分析结果"],
@@ -226,6 +226,7 @@ function New8({
             onChange={(e) => change({ ...x, body: e.target.value })}
           />
           <div className="bar8">
+            <input className="iconPick11" aria-label="项目图标" placeholder="🐱" maxLength={16} value={x.icon11||""} onChange={e=>change({...x,icon11:Array.from(new Intl.Segmenter().segment(e.target.value.trim()))[0]?.segment||""})}/>
             {["#6b8796", "#688479", "#9a8066", "#8b809c", "#6e7783"].map(
               (c) => (
                 <button
@@ -362,7 +363,7 @@ export function Workbench({
   });
   const live = liveRows(a.items),
     projects = live.filter((x) => x.kind === "project"),
-    scope = live.filter((x) => !pid || x.projectId === pid);
+    scope = live.filter((x) => !pid || x.projectId === pid || x.shared10?.includes(pid));
   const parallel = live.find((x) => x.id === other && x.id !== doc?.id);
   useEffect(() => {
     filter("");
@@ -444,6 +445,7 @@ export function Workbench({
                 x.origin?.kind === "reference" ||
                 readingNotes.has(x.id))
           : x.kind === "reference" &&
+              (!["未读","在读","已读"].includes(tab)||(x.read11||"未读")===tab)&&
               (tab !== "已标注" || x.annotations?.length || x.body) &&
               (tab !== "系统综述" || x.screening);
 
@@ -580,7 +582,10 @@ export function Workbench({
   );
   const head = (
     <div className="bar8 head8">
-      <h2 className="crop">{tab}</h2>
+      {area==="papers"&&["全部文献","未读","在读","已读"].includes(tab)?
+        <Select aria-label="按阅读进度筛选" value={tab} onChange={e=>choose(e.target.value)}>
+          {["全部文献","未读","在读","已读"].map(s=><option key={s}>{s}</option>)}
+        </Select>:<h2 className="crop">{tab}</h2>}
       <span className="spacer" />
       <label className="find8">
         <Search />

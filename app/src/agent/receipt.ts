@@ -26,7 +26,7 @@ export function sameEvidence(expected: Item, actual: Item) {
       "querySnapshot",
       "evidence",
       "sourceRefs",
-      "aiChange8",
+      "aiChange8","experimentId","batchId","links10","number10","exp10","design10","results10","contacts10","cadence10","weekdays10","contactTime","follow","dueOn","pmid","doi",
     ].every((k) => equalValue(expected[k], actual[k])) &&
     equalValue(
       expected.files?.map((f) => [f.hash, f.name, f.size]) ?? [],

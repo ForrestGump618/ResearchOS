@@ -223,6 +223,18 @@ pub async fn view_link(
             .unwrap_or_default()
             .to_string_lossy()
             .to_ascii_lowercase();
+        if mode == "table" || mode == "pdf" {
+            let size = match (mode.as_str(), ext.as_str()) {
+                ("table", "csv" | "tsv") => 2 * 1024 * 1024,
+                ("pdf", "pdf") => 64 * 1024 * 1024,
+                _ => return Err("请检查原件格式".into()),
+            };
+            let bytes = read(&path, size)?;
+            if digest(&bytes) != hash {
+                return Err("原件有更新，请刷新后核对版本".into());
+            }
+            return Ok(STANDARD.encode(bytes));
+        }
         if mode == "preview" {
             if !matches!(
                 ext.as_str(),

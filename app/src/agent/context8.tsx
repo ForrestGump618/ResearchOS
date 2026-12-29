@@ -264,6 +264,16 @@ export function useContext8(
         )}
         {!plain&&previous &&
           chip(previous, "v" + previous.rev, () => compare(undefined))}
+
+      </div>
+      {picker}
+    </>
+  );
+  const buttons = (
+    <>
+      <IconBtn title="引用资料" onClick={() => {clearContext(false);set("添加资料")}}>
+        <AtSign />
+      </IconBtn>
         {!disabled && <Pop cls="scope92" title="参考范围" button={<><Layers3 />
           {plain?"无上下文":only?"仅引用":project?"当前项目":"工作区"}<ChevronDown /></>}>
           {close=><div className="scopeMenu92" role="group" aria-label="参考范围">
@@ -304,18 +314,6 @@ export function useContext8(
           )}
           </div>}
         </Pop>}
-      </div>
-      {picker}
-    </>
-  );
-  const buttons = (
-    <>
-      <IconBtn title="引用资料" onClick={() => {clearContext(false);set("添加资料")}}>
-        <AtSign />
-      </IconBtn>
-      <IconBtn title="技能" onClick={() => set("技能")}>
-        <BookMarked />
-      </IconBtn>
       <Pop
         title="项目与工作环境"
         cls="icon"
@@ -372,16 +370,15 @@ export function useContext8(
           </div>
         )}
       </Pop>
-      {speech && (
-        <IconBtn title={listening ? "正在听" : "语音输入"} onClick={voice}>
-          <Mic />
-        </IconBtn>
-      )}
     </>
   );
   return {
     bar,
     buttons,
+    extras11:(close:()=>void)=><>
+      <button onClick={()=>{close();set("技能")}}><BookMarked size={16}/>技能</button>
+      {speech&&<button onClick={()=>{close();voice()}}><Mic size={16}/>{listening?"正在听":"语音输入"}</button>}
+    </>,
     visible,
     manual,
     linked,

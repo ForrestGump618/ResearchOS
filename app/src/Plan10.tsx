@@ -15,7 +15,7 @@ import {
   ChartGantt,
   ArrowUpRight,
   TimerReset,
-  Send,
+  ArrowUp, Sun,
 } from "lucide-react";
 import { Actions } from "./types";
 import { dateKey, Item, makeItem, refOf } from "./model";
@@ -389,7 +389,7 @@ export function Plan10({
       ? entry
       : "清单";
   const tasks = openTasks(rows)
-    .filter((t) => fallsIn(t, range, from, to))
+    .filter((t) => range==="全部跟进"?group10(t)===1:fallsIn(t, range, from, to))
     .sort((x, y) =>
       ((x.follow || x.date || x.dueOn || "z") + (x.time || "")).localeCompare(
         (y.follow || y.date || y.dueOn || "z") + (y.time || ""),
@@ -411,7 +411,7 @@ export function Plan10({
         batchId: pending.batchId,
       };
       await a.save([t], "已添加任务");
-      if (!fallsIn(t, range, from, to)) setRange("全部");
+      if (range==="全部跟进"||!fallsIn(t, range, from, to)) setRange("全部");
       type("");
     } catch (e) {
       a.error(e);
@@ -429,16 +429,16 @@ export function Plan10({
           <Select
             aria-label="日期范围"
             value={range}
-            onChange={(e) => setRange(e.target.value)}
+            onChange={(e) => {setRange(e.target.value);if(e.target.value==="全部跟进")fold([2])}}
           >
-            {["全部", "今日", "明日", "近七天", "自定义"].map((x) => (
+            {["全部", "今日", "明日", "近七天", "自定义","全部跟进"].map((x) => (
               <option key={x}>{x}</option>
             ))}
           </Select>
         ) : (
           <h2>{view}</h2>
         )}
-        <div className="tabs10">
+        <div className="tabs10 segment11">
           {[List, Columns3, CalendarDays, ChartGantt].map((Icon, i) => (
             <button
               key={i}
@@ -486,7 +486,7 @@ export function Plan10({
           >
             <Plus />
             <input
-              placeholder="添加任务，例 明天下午 3 点整理记录"
+              placeholder="添加任务…" aria-label="快捷添加任务"
               value={q}
               onChange={(e) => type(e.target.value)}
             />
@@ -494,17 +494,9 @@ export function Plan10({
               (t) => t.exp10 && t.projectId === pending.projectId,
             ) && (
               <Pop
-                cls="icon10"
+                cls="bind11"
                 title="关联实验"
-                button={
-                  <>
-                    <FlaskConical />
-                    {
-                      a.items.find((t) => t.id === pending.experimentId)
-                        ?.number10
-                    }
-                  </>
-                }
+                button={<><span>{a.items.find(t=>t.id===(pending.batchId||pending.experimentId))?.title||"关联实验"}</span><ChevronDown/></>}
               >
                 {() => (
                   <div className="menu10">
@@ -514,15 +506,18 @@ export function Plan10({
               </Pop>
             )}
             <button title="添加任务" type="submit" disabled={!q.trim()}>
-              <Send />
+              <ArrowUp />
             </button>
           </form>
           <div
             className={"scroll10 " + (view === "看板" ? "board10" : "list10")}
           >
-            {["待办", "等待与跟进", "已完成"].map((s, i) => {
+            {!tasks.length&&view==="清单"&&<div className="emptyDay11"><Sun/><span>{range==="今日"?"今天暂无安排":range==="全部跟进"?"暂无待跟进的事":"暂无安排"}</span></div>}
+            {(tasks.length||view==="看板")?["待办", "等待与跟进", "已完成"].map((s, i) => {
               const items = tasks.filter((t) => group10(t) === i);
+              if(range==="全部跟进"&&i!==1)return null
               const hide = closed.includes(i) && view === "清单";
+              if(view==="清单"&&!items.length&&range!=="全部跟进")return null
               return (
                 <section
                   key={s}
@@ -564,48 +559,19 @@ export function Plan10({
                       <b>{s}</b>
                       <span>{items.length}</span>
                     </button>
-                    {i === 1 && (
-                      <button
-                        title="所有跟进"
-                        onClick={() => {
-                          setRange("全部");
-                          fold(closed.filter((v) => v !== 1));
-                        }}
-                      >
-                        <Clock3 />
-                        全部跟进
-                      </button>
-                    )}
+                    {i<2&&<button className="addGroup11" title={"添加"+s} aria-label={"添加"+s} onClick={()=>a.create("task",{
+                       ...progress10(makeItem("task","",owner10(a.scope10)),i),
+                       date:range==="明日"?day10(1):range==="自定义"?from:dateKey()
+                     })}><Plus/></button>}
                   </div>
                   {!hide &&
                     items.map((t) => (
                       <Task10 key={t.id} t={t} a={a} board={view === "看板"} />
                     ))}
-                  {!hide && !items.length && i < 2 && (
-                    <button
-                      className="empty10"
-                      onClick={() =>
-                        a.create("task", {
-                          ...progress10(
-                            makeItem("task", "", owner10(a.scope10)),
-                            i,
-                          ),
-                          date:
-                            range === "明日"
-                              ? day10(1)
-                              : range === "自定义"
-                                ? from
-                                : dateKey(),
-                        })
-                      }
-                    >
-                      <Plus />
-                      添加{s}
-                    </button>
-                  )}
+                  {!hide&&!items.length&&view==="清单"&&<span className="quiet11">暂无待办</span>}
                 </section>
               );
-            })}
+            }):null}
           </div>
         </>
       )}

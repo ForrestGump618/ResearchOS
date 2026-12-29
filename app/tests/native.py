@@ -8,7 +8,7 @@ qa=root.parent/'qa'
 qa.mkdir(exist_ok=True)
 temp=Path(tempfile.mkdtemp(prefix='desktop-',dir=qa))
 app=temp/'ResearchOS.exe'
-shutil.copy2(root.parent/'qa10/installer/research-os.exe' if '--nsis10' in sys.argv else root.parent/'qa92/installer/research-os.exe' if '--nsis8' in sys.argv else qa/'installer/research-os.exe' if '--from-installer' in sys.argv else root/'src-tauri/target/release/research-os.exe',app)
+shutil.copy2(root.parent/'qa11/installer/research-os.exe' if '--nsis11' in sys.argv else root.parent/'qa10/installer/research-os.exe' if '--nsis10' in sys.argv else root.parent/'qa92/installer/research-os.exe' if '--nsis8' in sys.argv else qa/'installer/research-os.exe' if '--from-installer' in sys.argv else root/'src-tauri/target/release/research-os.exe',app)
 def snap(p,name):
  p.wait_for_timeout(260)
  p.screenshot(path=qa/('native-'+name+'.png'))
@@ -17,6 +17,7 @@ def session(pw):
  s=socket.socket()
  s.bind(('127.0.0.1',0));port=s.getsockname()[1];s.close()
  env=os.environ.copy();env.update(RESEARCH_OS_HOME=str(temp/'isolated'),WEBVIEW2_USER_DATA_FOLDER=str(temp/'browser'),WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port='+str(port)+' --remote-debugging-address=127.0.0.1'+(' --force-device-scale-factor=1.25' if '--125' in sys.argv else ''))
+ if "--meeting11" in sys.argv:env.update(RESEARCH_OS_TEST_MEETING="isolated")
  proc=subprocess.Popen([str(app)],env=env,cwd=temp)
  try:
   url=f'http://127.0.0.1:{port}';opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))

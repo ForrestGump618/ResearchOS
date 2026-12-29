@@ -481,7 +481,7 @@ export function Room({
             <Printer />
           </IconBtn>
         )}
-        {allowExport && (
+        {allowExport && !("grant" in file) && (
           <IconBtn
             title="另存原件"
             onClick={() => void exportFile(file, x).catch(a.error)}

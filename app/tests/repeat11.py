@@ -1,0 +1,87 @@
+"""Test the whole local desktop tool loop with one repeated SSE call."""
+from native2 import *
+model, token = "qa", "local-test"
+requests = []
+class Reply(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+    def do_POST(self):
+        req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        requests.append(req)
+        i = len(requests)
+        if i <= 2:
+            f = {"name": "cohort_save", "arguments":json.dumps(params)}
+            delta = {"tool_calls":[{"index":0, "id":"save"+str(i), "type":"function", "function":f}]}
+        else:
+            delta = {"content":"有效人数 2，均值 9。"}
+        obj = {"choices":[{"delta":delta, "finish_reason":"tool_calls" if i <= 2 else "stop"}]}
+        self.send_response(200)
+        self.send_header('Content-Type','text/event-stream')
+        self.end_headers()
+        self.wfile.write(('data: '+json.dumps(obj)+'\n\ndata: [DONE]\n\n').encode())
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1",0),Reply)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+sql = """WITH per AS (
+  SELECT code, AVG(CAST(score AS REAL)) AS mean_score, COUNT(score) AS n_valid
+  FROM cohort
+  WHERE score IS NOT NULL AND TRIM(score) <> ''
+  GROUP BY code
+)
+SELECT COUNT(*) AS valid_persons,
+       ROUND(AVG(mean_score), 4) AS avg_of_means,
+       ROUND(SUM(mean_score), 4) AS sum_of_means
+FROM per"""
+try:
+    with sync_playwright() as pw:
+        with session(pw) as p:
+            p.set_default_timeout(7000)
+            import uuid
+            ws=snapdata(p)['workspaceId']
+            now="2026-12-20T00:00:00.000Z"
+            def rec(k,t,**kw):return dict(id=str(uuid.uuid4()),kind=k,title=t,body="",rev=0,status="todo",createdAt=now,updatedAt=now,**kw)
+            project=rec("project","晨星质量复核")
+            sheet=b"code,visit,score\nA,1,6\nA,2,10\nB,1,\nC,1,10\n"
+            ff=invoke(p,"store_file",workspaceId=ws,name="synthetic.csv",data=base64.b64encode(sheet).decode())
+            data=rec('dataset','模拟评分表',projectId=project['id'],files=[ff])
+            rows=[project,data]
+            exp=rec("experiment","随访一致性复核",projectId=project["id"],exp10=True,serial10=1,number10="EXP-001")
+            batch=rec("experiment","首次质控",projectId=project["id"],experimentId=exp["id"],exp10=True,serial10=1,number10="B-001")
+            rows.extend([exp,batch])
+            invoke(p,'commit',workspaceId=ws,key=str(uuid.uuid4()),items=rows)
+            p.reload();p.wait_for_timeout(550)
+            click(p,"切换项目");click(p,project["title"]);p.wait_for_timeout(270)
+            click(p,'设置');click(p,'智能体');click(p,'模型与供应商')
+            p.get_by_placeholder("连接名称").fill("临时联调")
+            addr=f"http://127.0.0.1:{server.server_port}/chat/completions"
+            p.get_by_label("完整对话接口").fill(addr)
+            p.get_by_label("模型 ID",exact=True).fill(model)
+            p.get_by_label("API Key",exact=True).fill(token)
+            click(p,'仅本次')
+            p.get_by_text("仅在本次打开期间使用",exact=True).wait_for()
+            assert token not in p.evaluate("JSON.stringify(localStorage)")
+            p.keyboard.press('Escape');p.wait_for_timeout(450)
+            phase='open'
+            click(p,'智能工作台')
+            p.locator('.desk').wait_for()
+            dataset = next(x for x in live(p) if x['kind']=='dataset')
+            params = dict(id=dataset['id'], rev=dataset['rev'], sql=sql, batchId=batch['id'], title="评分核算", body="模拟评分复核")
+            p.get_by_label("任务描述").fill("核算人均评分并保存到首次质控")
+            click(p, "发送")
+            for _ in range(100):
+                p.wait_for_timeout(200)
+                if p.locator(".preview10:visible").count(): click(p, "确认发送")
+                elif p.locator(".review8:visible").count(): click(p, "全部接受")
+                elif len(requests) >= 3 and not p.locator(".working7").count(): break
+            p.wait_for_timeout(350)
+            assert len(requests) == 3, len(requests)
+            ack = requests[-1]["messages"][-1]["content"]
+            assert "已暂存这一份结果" in ack, ack[:350]
+            saved = [t for t in live(p) if t.get("querySnapshot")]
+            assert len(saved)==1 and saved[0]["origin"]["id"]==data["id"], len(saved)
+            assert saved[0]["batchId"]==batch["id"] and saved[0]["experimentId"]==exp["id"]
+            assert saved[0]["querySnapshot"]["output"]["rows"] == [[2,9,18]]
+            print("PASS two identical streamed saves, one durable result, original dataset, batch, experiment and mean 9")
+finally:
+    server.shutdown()
+    server.server_close()

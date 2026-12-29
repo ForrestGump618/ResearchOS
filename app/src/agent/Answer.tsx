@@ -25,7 +25,7 @@ import { normalizeAssistantMarkdown } from "./markdown";
 import type { Item } from "../model";
 import type { Actions } from "../types";
 import { ReplayButton } from "../data/ReplayButton";
-import { savedVersion } from "./receipt";
+
 import { labels } from "../model";
 import { Glyph } from "../ui";
 
@@ -151,20 +151,40 @@ export function ResponseActions({
         !x.deleted &&
         (!project || x.projectId === project.id || x.id === project.id),
     );
-  const affected = (value.ids || []).map(visible).filter((x): x is Item => !!x);
+  const [undoing,lock]=useState(false)
+  const affected = Array.from(new Set(job?job.targets.map(t=>t.id):value.ids||[])).map(visible).filter((x): x is Item => !!x)
+  const confirmed=job?.status==="已保存"
+  const changed=job?.targets.some(t=>visible(t.id)?.rev!==t.old+1)
+  const byId=new Map(affected.map(t=>[t.id,t]))
+  const parent=(x:Item)=>[x.batchId,x.experimentId,x.parentId,x.discussionId,x.origin?.id].find(id=>id&&id!==x.id&&byId.has(id))
+  const ordered:{x:Item;depth:number}[]=[],seen=new Set<string>()
+  function visit(x:Item,depth:number){
+    if(seen.has(x.id))return
+    seen.add(x.id);ordered.push({x,depth})
+    affected.filter(t=>parent(t)===x.id).forEach(t=>visit(t,depth+1))
+  }
+  affected.filter(t=>!parent(t)).forEach(t=>visit(t,0))
+  affected.forEach(t=>visit(t,0))
+  const task=affected.find(t=>t.kind==="task")
+  const lab=affected.find(t=>t.exp10&&t.experimentId)||affected.find(t=>t.exp10)
+  const linkedLab=lab||visible(task?.batchId||task?.experimentId||"")
+  const created=job?.targets.filter(t=>t.old===0).length||0
+  const summary=confirmed?(created===job?.targets.length?"已创建":created?"已保存":"已更新")+" "+(job?.targets.length||0)+" 项":job?.status||"相关记录"
+  const liveDate=(x:Item)=>x.date?Number(x.date.slice(5,7))+"月"+Number(x.date.slice(8))+"日 "+(x.time||""):""
+
   const refs = (value.refs8 || [])
     .map((r) => visible(r.id))
     .filter((x): x is Item => !!x);
-  const row = (x: Item) => {
+  const row = (x: Item,depth=0) => {
     const old = job?.targets.find((t) => t.id === x.id)?.old;
     const kind = x.kind==="experiment"&&!x.exp10?"task":x.kind;
-    const label = x.querySnapshot
+    const label = x.exp10?(x.experimentId?"批次":"实验"):x.querySnapshot
       ? "分析结果"
       : x.template8
         ? "模板"
         : labels[kind] || "记录";
     return (
-      <div className="receiptRow81" key={x.id}>
+      <div className="receiptRow81" key={x.id} data-kind={label} style={{paddingInlineStart:Math.min(3,depth)*15}}>
         <button
           className="jump81"
           key={x.id}
@@ -175,10 +195,10 @@ export function ResponseActions({
           <span className="crop">{x.title}</span>
           <small>
             {label}
-            {old !== undefined ? " · " + savedVersion(old, x.rev) : ""}
           </small>
           <ArrowUpRight size={14} />
         </button>
+        {x.kind==="task"&&x.date&&a.date11&&<button className="dateJump11" onClick={()=>a.date11?.(x)} title="跳转至对应日期"><CalendarCheck size={14}/>{liveDate(x)}</button>}
         {x.querySnapshot && old !== undefined && x.rev === old + 1 && (
           <ReplayButton key={x.id + x.rev} note={x} items={a.items} />
         )}
@@ -199,10 +219,17 @@ export function ResponseActions({
         >
           <summary>
             {job?.status === "已保存" ? <Check size={16} /> : null}
-            {job ? job.status + " · " + job.targets.length + " 项" : "相关记录"}
+            {summary}{confirmed&&changed&&<small> · 当前记录</small>}
             {affected.length > 0 && <ChevronRight size={15} />}
           </summary>
-          <div className="rows81">{affected.map(row)}</div>
+          <div className="rows81">{ordered.map(({x,depth})=>row(x,depth))}</div>
+          {confirmed&&<div className="next11">
+            {task&&<button onClick={()=>open(task)}>查看任务</button>}
+            {linkedLab&&<button onClick={()=>open(linkedLab)}>{linkedLab.experimentId?"查看批次":"打开实验"}</button>}
+            {!task&&lab&&<button onClick={()=>a.create("dataset",{projectId:lab.projectId,experimentId:lab.experimentId||lab.id,batchId:lab.experimentId?lab.id:undefined,links10:[lab.id]})}>添加资料</button>}
+            {!linkedLab&&!task&&affected[0]&&<button onClick={()=>open(affected[0])}>查看详情</button>}
+            {!changed&&job&&a.undo8&&<button title="撤销本次操作" aria-label="撤销本次操作" disabled={undoing} onClick={async()=>{lock(true);try{await a.undo8?.(job.id)}catch(e){a.error(e)}finally{lock(false)}}}><Undo2 size={14}/>撤销</button>}
+          </div>}
         </details>
       ) : null}
       <footer className="replyFoot7">
@@ -212,7 +239,7 @@ export function ResponseActions({
               <BookOpen size={15} />
               参考 {refs.length} 项<ChevronRight size={14} />
             </summary>
-            {refs.map(row)}
+            {refs.map(t=>row(t))}
           </details>
         ) : (
           <span className="spacer" />

@@ -5,6 +5,7 @@ mod assistant;
 mod backup;
 mod directory;
 mod links;
+mod meeting;
 mod drafts;
 mod dots;
 mod export;
@@ -423,6 +424,8 @@ fn main() {
             share::stop_share,
             share::reply_share,
             ports::mcp_request,
+            meeting::meeting11,
+            meeting::join_meeting11,
             ports::select_stdio,
             assistant::model_list,
             assistant::ollama_model,

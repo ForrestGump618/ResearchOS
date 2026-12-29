@@ -10,6 +10,7 @@ export const answerVoice = [
 
 const verbs: Record<string, string> = {
   research_index: "查找项目资料",
+  lab_inspect:"查看实验与批次",lab_entry:"补充实验记录",contact_update:"记录沟通与跟进",
   record_create: "新建记录",
   record_read: "阅读记录",
   project_roadmap: "查看阶段计划",

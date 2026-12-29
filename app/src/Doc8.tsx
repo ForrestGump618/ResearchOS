@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Item, labels, refOf, dateKey, Attachment, makeItem } from "./model";
 import { Actions } from "./types";
 import { ReplayButton } from "./data/ReplayButton";
-import { history, storeFile, readFile, exportFile } from "./bridge";
+import { call, history, storeFile, readFile, exportFile } from "./bridge";
 import { DateInput } from "./DateInput";
 import { Select } from "./Select";
 import { IconBtn, Pop, Glyph } from "./ui";
@@ -152,7 +152,7 @@ export function Doc8({
     [slot, when] = useState(""),
     [at, hour] = useState(""),
     [name, label] = useState("");
-  const pdf = x.files?.find((t) => /\.pdf$/i.test(t.name)),
+  const pdf = (x.sourceLocal?.grant&&/\.pdf$/i.test(x.sourceLocal.name)?x.sourceLocal:x.files?.find((t) => /\.pdf$/i.test(t.name))),
     [reading, read] = useState(!!pdf && x.kind === "reference");
   const [marked, select] = useState(""),
     [dropping, drop] = useState(false);
@@ -323,6 +323,23 @@ export function Doc8({
           {state}
         </button>
       )}
+      {x.kind==="reference"&&!x.locked8&&<>
+         <Select aria-label="阅读进度" value={x.read11||"未读"} onChange={e=>patch({read11:e.target.value})}>
+           {["未读","在读","已读"].map(v=><option key={v}>{v}</option>)}
+         </Select>
+         {!pdf&&<button className="pdfAttach11" onClick={async()=>{
+           try{
+            const origin=await call<{files:any[]}|null>("index_links",{mode:"files"})
+            if(!origin)return
+            const f=origin.files[0]
+            if(origin.files.length!==1||!f||!/[.]pdf$/i.test(f.name)||f.size>32*1024**2)throw Error("请选择一份不超过 32 MiB 的 PDF")
+            if(x.sourceLocal&&x.sourceLocal.hash!==f.hash)throw Error("这篇文献已有原件")
+            patch({sourceLocal:f,missing10:false})
+            await flush()
+            read(true)
+           }catch(e){a.error(e)}
+         }}>关联 PDF</button>}
+      </>}
       {pdf && (
         <IconBtn
           title={reading ? "阅读笔记" : "阅读 PDF"}

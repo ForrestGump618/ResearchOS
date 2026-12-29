@@ -64,10 +64,15 @@ pub(crate) async fn preflight(session: &Session, workspace: String, scope: &Scop
 }
 
 pub(crate) fn client() -> Result<Client> {
+    http_client(Duration::from_secs(45), Duration::from_secs(45))
+}
+
+fn http_client(total: Duration, idle: Duration) -> Result<Client> {
     Client::builder()
         .redirect(redirect::Policy::none())
         .connect_timeout(Duration::from_secs(10))
-        .timeout(Duration::from_secs(45))
+        .timeout(total)
+        .read_timeout(idle)
         .build()
         .map_err(|_| "网络组件未能启动。".into())
 }
@@ -295,20 +300,33 @@ pub(crate) async fn ask_model(
 }
 
 use std::collections::HashMap;
-use std::sync::{
-    atomic::{AtomicBool, Ordering},
-    Arc, LazyLock, Mutex,
-};
-static RUNNING: LazyLock<Mutex<HashMap<String, Arc<AtomicBool>>>> =
+use std::future::{poll_fn, Future};
+use std::sync::{Arc, LazyLock, Mutex};
+use tokio::sync::Notify;
+static RUNNING: LazyLock<Mutex<HashMap<String, Arc<Notify>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 #[tauri::command]
 pub(crate) fn cancel_agent(job: String) {
     if let Ok(map) = RUNNING.lock() {
-        if let Some(flag) = map.get(&job) {
-            flag.store(true, Ordering::Relaxed);
+        if let Some(stop) = map.get(&job) {
+            stop.notify_one();
         }
     }
+}
+
+// Dropping the request future cancels a pending connection, backoff, or read.
+// notify_one retains a stop sent before the first poll. Never restart tools.
+async fn until_stopped(stop: &Notify, request: impl Future<Output = Result<()>>) -> Result<()> {
+    let mut cancelled = std::pin::pin!(stop.notified());
+    let mut work = std::pin::pin!(request);
+    poll_fn(|cx| {
+        if cancelled.as_mut().poll(cx).is_ready() {
+            return std::task::Poll::Ready(Err("已停止".into()));
+        }
+        work.as_mut().poll(cx)
+    })
+    .await
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -400,9 +418,9 @@ pub(crate) async fn stream_agent(
     if body.to_string().len() > 512000 {
         return Err("请缩小上下文或工具范围".into());
     }
-    let mut query = client()?
+    // Reasoning can run for minutes while still sending progress.
+    let mut query = http_client(Duration::from_secs(900), Duration::from_secs(180))?
         .post(url)
-        .timeout(Duration::from_secs(240))
         .json(&body);
     if proto == "Anthropic" {
         query = query.header("anthropic-version", "2023-06-01");
@@ -415,28 +433,45 @@ pub(crate) async fn stream_agent(
         };
     }
     preflight(&state, workspace_id.clone(), &scope).await?;
-    let flag = Arc::new(AtomicBool::new(false));
+    let stop = Arc::new(Notify::new());
     {
         let mut map = RUNNING.lock().map_err(|_| "任务表暂时不可用")?;
         if map.contains_key(&job) {
             return Err("请求正在处理中".into());
         }
-        map.insert(job.clone(), flag.clone());
+        map.insert(job.clone(), stop.clone());
     }
-    let res = async {
-        let mut response = query
-            .send()
-            .await
-            .map_err(|_| "连接失败，请检查服务与网络")?;
+    let res = until_stopped(&stop, async {
+        // Repeat just this model request on a transient server status.
+        // No streamed data has been delivered and no local steps are replayed.
+        let mut attempt = 0;
+        let mut response = loop {
+            preflight(&state, workspace_id.clone(), &scope).await?;
+            let res = query
+                .try_clone()
+                .ok_or("请求不可重试")?
+                .send()
+                .await
+                .map_err(|_| "连接失败，请检查服务与网络")?;
+            if attempt == 2 || !matches!(res.status().as_u16(), 500 | 502 | 503 | 504) {
+                break res;
+            }
+            attempt += 1;
+            drop(res);
+            tokio::time::sleep(Duration::from_millis(900 * attempt)).await;
+        };
         if !response.status().is_success() {
             return Err(format!("HTTP {} · 服务未完成本次请求", response.status()));
         }
         let mut buffer = Vec::new();
         let mut total = 0;
-        while let Some(bytes) = response.chunk().await.map_err(|_| "响应中断")? {
-            if flag.load(Ordering::Relaxed) {
-                return Err("已停止".into());
+        while let Some(bytes) = response.chunk().await.map_err(|e| {
+            if e.is_timeout() {
+                "响应超时，请检查已保存的内容再继续"
+            } else {
+                "响应中断"
             }
+        })? {
             total += bytes.len();
             if total > RESPONSE_LIMIT {
                 return Err("响应超出 2 MiB".into());
@@ -448,16 +483,13 @@ pub(crate) async fn stream_agent(
                 output.send(part).map_err(|_| "会话已结束")?;
             }
         }
-        if flag.load(Ordering::Relaxed) {
-            return Err("已停止".into());
-        }
         if !buffer.is_empty() {
             output
                 .send(String::from_utf8(buffer).map_err(|_| "编码错误")?)
                 .map_err(|_| "会话已结束")?;
         }
         preflight(&state, workspace_id, &scope).await
-    }
+    })
     .await;
     if let Ok(mut map) = RUNNING.lock() {
         map.remove(&job);
@@ -632,6 +664,31 @@ mod radar_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn stop_preempts_blocked_network_and_preserves_completed_requests() {
+        let stop = Notify::new();
+        let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+        let mut blocked = std::pin::pin!(until_stopped(&stop, std::future::pending()));
+        assert!(blocked.as_mut().poll(&mut cx).is_pending());
+        stop.notify_one();
+        assert_eq!(
+            blocked.as_mut().poll(&mut cx),
+            std::task::Poll::Ready(Err("已停止".into()))
+        );
+        let mut ready = std::pin::pin!(until_stopped(&stop, async { Ok(()) }));
+        assert_eq!(ready.as_mut().poll(&mut cx), std::task::Poll::Ready(Ok(())));
+    }
+    #[test]
+    fn early_stop_prevents_send() {
+        let stop = Notify::new();
+        stop.notify_one();
+        let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+        let mut work = std::pin::pin!(until_stopped(&stop, async { panic!("sent") }));
+        assert_eq!(
+            work.as_mut().poll(&mut cx),
+            std::task::Poll::Ready(Err("已停止".into()))
+        );
+    }
     #[test]
     fn scope_fails_closed_on_missing_changed_or_restricted_project() {
         let s = Scope {

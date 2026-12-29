@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { Head, Modal, IconBtn } from "../ui";
+import { Head, Modal, IconBtn, Pop } from "../ui";
 import { Resize8 } from "../Workbench";
 import { WindowButtons } from "../WindowChrome";
 import {
-  PanelRightClose,
+  Ellipsis, PanelRightClose, BookMarked,
   Settings2,
   Maximize2,
   Minimize2,
@@ -59,21 +59,14 @@ export function Assistant({
         <Desk
           chrome={
             <>
-              <IconBtn title="智能体设置" onClick={settings}>
-                <Settings2 />
-              </IconBtn>
-              <IconBtn
-                title="在新窗口打开助手"
-                onClick={() => a.detach8?.(target?.id, true)}
-              >
-                <ArrowUpRight />
-              </IconBtn>
-              <IconBtn title={expanded ? "返回分栏" : "全屏"} onClick={toggle}>
-                {expanded ? <Minimize2 /> : <Maximize2 />}
-              </IconBtn>
-              <IconBtn title="关闭助手" onClick={close}>
-                <PanelRightClose />
-              </IconBtn>
+              <Pop title="更多助手选项" cls="icon" button={<Ellipsis/>}>{dismiss=><div className="menu10 moreAssistant11">
+                <button onClick={()=>{dismiss();settings()}}><Settings2/>模型与设置</button>
+                <button onClick={()=>{dismiss();a.switchOpen()}}><PanelRightClose/>工作区管理</button>
+                <button onClick={()=>{dismiss();window.dispatchEvent(new CustomEvent("ros:prompts11"))}}><BookMarked/>常用提示</button>
+                <button onClick={()=>{dismiss();a.detach8?.(target?.id,true)}}><ArrowUpRight/>在新窗口打开助手</button>
+                <button onClick={()=>{dismiss();toggle()}}>{expanded?<Minimize2/>:<Maximize2/>}{expanded?"返回分栏":"全屏"}</button>
+              </div>}</Pop>
+              <IconBtn title="关闭助手" onClick={close}><X/></IconBtn>
               <WindowButtons />
             </>
           }
