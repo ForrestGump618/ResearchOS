@@ -1,17 +1,11 @@
-> **0.11.1 开发版** · [七轮科研联调、助手断流恢复与 V2.0 逐章验收](docs/workspace-0.11.1.md)
-
-> **0.11.0 开发版** · [项目导航、助手回执、腾讯会议与 V2.0 验收](docs/workspace-0.11.0.md)
-
-> **0.10.0 开发分支** · [项目工作区、实验批次、资料链接与逐章验收](docs/workspace-0.10.0.md)　下方保留此前版本说明。
-
 <div align="center">
   <img src="app/icon.svg" alt="Research OS" width="76">
   <h1>Research OS</h1>
-<p><a href="docs/dots-0.9.2.md"><strong>0.9.2 正式版 · 季度计划、跨会话跟进与提醒</strong></a></p>
+<p><a href="docs/zhiwei-0.11.2.md"><strong>0.11.2 正式版 · 知微，接着上次的工作</strong></a></p>
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>
-    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.9.2"><strong>下载 0.9.2</strong></a> ·
+    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.11.2"><strong>下载 0.11.2</strong></a> ·
     <a href="docs/quick-start.md">跟做示例</a> ·
     <a href="使用与升级.md">使用手册</a> ·
     <a href="app/README.md">开发指南</a> ·
@@ -19,7 +13,7 @@
   </p>
 </div>
 
-![论文审阅时逐段比较原文与建议，单独采用或拒绝修改](docs/images/review-0.9.2.png)
+![知微 · 将项目进展与相关对话放在一起回顾](docs/images/chronicle-0.11.2.png)
 
 打开课题，先看上次更新了什么、哪些结果需要复核、今天有什么安排。选中一条结果，可以继续查看对应的分析运行、数据集和来源记录。文献、笔记和任务也可以从同一课题中打开。
 
@@ -27,27 +21,27 @@
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/Research-OS-0.9.2-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
-| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/Research-OS-0.9.2-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
-| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/Research-OS-0.9.2-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
+| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/Research-OS-0.11.2-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
+| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/Research-OS-0.11.2-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
+| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/Research-OS-0.11.2-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
 
-Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/SHA256SUMS.txt)
+Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/SHA256SUMS.txt)
 
 第一次使用，建议先在 **设置 → 工作区** 新建一个空工作区，再用 [四行虚构数据](TNBC_QA.csv) 跑一遍[随访研究示例](docs/quick-start.md)。创建课题、整理资料和安排任务都可以直接在界面中完成。
 
-## 用 DOTS 接着上次的工作
+## 用知微接着上次的工作
 
-打开铃铛里的 **记忆与关注**，选择两周、一个月或三个月，生成阶段计划。需要时，把其中一步排进日历。下次打开新会话，可以直接问「上次那份计划，哪些已经安排好了？」
+点顶部的铃铛或雷达图标，打开 **知微**。从「近况」看看有哪些事需要跟进，再从「足迹」找回上次谈过的资料。偏好变了，可以在「记忆」里更正，也可以直接告诉助手。
 
-- 在新会话中接着讨论，优先参考最近更正和关联记录的当前状态。
-- 订阅 PubMed 后，助手可以从未读论文里找出新文章。重复刷新相同结果不会增加未读数。
-- 开启后台提醒后，关闭窗口会保留托盘应用。完全退出后只有已交给系统的定时提醒继续生效。
+- 同一份资料在不同会话里反复出现时，可以直接关注它的版本更新。
+- 计划支持两周、一个月、三个月。从批次安排任务，会保留实验和批次的关联。
+- 开启后台提醒后，关闭窗口保留托盘应用。完全退出后，只有已交给系统的定时提醒继续生效。
 
-[设置自动跟进](docs/dots-0.9.1.md) · [0.9.2 使用与验收](docs/dots-0.9.2.md) · [下载测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.9.2/Research-OS-0.9.2-QA.zip)
+[使用知微与功能对照](docs/zhiwei-0.11.2.md) · [下载测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/Research-OS-0.11.2-QA.zip)
 
 ## 交给研究助手
 
-在工作区打开 **智能工作台**，点击 **＋ → 连接本地项目目录**。选好目录后，可以发送一段完整的需求。
+在工作区打开 **AI 助手**，点击 **＋ → 连接本地项目目录**。选好目录后，可以发送一段完整的需求。
 
 > 阅读目录中的项目说明和随访表。按说明建立课题，登记两份原件，分出会前核对和会后整理两项任务。把核查会排到第一项任务下，核算结果写成笔记并关联原表。
 
@@ -97,6 +91,11 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 </details>
 
 ## 文档
+
+- [0.11.2 知微](docs/zhiwei-0.11.2.md) · 近况、足迹和长期记忆
+- [0.11.1 助手联调](docs/workspace-0.11.1.md) · 七轮场景、断流与重复调用
+- [0.11.0 工作台](docs/workspace-0.11.0.md) · 项目导航、会议与助手回执
+- [0.10.0 项目空间](docs/workspace-0.10.0.md) · 实验与批次、数据与任务
 
 - [0.9.2 正式版](docs/dots-0.9.2.md) · 阶段计划、跨会话接续、文献更新和提醒
 - [0.9.1 设置指南](docs/dots-0.9.1.md) · 本地记忆、后台运行和自动规划

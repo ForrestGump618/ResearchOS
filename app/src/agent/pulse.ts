@@ -1,3 +1,4 @@
+import {nextContact} from "../tasks"
 import { dateKey, Item } from "../model";
 import { scope } from "../assistant/rules";
 import { call } from "../bridge";
@@ -238,7 +239,7 @@ export function withoutLegacy(w:Watch):Watch{
 export function brief(items:Item[],pid?:string,today=dateKey()){
  const hidden=new Set(items.filter(t=>t.archived||t.deleted).map(t=>t.id))
  const ready=items.filter(x=>!x.archived&&!x.deleted&&!x.inactive&&(!pid||x.projectId===pid)&&!hidden.has(x.projectId||""))
- const due=ready.filter(x=>x.kind==="task"&&x.status!=="done"&&((x.dueOn||x.through||x.date||"z")<=today||x.follow&&x.follow<=today))
+ const due=ready.filter(x=>x.kind==="task"&&x.status!=="done"&&((x.dueOn||x.through||x.date||"z")<=today||x.follow&&nextContact(x,Date.parse(today+"T12:00"))<=(today===dateKey()?Date.now():Date.parse(today+"T23:59:59"))))
  const agenda=ready.filter(x=>x.kind==="event"&&x.date===today&&x.status!=="done").sort((a,b)=>(a.time||"").localeCompare(b.time||""))
  const papers=ready.filter(x=>x.kind==="reference"&&x.screening==="待定")
  return {due,agenda,papers}

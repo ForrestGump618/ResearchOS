@@ -26,13 +26,14 @@ export function review(items:Item[],pid?:string,today=dateKey()){
   for(const x of rows)if(x.parentId&&x.kind==="event"&&x.status!=="done")children.set(x.parentId,[...(children.get(x.parentId)||[]),x])
   const scheduled=new Set(rows.filter(x=>x.kind==="event"&&x.parentId&&x.date&&x.date>=today&&x.status!=="done").map(x=>x.parentId))
   const week=dateKey(shift(parseDay(today),7))
-  const events=rows.filter(x=>x.kind==="event"&&x.status!=="done"&&x.date&&x.date>=today&&x.date<=tomorrow)
+  const conflicts=new Set<string>()
+  const events=rows.filter(x=>(x.kind==="event"||x.kind==="task"&&!!x.time&&!children.get(x.id)?.some(c=>c.date===x.date&&c.time===x.time))&&x.status!=="done"&&x.date&&x.date>=today&&x.date<=tomorrow)
     .sort((a,b)=>(a.date!+(a.time||"")).localeCompare(b.date!+(b.time||"")))
   let previous:Item|undefined
   for(const x of events){
     if(x.time&&previous?.date===x.date&&previous?.endTime&&previous.endTime>x.time)
-      add(x,"时间冲突",0,previous.title+" · "+x.title)
-    else add(x,x.date===today?"今天":"明天",x.date===today?2:4)
+      {add(x,"时间冲突",0,previous.title+" · "+x.title);conflicts.add(x.id)}
+    else if(x.kind==="event")add(x,x.date===today?"今天":"明天",x.date===today?2:4)
     if(x.time&&x.endTime&&(previous?.date!==x.date||!previous?.endTime||previous.endTime<x.endTime))previous=x
   }
   for(const x of rows){
@@ -40,11 +41,14 @@ export function review(items:Item[],pid?:string,today=dateKey()){
     if(x.kind==="task"&&x.status!=="done"){
       const due=x.dueOn||x.through||x.date
       const deps=(x.plan?.needs||[]).map((d:{id:string})=>ids.get(d.id)).filter((d:Item|undefined)=>d&&d.status!=="done")
-      if(x.follow&&dateKey(new Date(nextContact(x,+parseDay(today))))<=today)add(x,"待跟进",1)
-      else if(due&&due<=today)add(x,due===today?"今日到期":"已逾期",1)
-      else if(due===tomorrow)add(x,"明日到期",4)
-      else if(due&&due<=week)add(x,"一周内到期",5)
-      else if(!due&&!deps.length&&!scheduled.has(x.id))add(x,"待安排",6)
+      const contact=x.follow?nextContact(x,+parseDay(today)):NaN
+      if(!conflicts.has(x.id)){
+        if(x.follow&&Number.isFinite(contact)&&dateKey(new Date(contact))<=today)add(x,"待跟进",1)
+        else if(due&&due<=today)add(x,due===today?"今日到期":"已逾期",1)
+        else if(due===tomorrow)add(x,"明日到期",4)
+        else if(due&&due<=week)add(x,"一周内到期",5)
+        else if(!due&&!deps.length&&!scheduled.has(x.id))add(x,"待安排",6)
+      }
       const overdue=deps.find((t:Item)=>due && (t.dueOn||t.through||t.date||"")>due)
       if(overdue)add(x,"排期倒置",0,overdue.title+" → "+x.title)
       const future=children.get(x.id)?.find(t=>due&&t.date&&t.date>due)
@@ -64,8 +68,11 @@ export function packet(items:Item[],pid?:string,today=dateKey()){
   const focus=review(rows,pid,today)
   const labels=new Map<string,string[]>()
   for(const r of focus)labels.set(r.source.id,[...(labels.get(r.source.id)||[]),r.label])
-  const ordered=[...new Set([...focus.map(f=>f.source),...rows.filter(t=>t.kind==="project"),...rows.filter(x=>["task","event","meeting","paper","reference","analysis","run","note","dataset"].includes(x.kind)).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))])]
-  return ordered.slice(0,32).map((x,i)=>({key:"R"+(i+1),item:x,info:{kind:x.kind,title:x.title.slice(0,90),project:rows.find(p=>p.id===x.projectId)?.title.slice(0,50),date:x.date,time:x.time,end:x.endTime,due:x.dueOn||x.through,parent:x.parentId?rows.find(t=>t.id===x.parentId)?.title.slice(0,48):undefined,needs:x.plan?.needs?.map((n:{id:string})=>rows.find(t=>t.id===n.id&&t.status!=="done")?.title).filter(Boolean).slice(0,4),follow:x.follow,status:x.status,priority:x.priority,issues:labels.get(x.id)}}))
+  const ordered=[...new Set([...focus.map(f=>f.source),...rows.filter(t=>t.kind==="project"),...rows.filter(x=>["task","event","meeting","experiment","method","paper","reference","analysis","run","note","dataset"].includes(x.kind)).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))])]
+  return ordered.slice(0,32).map((x,i)=>({key:"R"+(i+1),item:x,info:{kind:x.kind,title:x.title.slice(0,90),project:rows.find(p=>p.id===x.projectId)?.title.slice(0,50),
+    experiment:rows.find(t=>t.id===x.experimentId)?.title.slice(0,60),
+    batch:rows.find(t=>t.id===x.batchId)?.title.slice(0,60),
+    nextContact:x.status==="waiting"&&Number.isFinite(nextContact(x,+parseDay(today)))?dateKey(new Date(nextContact(x,+parseDay(today)))):undefined,date:x.date,time:x.time,end:x.endTime,due:x.dueOn||x.through,parent:x.parentId?rows.find(t=>t.id===x.parentId)?.title.slice(0,48):undefined,needs:x.plan?.needs?.map((n:{id:string})=>rows.find(t=>t.id===n.id&&t.status!=="done")?.title).filter(Boolean).slice(0,4),follow:x.follow,status:x.status,priority:x.priority,issues:labels.get(x.id)}}))
 }
 export type Packet=ReturnType<typeof packet>
 export const stamp=(rows:Packet)=>rows.map(r=>r.item.id+":"+r.item.rev).join("|")
@@ -106,7 +113,7 @@ export function parsePlan(text:string,rows:Packet,today=dateKey(),horizon=14):St
     const title=clarify(s.title).slice(0,100)
     if(!title||steps.some(t=>t.source===x.id&&t.title===title))continue
     if((x.kind==="task"||x.kind==="event")&&x.status==="done")continue
-    const timed=time.test(s.time)&&time.test(s.endTime)&&s.time<s.endTime&&!steps.some(t=>t.date===s.date&&t.time&&t.endTime&&t.time<s.endTime&&t.endTime>s.time)&&!rows.some(({item:t})=>t.kind==="event"&&t.status!=="done"&&t.date===s.date&&t.time&&t.time<s.endTime&&(t.endTime?t.endTime>s.time:t.time>=s.time))
+    const timed=time.test(s.time)&&time.test(s.endTime)&&s.time<s.endTime&&!steps.some(t=>t.date===s.date&&t.time&&t.endTime&&t.time<s.endTime&&t.endTime>s.time)&&!rows.some(({item:t})=>(t.kind==="event"||t.kind==="task")&&t.status!=="done"&&t.date===s.date&&t.time&&t.time<s.endTime&&(t.endTime?t.endTime>s.time:t.time>=s.time))
     steps.push({source:x.id,rev:x.rev,title,reason:clarify(s.reason).slice(0,240),date:s.date,...(timed?{time:s.time,endTime:s.endTime}:{})})
     if(steps.length===(horizon>14?8:4))break
   }
@@ -119,50 +126,89 @@ export function applyStep(step:Step,items:Item[],withTime:boolean,now=new Date()
   if((x.kind==="task"||x.kind==="event")&&x.status==="done")throw Error("这件事已经完成")
   if(x.plan?.needs?.some((n:{id:string})=>!items.some(t=>t.id===n.id&&t.status==="done"&&!t.deleted)))throw Error("先完成前置任务，再安排这一步")
   const pid=x.kind==="project"?x.id:x.projectId
-  const task=x.kind==="task"&&x.status!=="done"?x:{...makeItem("task",step.title,pid),date:step.date,body:step.reason,origin:refOf(x)}
+  const task=x.kind==="task"&&x.status!=="done"?x:{...makeItem("task",step.title,pid),date:step.date,body:step.reason,origin:refOf(x),
+    experimentId:x.kind==="experiment"&&!x.experimentId?x.id:x.experimentId,
+    batchId:x.kind==="experiment"&&x.experimentId?x.id:x.batchId}
   if(task!==x&&items.some(t=>!t.deleted&&t.projectId===pid&&t.kind==="task"&&t.title===task.title))throw Error("已有同名任务")
   if(!withTime){
     if(task===x)throw Error("请直接打开原任务")
     return [task]
   }
   if(!step.time||!step.endTime||Date.parse(step.date+"T"+step.time)<=now.getTime())throw Error("请重新选择时间")
-  if(live(items).some(t=>t.kind==="event"&&t.status!=="done"&&t.date===step.date&&t.time&&t.time<step.endTime!&&(t.endTime||t.time)>=step.time!&&t.endTime!==step.time))throw Error("时段已有安排，请调整时间")
-  const slot={...makeItem("event",step.title,pid),date:step.date,time:step.time,endTime:step.endTime,parentId:task.id,body:step.reason}
+  if(live(items).some(t=>(t.kind==="event"||t.kind==="task")&&t.status!=="done"&&t.date===step.date&&t.time&&t.time<step.endTime!&&(t.endTime||t.time)>=step.time!&&t.endTime!==step.time))throw Error("时段已有安排，请调整时间")
+  const slot={...makeItem("event",step.title,pid),date:step.date,time:step.time,endTime:step.endTime,parentId:task.id,experimentId:task.experimentId,batchId:task.batchId,body:step.reason}
   return task===x?[slot]:[task,slot]
 }
 
+export function turnRefs(v:Exchange){
+  return [...new Set([v.source8,...(v.ids||[]),...(v.refs8||[]).map(r=>r.id)].filter((id):id is string=>!!id))]
+}
+export function savedThreads(ws:string|undefined,pid?:string){
+  if(!read(groupKey(ws,"history"),true)||!read(dotsKey(ws,"recall",pid),true))return []
+  return read<Thread[]>(groupKey(ws,"chat."+(pid||"all"))+".list8",[])
+}
 export function recall(threads:Thread[],current:string,q:string,visible:Item[]){
-  const ids=new Map(visible.filter(x=>!x.deleted&&!x.archived&&!x.restricted).map(x=>[x.id,x]))
+  const blocked=new Set(visible.filter(t=>t.deleted||t.archived||t.restricted||t.inactive).map(t=>t.id))
+  const ids=new Map(visible.filter(x=>!blocked.has(x.id)&&!blocked.has(x.projectId||"")).map(x=>[x.id,x]))
   const terms=(s:string)=>new Set([...(s.toLowerCase().match(/[a-z0-9]+/g)||[]),...Array.from(s.matchAll(/(?=([\u3400-\u9fff]{2}))/g),m=>m[1])])
   const keys=terms(q)
   const resume=/上次|上回|之前|此前|继续|接着|上个会话|昨天|前面|刚才|那份|前次|resume|previous/i.test(q)
-  return threads.filter(t=>t.id!==current).flatMap(t=>t.turns.map((v,i)=>{
-    const refs=[...new Set([v.source8,...(v.ids||[]),...(v.refs8||[]).map(r=>r.id)].filter((id):id is string=>!!id))]
+  const matches=threads.filter(t=>t.id!==current).flatMap(t=>t.turns.map((v,i)=>{
+    const refs=turnRefs(v)
     if(refs.some(id=>!ids.has(id)))return
     const query=[v.q,...(v.supplements||[])].join(" ")
-    const matched=[...terms(query+" "+v.text.slice(0,500))].filter(k=>keys.has(k)).length
-    if(!resume&&matched<2)return
+    const words=terms(query+" "+v.text.slice(0,500))
+    const matched=[...words].filter(k=>keys.has(k)).length
+    const exact=[...keys].some(k=>/^[a-z0-9]{4,}$/.test(k)&&words.has(k))
+    const matchesQuery=resume||matched>=2||exact
     const latest=refs.slice(0,4).map(id=>{const x=ids.get(id)!
       return {title:x.title.slice(0,60),status:x.status,date:x.date,time:x.time,due:x.dueOn,rev:x.rev}
     })
     const at=v.at92||t.at||0
     const correction=/更正|改为|改成|调整为|推迟到|作废|取消|以此为准/.test(query)
-    return {latest,session:t.name||t.turns[0]?.q.slice(0,48),query:query.slice(0,300),answer:v.text.slice(0,480),refs,score:Math.min(matched,12)+(correction&&matched>=2?2:0),at,i}
-  })).filter((x):x is NonNullable<typeof x>=>!!x).sort((a,b)=>b.score-a.score||b.at-a.at||b.i-a.i).slice(0,5).sort((a,b)=>b.at-a.at||b.i-a.i)
+    return {matchesQuery,correction,latest,session:t.name||t.turns[0]?.q.slice(0,48),query:query.slice(0,300),answer:v.text.slice(0,480),refs,score:Math.min(matched,12)+(correction&&matched>=2?2:0),at,i}
+  })).filter((x):x is NonNullable<typeof x>=>!!x)
+  // A short correction may share no words with the original query. Resolve by record.
+  const recent=(a:typeof matches[number],b:typeof matches[number])=>b.at-a.at||b.i-a.i
+  const best=matches.filter(m=>m.matchesQuery).sort((a,b)=>b.score-a.score||recent(a,b)).slice(0,5)
+  const updates=matches.filter(m=>m.correction&&!best.includes(m)&&best.some(hit=>m.at>hit.at&&hit.refs.some(id=>m.refs.includes(id))))
+  return [...best,...updates].sort(recent).slice(0,5).map(({matchesQuery,correction,...entry})=>entry)
 }
 export function prior(ws:string|undefined,pid:string|undefined,current:string,q:string,visible:Item[]){
-  if(!read(groupKey(ws,"history"),true)||!read(dotsKey(ws,"recall",pid),true))return []
-  return recall(read<Thread[]>(groupKey(ws,"chat."+(pid||"all"))+".list8",[]),current,q,visible)
+  return recall(savedThreads(ws,pid),current,q,visible)
 }
 
-export function scheduleTimes(items:Item[],memories:Memo[],now=Date.now()){
+export function quietUntil(ms:number,quiet:boolean){
+  if(!quiet)return ms
+  const date=new Date(ms),hour=date.getHours()
+  if(hour>=8&&hour<22)return ms
+  if(hour>=22)date.setDate(date.getDate()+1)
+  date.setHours(8,0,0,0)
+  return +date
+}
+export function scheduleTimes(items:Item[],memories:Memo[],now=Date.now(),quiet=false){
   const rows=live(items)
   const projects=new Set(rows.filter(t=>t.kind==="project").map(t=>t.id))
   const times=new Set<number>()
   const push=(ms:number)=>{if(ms>now&&Number.isFinite(ms))times.add(Math.floor(ms/1000))}
   for(const t of rows) {
-    for(const n of pendingNotices(t))push(n.at)
-    if(t.kind==="task"&&!t.dueOn&&t.status!=="done"&&(t.through||t.date))push(Date.parse((t.through||t.date)+"T09:00"))
+    for(const n of pendingNotices(t.follow?{...t,follow:undefined}:t))push(n.at)
+    if(t.follow&&t.status!=="done"&&(!t.cadence10||t.status==="waiting")){
+      const at=nextContact(t,now)
+      const first=quietUntil(at,quiet)
+      if(first>now)push(first)
+      if(t.cadence10&&Number.isFinite(at)){
+        // Schedule beyond today even when the current occurrence already passed.
+        let cursor=new Date(at)
+        for(let i=0;i<8;i++){
+          cursor.setDate(cursor.getDate()+Math.max(1,Math.floor(Number(t.cadence10)||1)))
+          const later=nextContact(t,+cursor)
+          if(later>at)push(quietUntil(later,quiet))
+        }
+      }
+    }
+    if(t.kind==="task"&&!t.dueOn&&t.status!=="done"&&(t.through||t.date)&&!t.remindAt&&t.lead==null&&!t.follow)
+      push(Date.parse((t.through||t.date)+"T"+(t.time||"09:00")))
   }
   for(const m of memories)if(!m.read&&m.day&&(!m.project||projects.has(m.project)))push(Date.parse(m.day+"T"+(m.time||"09:00")))
   return [...times].sort((a,b)=>a-b).slice(0,512)

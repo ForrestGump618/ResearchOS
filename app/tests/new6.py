@@ -37,7 +37,7 @@ def check(p):
  assert not p.get_by_role('button',name='样本',exact=True).count()
  print("PASS discussion, task, schedule, source trace and asset sync")
  click(p,'文献');click(p,'文献雷达');assert_panel(p,'radar');p.keyboard.press('Escape')
- click(p,'记忆与关注');p.get_by_label('记忆内容').fill("周五前整理项目材料");click(p,'记住')
+ click(p,'知微');click(p,'记忆');p.get_by_label('记忆内容').fill("周五前整理项目材料");click(p,'记住')
  p.get_by_text('周五前整理项目材料',exact=True).wait_for();assert_panel(p,'memory');p.keyboard.press('Escape')
  click(p,'智能工作台');send(p,'新建讨论 周报讨论；跟进任务：完成周报；添加标签：本周；安排日程：2027-01-06 14:00-15:00 归档；关联文件：目录 https://example.org/weekly')
  p.locator('.diff3').nth(3).wait_for();assert_panel(p,'chain6');commitPlan(p,4)
@@ -53,7 +53,7 @@ def check(p):
 with sync_playwright() as pw:
  with session(pw) as p:check(p)
  with session(pw) as p:
-  click(p,'记忆与关注');p.get_by_text('周五前整理项目材料',exact=True).wait_for()
+  click(p,'知微');click(p,'记忆');p.get_by_text('周五前整理项目材料',exact=True).wait_for()
   click(p,'忘记此条');assert not p.get_by_text('周五前整理项目材料',exact=True).count()
   print("PASS restart memory and forget")
 

@@ -1,3 +1,7 @@
+import {checkIn,chronicle} from "./agent/zhiwei"
+import {savedThreads,dotsKey,review} from "./agent/dots"
+import {read} from "./agent/runtime"
+import {restricted} from "./evidence/record"
 import {DotsPanel,useDots} from "./agent/DotsPanel"
 import {Pin,Pencil,CalendarClock} from "lucide-react"
 import { Breakdown, category } from "./Signals";
@@ -286,9 +290,11 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
     [q, edit] = useState(""),
     [day, date] = useState(""),
     [now, tick] = useState(dateKey());
-  const dots=useDots(a,()=>set(true))
+  const [tab,page]=useState<"近况"|"足迹"|"记忆">("近况")
+  const display=(name:typeof tab="近况")=>{page(name);set(true)}
+  const dots=useDots(a,()=>display(),project?.id)
   const [time,clock]=useState(""),[editing,beginEdit]=useState(""),[term,search]=useState("")
-  useEffect(()=>{edit("");date("");clock("");beginEdit("");search("")},[project?.id,a.ws])
+  useEffect(()=>{page("近况");edit("");date("");clock("");beginEdit("");search("")},[project?.id,a.ws])
   const tomorrow = new Date(now+"T12:00:00"); tomorrow.setDate(tomorrow.getDate()+1)
   const key = key6(a.ws, "memory"),
     all = useRows<Memo>(key),
@@ -301,8 +307,27 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
     const k=key6(a.ws,"radar"),data=read6<Watch>(k)
     if(data.some(w=>w.feeds.includes("AI4S")))store6(k,data.map(withoutLegacy))
   },[a.ws])
-  const count =
-    rows.filter((m) => pendingMemo(m, a.items, now)).length +
+  // A single in-app check-in per day, only while the user is in this workspace.
+  useEffect(()=>{
+    const pid=project?.id,ws=a.ws
+    if(!ws||!dots.proactive||dots.silent||project?.restricted||project?.archived)return
+    const stamp=dotsKey(ws,"greeting",pid)
+    if(read(stamp,"")===now)return
+    if(open){localStorage.setItem(stamp,JSON.stringify(now));return}
+    const timer=setTimeout(()=>{
+      if(document.visibilityState!=="visible"||document.querySelector('[role="dialog"]'))return
+      const cue=checkIn(review(snapshot,pid).filter(r=>!restricted(r.source,snapshot)),chronicle(snapshot,savedThreads(ws,pid),pid),read(dotsKey(ws,"ignored",pid),{}))
+      if(!cue||read(stamp,"")===now)return
+      localStorage.setItem(stamp,JSON.stringify(now))
+      // A due task or reminder already has a notification.
+      if(due.length||rows.some(m=>pendingMemo(m,snapshot,now)))return
+      toast(cue.question,{id:"zhiwei-check-in",description:cue.title.slice(0,55),action:{label:"查看",onClick:()=>display()}})
+    },4200)
+    return ()=>clearTimeout(timer)
+  },[a.ws,project?.id,project?.restricted,project?.archived,snapshot,now,open,dots.silent,dots.proactive,dots.version])
+  useEffect(()=>()=>{toast.dismiss("zhiwei-check-in")},[a.ws,project?.id])
+  const pending = rows.filter((m) => pendingMemo(m, a.items, now)).length
+  const count = pending +
     feeds.filter((t) => t.project === project?.id && t.unseen).length + due.length;
   useEffect(() => {
     const active = rows.filter((m) => pendingMemo(m, snapshot, now));
@@ -314,13 +339,14 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
     );
     ids.push(...due.map(t=>"due:"+t.id+":"+now))
     const shown = key6(a.ws, "shown." + (project?.id || "all"));
-    if (ids.some((id) => !read6<string>(shown).includes(id)) && !open) {
+    if (ids.some((id) => !read6<string>(shown).includes(id)) && !open && (!dots.silent||active.some(m=>m.day))) {
       toast([active.length?active.length+" 条关注有更新":"",due.length?due.length+" 项任务已到期":""].filter(Boolean).join(" · "), {
-        action: { label: "查看", onClick: () => set(true) },
+        action: { label: "查看", onClick: () => display(active.length?"记忆":"近况") },
       });
     }
-    localStorage.setItem(shown, JSON.stringify(ids));
-  }, [a.ws, project?.id, now, count, snapshot, open]);
+    if(!dots.silent||open)localStorage.setItem(shown, JSON.stringify(ids))
+    else if(active.some(m=>m.day))localStorage.setItem(shown,JSON.stringify(ids.filter(id=>active.some(m=>m.day&&id.startsWith(m.id+"-")))))
+  }, [a.ws, project?.id, now, count, snapshot, open, dots.silent]);
   useEffect(() => {
     const run = () => {
       tick(dateKey());
@@ -356,26 +382,31 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
   return (
     <>
       <IconBtn
-        title="记忆与关注"
+        title="知微"
         className="agentLaunch pulse6"
-        onClick={() => set(true)}
+        onClick={() => display()}
       >
         {count ? <BellRing /> : <Radar />}
         {!!count && <i />}
       </IconBtn>
       {open && (
         <Modal
-          label="记忆与关注"
+          label="知微"
           cls="panel6 column leafAgent"
           onClose={() => set(false)}
         >
-          <Head title="记忆与关注" onClose={() => set(false)} />
-          <div className="inner6 scroll grow">
-            <DotsPanel a={a} project={project} dots={dots} close={()=>set(false)}/>
+          <Head title="知微" onClose={() => set(false)} />
+          <div className="weaveTabs" role="group" aria-label="知微视图">
+            {(["近况","足迹","记忆"] as const).map(name=><button key={name} aria-current={tab===name?"page":undefined} onClick={()=>page(name)}>{name}{name==="记忆"&&pending>0?<i>{pending}</i>:null}</button>)}
+            <span>{project?.title||"工作区"}</span>
+          </div>
+          <div className="inner6 scroll grow" key={tab}>
+            {tab!=="记忆"?<DotsPanel a={a} project={project} dots={dots} close={()=>set(false)}
+              journal={tab==="足迹"} remember={text=>{edit(text.slice(0,600));date("");clock("");beginEdit("");page("记忆")}}/>:<>
+
             <div className="box6 memo91">
-              <b>{project?.title || "我的记忆"}</b>
               <input
-                placeholder="记住一个偏好或需要回访的事情…"
+                placeholder="想记住什么？"
                 aria-label="记忆内容"
                 value={q}
                 maxLength={600}
@@ -503,6 +534,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
                   </section>
                 );
               })}
+            </>}
           </div>
         </Modal>
       )}

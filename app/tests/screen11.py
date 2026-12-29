@@ -32,13 +32,35 @@ def run(p):
   for w in (1440,1024,740):
    p.set_viewport_size(dict(width=w,height=680 if w<800 else 820))
    p.wait_for_timeout(130)
-   bad=p.evaluate("""()=>[...document.querySelectorAll('.shell,.work8,.stage,.frame10,.toolbar10,.topbar,.tabs10,.quick10,.calendar,.head8,.dockAI8,.agentInput,.sheet8,.docCommands8,.board10,.menu10,.preview10,.overview10,.side10,.doc8,.tm8,.agentContainer')].filter(el=>el.clientWidth>0&&el.scrollWidth-el.clientWidth>4).map(el=>[el.className,el.clientWidth,el.scrollWidth])""")
+   bad=p.evaluate("""()=>[...document.querySelectorAll('.shell,.work8,.stage,.frame10,.toolbar10,.topbar,.tabs10,.quick10,.calendar,.head8,.dockAI8,.agentInput,.sheet8,.docCommands8,.board10,.menu10,.weaveTabs,.weaveRow,.weaveJournal,.weaveCue,.preview10,.overview10,.side10,.doc8,.tm8,.agentContainer')].filter(el=>el.clientWidth>0&&el.scrollWidth-el.clientWidth>4).map(el=>[el.className,el.clientWidth,el.scrollWidth])""")
    if bad:print(tag,w,bad);errors.append((tag,w,bad))
    if w!=1024:screen(tag+str(w))
   print("checked",tag,flush=True)
   p.set_viewport_size(dict(width=1440,height=820))
  try:
   p.locator('.plan10').wait_for()
+  if '--interaction' not in sys.argv:
+   import time
+   p.evaluate("""at=>{
+     localStorage['runtime5.test.chat.all.list8']=JSON.stringify([{id:'old',turns:[{at92:at,q:"这批随访有重复记录，下一次要先核对什么？",text:"先看重复日期，再和原表对照。",ids:["a1"]}]},{id:'later',turns:[{at92:at-720000,q:"评分为空时怎么记录？",text:"保留缺失值。",ids:["a1"]}]}])
+     localStorage['ros.six.test.memory']=JSON.stringify([{id:'saved',text:'周五整理数据字典',include:true}])
+   }""",int(time.time()*1000)-86400000)
+   click('知微')
+   p.locator('.weaveCue').wait_for()
+   check("zhiwei")
+   click("明天再问")
+   click("足迹")
+   p.locator('.weaveRow summary').first.click()
+   check("chronicle")
+   click("关注更新")
+   p.get_by_text("已关注",exact=True).wait_for()
+   click("记下来")
+   assert "重复记录" in p.get_by_label('记忆内容').input_value()
+   click("记住")
+   p.get_by_text("周五整理数据字典",exact=True).wait_for()
+   check("preferences")
+   p.keyboard.press("Escape")
+   print("PASS check-in, snooze, chronicle, preference")
   if '--interaction' in sys.argv:
    nav("切换项目");click("队列随访")
    p.locator('.sideLabel10').get_by_title("添加分类").click()

@@ -25,8 +25,8 @@ from datetime import datetime
 def main(p):
  p.set_default_timeout(10000)
  ws=invoke(p,'workspace')['workspaceId']
- click(p,'记忆与关注')
- p.locator(".dots91 summary").click()
+ click(p,'知微')
+ p.locator(".dots91 > details > summary").click()
  toggle=p.get_by_role('switch',name='后台提醒')
  toggle.click()
  p.locator('.clock91').filter(has_text='托盘').wait_for()
@@ -36,9 +36,9 @@ def main(p):
  localStorage[k]=JSON.stringify([{id:'qa',text:'核对目录',day,time:t}])
  dispatchEvent(new Event('ros-pulse'))
  }""",["ros.six."+ws+".memory",now.strftime("%Y-%m-%d"),now.strftime("%H:%M")])
- p.locator('.clock91').filter(has_text='1 个时刻').wait_for()
+ p.locator('.clock91').filter(has_text='已排期 1').wait_for()
  print('PASS queued',p.locator('.clock91').inner_text())
- p.screenshot(path=root.parent/"qa92/clock.png")
+ p.screenshot(path=root.parent/"qa11/clock.png")
  p.keyboard.press('Escape')
  p.wait_for_timeout(300)
  assert main_visible()

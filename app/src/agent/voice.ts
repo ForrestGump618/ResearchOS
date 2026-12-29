@@ -14,6 +14,8 @@ const verbs: Record<string, string> = {
   lab_inspect:"查看实验与批次",lab_entry:"补充实验记录",contact_update:"记录沟通与跟进",
   record_create: "新建记录",
   record_read: "阅读记录",
+  project_chronicle:"回顾项目足迹",
+  memory_update:"更新偏好",
   project_roadmap: "查看阶段计划",
   paper_updates: "查看新论文",
   calendar_reschedule: "调整时间",
