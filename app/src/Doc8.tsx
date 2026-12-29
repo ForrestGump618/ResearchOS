@@ -1,3 +1,6 @@
+import {Follow10,Contacts10} from "./Plan10"
+import {Binding10} from "./Shell10"
+import {progress10} from "./workspace10"
 import { useEffect, useRef, useState } from "react";
 import { Item, labels, refOf, dateKey, Attachment, makeItem } from "./model";
 import { Actions } from "./types";
@@ -166,6 +169,7 @@ export function Doc8({
     x,
     a.items.filter((t) => !t.deleted && !t.archived),
   );
+  const [density10,density]=useState(localStorage.getItem("ros.density10")||"标准")
   const parent = a.projects.find((t) => t.id === x.projectId);
   const methods = a.items.filter(
     (t) =>
@@ -298,30 +302,18 @@ export function Doc8({
   }
   function addEvent() {
     if (!slot) return;
-    after(async (t) => {
-      try {
-        await a.save([
-          {
-            ...makeItem("event", name.trim() || t.title, t.projectId),
-            date: slot,
-            time: at || undefined,
-            parentId: t.id,
-          },
-        ]);
-        set("");
-        label("");
-      } catch (e) {
-        a.error(e);
-      }
-    });
+    patch({date:slot,time:at||undefined})
+    void flush().then(()=>set("")).catch(a.error)
   }
   const actions = (
     <div className="bar8 docCommands8">
       <span className="docType8">
         <Glyph kind={x.kind} />
-        {category(x) || labels[x.kind]}
+        {x.template8?"模板":category(x) || labels[x.kind]}
       </span>
-      {parent && <span className="crop">{parent.title}</span>}
+      {parent&&parent.id!==x.id&&<span className="crop">{parent.title}</span>}
+      <Pop title="排版" cls="icon10" button="Aa">{close=><div className="menu10">{["紧凑","标准","舒适"].map(d=><button key={d} aria-pressed={density10===d} onClick={()=>{density(d);localStorage.setItem("ros.density10",d);close()}}>{d}</button>)}
+      {!locked&&<><button aria-pressed={!!x.headings10} onClick={()=>patch({headings10:!x.headings10})}>标题编号</button><button aria-pressed={!!x.outline10} onClick={()=>patch({outline10:!x.outline10})}>多级列表编号</button></>}</div>}</Pop>
       <span className="spacer" />
       {state && (
         <button
@@ -365,6 +357,7 @@ export function Doc8({
               <ArrowUpRight />
               独立窗口
             </button>
+            <button onClick={()=>{hide();after(t=>a.create("method",{title:t.title+(t.template8?" 副本":""),body:t.body,template8:true,sections10:t.sections10,templateGroup10:t.templateGroup10,tags:t.tags,projectId:undefined}))}}>{x.template8?"复制模板":"存为模板"}</button>
             {!locked && (
               <>
                 <button
@@ -505,7 +498,8 @@ export function Doc8({
   return (
     <div
       className={"doc8 stack8" + (columns ? " sideDoc8" : "")}
-      data-doc={x.id}
+      data-dupe={x.body.split("\n")[0].replace(/^#\s+/,"").trim()===x.title.trim()}
+      data-doc={x.id} data-density={density10} data-heading={!!x.headings10} data-outline={!!x.outline10}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes("Files")) e.preventDefault();
       }}
@@ -604,6 +598,15 @@ export function Doc8({
                   />
                 </div>
                 <div className="bar8 docMeta8">
+                  {timed&&<Pop cls="action10" title="修改实验关联" button={x.experimentId?"更换":"关联实验"}>{()=> <div className="menu10"><Binding10 a={a} x={x} change={v=>patch({experimentId:v.experimentId,batchId:v.batchId,origin:v.origin})}/>{!a.items.some(t=>t.exp10&&t.projectId===x.projectId)&&<button onClick={()=>a.create("experiment",{projectId:x.projectId})}>新建实验</button>}</div>}</Pop>}
+                  {a.items.filter(t=>t.id===x.experimentId||t.id===x.batchId||t.id===x.discussionId).map(t=><button className="action10" key={t.id} onClick={()=>after(()=>a.open(t))}>{t.number10} {t.title}</button>)}
+                  {task&&<button className="action10" aria-pressed={!!x.milestone10} onClick={()=>patch({milestone10:!x.milestone10})}>里程碑</button>}
+                  {x.template8&&<input aria-label="模板分类" placeholder="模板分类" value={x.templateGroup10||""} onChange={e=>patch({templateGroup10:e.target.value})}/>}
+                  {writing&&<>
+                    <Select aria-label="文稿类型" value={x.writingType||"论文"} onChange={e=>patch({writingType:e.target.value})}>{["论文","报告","基金申请","学位论文","综述","其他"].map(k=><option key={k}>{k}</option>)}</Select>
+                    <Select aria-label="写作阶段" value={x.writingStage||"起草"} onChange={e=>patch({writingStage:e.target.value})}>{["起草","内部审阅","已投稿","返修","录用","已发表"].map(k=><option key={k}>{k}</option>)}</Select>
+                    {x.writingStage==="返修"&&<button className="action10" onClick={()=>after(t=>a.create("task",{projectId:t.projectId,origin:refOf(t),title:"返修 · "+t.title,date:dateKey()}))}>安排返修</button>}
+                  </>}
                   {x.querySnapshot && (
                     <ReplayButton note={x} items={a.items} key={x.id + x.rev} />
                   )}
@@ -636,7 +639,7 @@ export function Doc8({
                           patch({ time: e.target.value || undefined })
                         }
                       />
-                      {x.kind === "event" && (
+                      {(task||x.kind === "event") && (
                         <DateInput
                           type="time"
                           aria-label="结束时间"
@@ -652,9 +655,9 @@ export function Doc8({
                     <Select
                       aria-label="任务状态"
                       value={phase(x)}
-                      onChange={(e) => patch(setPhase(e.target.value))}
+                      onChange={(e) => {const s=e.target.value;patch({...setPhase(s),...(s==="等待结果"?{waitingSince:x.waitingSince||new Date().toLocaleDateString("sv-SE"),follow:x.follow||new Date().toLocaleDateString("sv-SE")}:{follow:undefined})})}}
                     >
-                      {[...new Set([...stages, phase(x)])].map((s) => (
+                      {[...new Set([...stages, "等待结果",phase(x)])].map((s) => (
                         <option key={s}>{s}</option>
                       ))}
                     </Select>
@@ -674,7 +677,7 @@ export function Doc8({
                     <IconBtn
                       title="安排日程"
                       onClick={() => {
-                        when(x.date || dateKey());
+                        when(x.date || dateKey());hour(x.time||"");
                         setMode("安排");
                       }}
                     >
@@ -786,11 +789,6 @@ export function Doc8({
                     )}
                     {mode === "安排" && (
                       <div className="bar8">
-                        <input
-                          placeholder={x.title}
-                          value={name}
-                          onChange={(e) => label(e.target.value)}
-                        />
                         <DateInput
                           type="date"
                           value={slot}
@@ -1022,6 +1020,8 @@ export function Doc8({
                     </details>
                   </>
                 )}
+                {task&&(x.status==="waiting"?<Follow10 x={x} a={a} patch={patch}/>:<Contacts10 x={x}/>)}
+                {task&&x.completedAt&&<span className="meta8">完成于 {new Date(x.completedAt).toLocaleString()}</span>}
                 <RichBody
                   key={epoch}
                   ready8={ready8}

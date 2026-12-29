@@ -135,7 +135,7 @@ export function Calendar({
   );
   const filtered = items.filter(
     (x) =>
-      !x.inactive&&x.kind !== "project" &&
+      !x.inactive&&x.kind !== "project" && !x.exp10 &&
       (!project || x.projectId === project) &&
       (!type || x.kind === type) &&
       (!status || (x.status==="done"?"done":"todo")===status),
@@ -157,7 +157,7 @@ export function Calendar({
     projects.find((p) => p.id === x.projectId)?.color || "#778491";
   const add = (key = day, time = "") => {
     pick(key);
-    a.capture?.({ date: key, time, projectId: project || undefined });
+    a.create("task",{ date:key, time:time||undefined, projectId:project||undefined });
   };
   function move(dir: number) {
     pick(
@@ -447,7 +447,7 @@ export function Calendar({
               )}
             </Pop>
             <Segments label="日程视图">
-              <button className={mode===5?"active":""} onClick={()=>setMode(5)}>清单</button>{modes.slice(0, 4).map((v, i) => (
+              {modes.slice(0, 4).map((v, i) => (
                 <button
                   key={v}
                   aria-label={v}
@@ -499,6 +499,7 @@ export function Calendar({
               <PanelRight />
             </IconBtn>
           </div>
+      {mode<3&&filtered.some(t=>t.kind==="task"&&!t.date&&t.status!=="done"&&!t.fixed)&&<div className="unplanned10"><span>待安排</span>{filtered.filter(t=>t.kind==="task"&&!t.date&&t.status!=="done"&&!t.fixed).map(t=><button key={t.id} title={t.title} onClick={()=>open(t)} {...drag({...t,date:day})}>{t.title}</button>)}</div>}
       <div className="calendarLayout grow">
         <div className="glass calendarPane column">
           {mode===5?<div className="scroll grow agenda7">

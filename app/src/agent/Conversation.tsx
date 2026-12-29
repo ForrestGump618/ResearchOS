@@ -167,6 +167,7 @@ export function useConversation(
   close: () => void,
   settings?: () => void,
 ) {
+  const [preview10,review10]=useState<Request>()
   const [again8, retry8] = useState(false);
   const ws = a.ws,
     k = groupKey(ws, "chat." + (project?.id || "all"));
@@ -465,6 +466,7 @@ export function useConversation(
     cache([{ ...threads.find(t=>t.id===thread),id:thread,at:Date.now(),turns:next }, ...others].slice(0,20))
     show(next);
   };
+  useEffect(()=>{review10(undefined)},[thread,project?.id,target?.id,target?.rev,ctx.plain,ctx.only,q,current?.endpoint,current?.model,ctx.descriptions,files,directory])
   async function run() {
     if (busy || request || localBusy || !q.trim()) return;
     followView.current = true;
@@ -485,7 +487,7 @@ export function useConversation(
       evidence.current.clear();
       receipt8.current = "";
       sel.current = ctx.excerpt;
-      if (target && editors8.has(target.id)) {
+      if (!ctx.plain && target && editors8.has(target.id)) {
         const actual = await editors8.get(target.id)!.flush();
         if (actual.rev !== target.rev) {
           retry8(true);
@@ -493,7 +495,7 @@ export function useConversation(
         }
       }
       const sheet =
-        target?.kind === "dataset"
+        !ctx.plain && target?.kind === "dataset"
           ? target.files?.find(
               (f) => f.size <= 2097152 && /\.(csv|tsv)$/i.test(f.name),
             )
@@ -527,6 +529,9 @@ export function useConversation(
               id: target.id,
               rev: target.rev,
               title: target.title,
+              experiment:target.number10,experimentId:target.experimentId,batchId:target.batchId,
+              design:target.design10?.slice(0,1200),results:target.results10?.slice(0,1200),goals:target.goals10?.slice(0,900),
+              waitingFor:target.waitingFor,follow:target.follow,day:target.date,contacts:target.contacts10?.slice(-5),
               body: target.body.slice(
                 0,
                 Math.min(7000, Math.floor(current.budget * 0.34)),
@@ -539,7 +544,7 @@ export function useConversation(
               fields: target.fields?.slice?.(0, 25),
               stage: target.stage8,
             }),
-        directory &&
+        !ctx.only&&directory &&
           "已连接本地项目 " +
             directory.name +
             "，共 " +
@@ -554,7 +559,7 @@ export function useConversation(
       ].filter(Boolean);
       const { guidance } = await import("./graph");
       const requestedAt=new Date()
-      const text = [
+      const text = ctx.plain?q:[
         guidance(requestedAt),
         !ctx.only &&
           turns.length &&
@@ -577,7 +582,7 @@ export function useConversation(
         .join("\n");
       if (text.length > current.budget)
         throw Error("超过此模型的输入上限，请精简上下文");
-      if ((directory || files.length) && current.textOnly)
+      if (!ctx.plain && ((!ctx.only&&directory) || files.length) && current.textOnly)
         throw Error("附件需要启用工具调用");
       inbox.current = new Inbox();
       posted([]);
@@ -585,9 +590,7 @@ export function useConversation(
       trace.current = [];
       planRef.current = "";
       setOutline("");
-      const count = memories
-        .filter((t) => t.include && !t.target)
-        .slice(0, 5).length;
+      const count = relevantMemory(ctx.only?[]:memories,q).length;
       const next: Request = {
         type: "model",
         address: current.endpoint,
@@ -596,18 +599,23 @@ export function useConversation(
         modelName: current.model,
         prompt: q,
         requestedAt,
-        included: [
-          project && "课题 · " + project.title,
-          target && "记录 · " + target.title,
+        included: ctx.plain?[]:[
+          ...ctx.manual.map(x=>"引用 · "+x.title),...ctx.linked.map(x=>"关联 · "+x.title),
+          project && "项目 · " + project.title,
+          ctx.excerpt&&"选区 · "+Math.min(3000,ctx.excerpt.length)+" 字",
+          fields&&"数据表字段",
+          target && (target.body.length>Math.min(7000,Math.floor(current.budget*0.34))?"正文节选 · ":"记录 · ") + target.title,
           files.length > 0 && "附件 · " + files.length,
-          count && count + " 条记忆",
+          !ctx.only&&count && count + " 条记忆",
           past.length && past.length+" 条相关历史",
-          turns.length && "最近 " + Math.min(turns.length, 3) + " 轮对话",
+          !ctx.only&&turns.length && "最近 " + Math.min(turns.length, 3) + " 轮对话",
         ].filter(Boolean) as string[],
       };
-      change("");
-      ask(next);
-      await send(false, next);
+      const external=!/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?=[:/]|$)/i.test(current.endpoint)
+      if(external||!ctx.plain){review10(next);window.requestAnimationFrame(()=>document.querySelector(".preview10")?.scrollIntoView({block:"nearest"}));return}
+      change("")
+      ask(next)
+      await send(true,next)
     } catch (e) {
       fail(String(e).replace(/^(Error: )+/, ""));
     }
@@ -676,7 +684,7 @@ export function useConversation(
         if (steps.length) await preview(q, steps);
         else change("");
       } else if (current) {
-        const stream = !current.textOnly && !textOnly;
+        const stream = !ctx.plain && !current.textOnly && !textOnly;
         const input = {
           text: request.text,
           endpoint: current.endpoint,
@@ -704,7 +712,7 @@ export function useConversation(
             input,
             inbox: inbox.current,
             project,
-            directory,
+            directory:ctx.only?undefined:directory,
             files,
             rounds: current.rounds,
             plan: (s) => {
@@ -781,7 +789,7 @@ export function useConversation(
         if (!valid()) return;
         append(q, text);
         reply(text);
-        attach([]);
+        if(!ctx.plain)attach([]);
       }
       ask(undefined);
     } catch (e) {
@@ -807,7 +815,10 @@ export function useConversation(
         (current ? (
           <div className="intro8 intro91">
             <strong>{target?.title || project?.title || "今天想做点什么？"}</strong>
-            {(target?[
+            {(target?.kind==="experiment"?[
+              ["回顾记录","按时间整理关联的记录和资料，标明来自哪一批。"],
+              ["查看待办","哪些事还没做完？哪些还在等回复？"]
+            ]:target&&target.kind!=="project"?[
               ["帮我看看","帮我看看这份内容，哪里需要再核对一下？"],
               ["接着写","沿着刚才的思路，帮我写下一段。"]
             ]:project?[
@@ -895,6 +906,14 @@ export function useConversation(
           </div>
         );
       })}
+      {preview10&&<div className="preview10" role="region" aria-label="发送预览"><strong>{preview10.modelName}</strong>
+       <div>{preview10.address.split("/").slice(0,3).join("/")} · {current?.protocol} · {ctx.plain?"仅本条消息":ctx.only?"仅引用":project?"当前项目":"工作区"}</div>
+       <div>{preview10.provider} · API 连接</div>
+       <div>{preview10.included?.join("、")}</div>
+       {!ctx.plain&&!current?.textOnly&&<div>可按需读取 {ctx.visible.length} 条记录{directory&&!ctx.only?"及已连接目录":""}，工具结果会发给模型</div>}
+       <details><summary>查看首条请求</summary><div>通过已配置的 API 发送，未登录 ChatGPT 或调用 Codex 额度。</div><pre>{preview10.text}</pre></details>
+       <div className="row10"><button onClick={()=>review10(undefined)}>取消</button>
+       <button className="action10" onClick={()=>{const t=preview10;review10(undefined);change("");ask(t);void send(ctx.plain,t)}}>确认发送</button></div></div>}
       {request && (
         <div className="leafReview working7">
           <UserMessages

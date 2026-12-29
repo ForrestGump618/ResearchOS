@@ -27,7 +27,7 @@ struct Directory {
     entries: HashMap<String, FileInfo>,
 }
 static LINK: LazyLock<Mutex<Option<Arc<Directory>>>> = LazyLock::new(|| Mutex::new(None));
-fn excluded(name: &str) -> bool {
+pub(crate) fn excluded(name: &str) -> bool {
     let lower = name.to_lowercase();
     lower.starts_with('.')
         || lower.starts_with("~$")

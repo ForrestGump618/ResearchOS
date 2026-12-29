@@ -36,13 +36,15 @@ export function useContext8(
   const [refs, pin] = useState<string[]>([]),
     [selection, select] = useState(""),
     [ignore, omit] = useState(""),
-    [only, limit] = useState(false),
+    [refsOnly, limit] = useState(false),
+    [plain, clearContext]=useState(false),
     [menu, set] = useState(""),
     [term, filter] = useState(""),
     [environment, choose] = useState(""),
     [listening, listens] = useState(false),
     [previous, compare] = useState<Item>(),
     [hidden, hide] = useState(false);
+  const only=refsOnly||plain
   const editor = target && editors8.get(target.id);
   useEffect(() => {
     pin([]);
@@ -60,7 +62,7 @@ export function useContext8(
     document.addEventListener("selectionchange", update);
     return () => document.removeEventListener("selectionchange", update);
   }, [target?.id, editor, pdf, a.launch8]);
-  const excerpt = target && selection !== ignore ? selection : "";
+  const excerpt = !plain && target && selection !== ignore ? selection : "";
   const available = liveRows(a.items).filter(
     (x) =>
       (!project || x.projectId === project.id || x.id === project.id) &&
@@ -86,7 +88,7 @@ export function useContext8(
                 )
                 .slice(0, 6)
             : [];
-  const visible = only
+  const visible = plain ? [] : only
     ? available.filter(
         (t) =>
           refs.includes(t.id) || t.id === target?.id || t.id === project?.id,
@@ -131,7 +133,7 @@ export function useContext8(
     time: t.time,
     endTime: t.endTime,
     status: t.status,
-    activity: t.activity,
+    activity: t.activity, experiment:t.number10, experimentId:t.experimentId,batchId:t.batchId,
     parentId: t.parentId,
     method: t.methodVersion,
     files: t.files?.map((f) => f.name).slice(0, 6),
@@ -139,7 +141,7 @@ export function useContext8(
     tags: t.tags,
   });
   const descriptions = [
-    environment && "已启用的外部环境：" + environment,
+    !only&&environment && "已启用的外部环境：" + environment,
     "当前工作区 " + a.screen8,
     excerpt &&
       "选区" +
@@ -246,7 +248,7 @@ export function useContext8(
   const bar = (
     <>
       <div className="refs8" ref={floating.refs.setReference}>
-        {target && chip(target, "当前", detach)}
+        {!plain&&target && chip(target, "当前", detach)}
         {excerpt && (
           <span className="ref8">
             <button title={excerpt} onClick={() => editor?.locate()}>
@@ -257,18 +259,19 @@ export function useContext8(
             </button>
           </span>
         )}
-        {manual.map((t) =>
+        {!plain&&manual.map((t) =>
           chip(t, "引用", () => pin(refs.filter((id) => id !== t.id))),
         )}
-        {previous &&
+        {!plain&&previous &&
           chip(previous, "v" + previous.rev, () => compare(undefined))}
         {!disabled && <Pop cls="scope92" title="参考范围" button={<><Layers3 />
-          {only?"仅引用":project?"当前项目":"工作区"}<ChevronDown /></>}>
+          {plain?"无上下文":only?"仅引用":project?"当前项目":"工作区"}<ChevronDown /></>}>
           {close=><div className="scopeMenu92" role="group" aria-label="参考范围">
-            {[false,true].map(v=><button key={String(v)} aria-pressed={only===v}
-              onClick={()=>{limit(v);close()}}>
+            <button aria-pressed={plain} onClick={()=>{clearContext(true);limit(false);pin([]);compare(undefined);choose("");close()}}>无上下文{plain&&<Check/>}</button>
+            {[false,true].map(v=><button key={String(v)} aria-pressed={!plain&&only===v}
+              onClick={()=>{clearContext(false);limit(v);close()}}>
               {v?<AtSign/>:<Layers3/>}{v?"只看已引用的资料":project?"当前项目":"整个工作区"}
-              {only===v&&<Check/>}
+              {!plain&&only===v&&<Check/>}
             </button>)}
           {target && (
             <button
@@ -307,7 +310,7 @@ export function useContext8(
   );
   const buttons = (
     <>
-      <IconBtn title="引用资料" onClick={() => set("添加资料")}>
+      <IconBtn title="引用资料" onClick={() => {clearContext(false);set("添加资料")}}>
         <AtSign />
       </IconBtn>
       <IconBtn title="技能" onClick={() => set("技能")}>
@@ -382,13 +385,13 @@ export function useContext8(
     visible,
     manual,
     linked,
-    environment,
+    environment:only?"":environment,
     excerpt,
     descriptions,
-    only,
+    only,plain,
     resetSession:()=>{pin([]);select("");omit("");compare(undefined);choose("");filter("");set("")},
     trigger: (s: string) => {
-      if (/(?:^|\s)@$/.test(s)) set("添加资料");
+      if (/(?:^|\s)@$/.test(s)){clearContext(false);set("添加资料")}
       if (/(?:^|\s)\/$/.test(s)) set("技能");
     },
   };

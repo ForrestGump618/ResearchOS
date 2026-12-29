@@ -1,3 +1,7 @@
+import {Side10,Create10,Top10} from "./Shell10"
+import {Studio10,views10} from "./Studio10"
+import {opened10,owner10,personal10} from "./workspace10"
+import {Watch10} from "./Files10"
 import { sameEvidence } from "./agent/receipt";
 import { Palette, Bot, History, FilePenLine } from "lucide-react";
 import { Compass } from "lucide-react";
@@ -136,14 +140,14 @@ function App() {
     [mounted, mount] = useState(false),
     [large8, full] = useState(false),
     [launch, wake] = useState(0);
-  const [page, go] = useState("today"),
+  const [page, go] = useState("tasks"),
     [lab, setLab] = useState(""),
     [previous, trail] = useState<string[]>([]),
     [modal, dialog] = useState(""),
     [draft, edit] = useState<Item>(),
     [wide, expand] = useState(false);
   const [day, pick] = useState(dateKey()),
-    [mode, interval] = useState(5),
+    [mode, interval] = useState(1),
     [project, filter] = useState("");
   const [settingsError, alert] = useState(""),
     [settingPane, pane] = useState("工作区");
@@ -223,16 +227,21 @@ function App() {
   const p = projects.find((x) => x.id === page);
   const labItem = items.find((x) => x.id === lab);
   const doc = items.find((x) => x.id === docId);
-  const workspaceProject =
-    p?.id || (page === "calendar" ? project : scope8) || undefined;
+  const scopeId10=p?.id||(scope8===personal10||projects.some(t=>t.id===scope8&&!t.archived)?scope8:"");
+  const workspaceProject=owner10(scopeId10);
+  const context10 = ["experiments","meetings"].includes(page)?items.find(x=>x.id===entry):undefined;
   const currentProject =
     labItem?.projectId || doc?.projectId || workspaceProject;
   function move8(to: string, tab = "", pid = "") {
+    if(to==="calendar"){to="tasks";tab="日历"}
+    if(to==="today"){to="tasks";tab="清单"}
+    if(to==="tasks"&&tab==="方法"){to="methods";tab=""}
+    if(to==="tasks"&&tab==="模板"){to="templates";tab=""}
     navigate(to);
     enterView(tab);
     scopeTo(pid);
     if (to === "calendar") filter(pid);
-    if (to === "explore") seedExplore({ project: pid });
+    if (to === "explore") seedExplore({ project: owner10(pid) });
   }
   function detach8(id = "", ai = false) {
     void call("open_window", { id, ai }).catch(report);
@@ -267,7 +276,7 @@ function App() {
     edit(item);
   };
   const create = (kind: string, init: Partial<Item> = {}) => {
-    if(kind==="experiment")kind="task";
+    if(kind==="event"&&!init.parentId){kind="task";init={date:day,time:"09:00",...init}}
     const next = makeItem(
       kind,
       "",
@@ -279,11 +288,18 @@ function App() {
     if (kind === "project")
       next.color = colors[projects.length % colors.length];
     const row = { ...next, ...init };
+    if(kind==="experiment")row.exp10=true;
+    if(page==="folder"&&entry&&kind!=="project")row.section10=entry;
+    if(context10&&currentProject===context10.projectId&&!init.origin&&["task","sourcefile","dataset","note"].includes(kind)){
+      if(context10.kind==="meeting")row.discussionId=context10.id
+      else {row.experimentId=context10.experimentId||context10.id;row.batchId=context10.experimentId?context10.id:undefined}
+    }
     if (
       [
         "project",
         "paper",
         "sample",
+        "experiment",
         "method",
         "note",
         "idea",
@@ -330,8 +346,11 @@ function App() {
     close();
     const real =
       state.current?.items.find((t) => t.id === x.id && !t.deleted) || x;
+    opened10(real,snapshot?.workspaceId)
     if (["meeting", "task", "event"].includes(real.kind)) last(real.id);
-    if (real.kind === "project") navigate(real.id);
+    if (real.kind === "project") move8("overview","",real.id);
+    else if(real.kind==="experiment"&&real.exp10)move8("experiments",real.id,real.projectId||personal10);
+    else if(real.kind==="meeting"&&(page!=="meetings"||entry!==real.id))move8("meetings",real.id,real.projectId||personal10);
     else if (labKind(real)) {
       attachPdf(undefined);
       bind("");
@@ -446,12 +465,13 @@ function App() {
     }
   }
   const a: Actions = {
+    route10:move8,scope10:scopeId10,
     screen8:
-      page === "calendar"
+      (page==="tasks"&&entry==="日历")||page === "calendar"
         ? "日历 " + day
         : page === "explore"
           ? "检索"
-          : menus.find((x) => x[0] === page)?.[1] || "项目",
+          : ({experiments:"实验",tasks:"日程与任务",files:"项目数据",meetings:"会议与汇报",overview:"总览",inbox:"收集箱"} as Record<string,string>)[page] || menus.find((x) => x[0] === page)?.[1] || "项目",
     launch8: launch,
     detach8,
     undo8: undoJob,
@@ -499,7 +519,8 @@ function App() {
         return x;
       }),
     view: (v, d) => {
-      if(["实验","任务","看板","任务看板"].includes(v)){move8("tasks",v.includes("看板")?"任务看板":"任务清单",agentProject?.id||p?.id);return;}
+      if(v==="实验"){move8("experiments","",agentProject?.id);return;}
+      if(["任务","看板","任务看板"].includes(v)){move8("tasks",v.includes("看板")?"任务看板":"任务清单",agentProject?.id||p?.id);return;}
       const route8 = menus.find((t) => t[1] === v);
       if (route8 && v !== "文献") {
         move8(route8[0], "", v === "项目" ? "" : agentProject?.id);
@@ -545,7 +566,7 @@ function App() {
         return;
       }
       if (v === "甘特图" || v === "时间线") {
-        move8(agentProject?.id || "projects", "时间线");
+        move8("tasks","时间线",agentProject?.id);
         return;
       }
       const ix = ["日", "周", "月", "年", "状态", "清单"].indexOf(v);
@@ -631,7 +652,8 @@ function App() {
         }
         if (e.key.toLowerCase() === "n") {
           e.preventDefault();
-          add();
+          if(e.shiftKey)move8("inbox","quick",scopeId10)
+          else add();
         }
       }
     };
@@ -685,7 +707,10 @@ function App() {
         )}
       </div>
     );
-  const active8 = target || labItem || doc || p;
+  const active8 = target || labItem || doc || context10 || p || projects.find(t=>t.id===workspaceProject);
+  const sa10=scopeId10===personal10?{...a,items:items.filter(t=>!t.projectId&&t.kind!=="project")}:a;
+  const at10=p?"overview":page;
+  const narrow10=wide;
   const agentProject =
     agentScope !== undefined
       ? projects.find((x) => x.id === agentScope)
@@ -711,85 +736,11 @@ function App() {
   return (
     <div
       className={
-        "shell os8 " + (dock ? "showDock8 " : "") + (large8 ? "fullAI8" : "")
+        "shell os8 v10 "+(narrow10?"mini10 ":"") + (dock ? "showDock8 " : "") + (large8 ? "fullAI8" : "")
       }
     >
-      <aside className="rail column">
-        <button
-          className="profile"
-          title="个人头像"
-          aria-label="个人头像"
-          onClick={() => dialog("avatar")}
-        >
-          {snapshot.avatar ? (
-            <img src={snapshot.avatar} alt="个人头像" />
-          ) : (
-            <UserRound size={24} />
-          )}
-        </button>
-        <nav className="navGlass column">
-          {menus.filter(([id])=>id!=="projects").map(([id, t, Icon]) => (
-            <button
-              className={area8 === id ? "active" : ""}
-              key={id}
-              title={t}
-              aria-label={t}
-              onClick={() =>
-                move8(
-                  id,
-                  "",
-                  id === "today" ? "" : workspaceProject,
-                )
-              }
-            >
-              <Icon />
-            </button>
-          ))}
-        </nav>
-        <nav aria-label="项目快捷栏" className="navGlass projectGlass8 column">
-          <button title="全部项目" aria-label="项目" className={area8==="projects"&&!workspaceProject?"active":""} onClick={()=>move8("projects")}><Folder /></button>
-          <div className="projectList8">
-            {projects
-              .filter((x) => !x.archived)
-              .map((t) => (
-                <button
-                  key={t.id}
-                  aria-label={t.title}
-                  title={t.title}
-                  className={workspaceProject === t.id ? "active" : ""}
-                  aria-current={workspaceProject === t.id ? "page" : undefined}
-                  onClick={() => move8(t.id)}
-                >
-                  <i
-                    className="dot"
-                    style={{ background: t.color || "#7a909c" }}
-                  />
-                </button>
-              ))}
-          </div>
-          <button className="addProject91" title="新建项目" aria-label="新建项目" onClick={()=>create("project")}><Plus /></button>
-        </nav>
-        <div className="grow" />
-        <nav className="navGlass column baseNav">
-          <button
-            title="随手记"
-            aria-label="随手记"
-            onClick={() => create("idea", { projectId: undefined })}
-          >
-            <PencilLine />
-          </button>
-          <button title="设置" aria-label="设置" onClick={settings}>
-            <Settings2 />
-          </button>
-          <button
-            title={wide ? "展开目录" : "收起目录"}
-            aria-label="切换目录"
-            onClick={() => expand(!wide)}
-          >
-            {wide ? <PanelLeftOpen /> : <PanelLeftClose />}
-          </button>
-        </nav>
-      </aside>
+      <Side10 a={a} page={at10} entry={entry} pid={scopeId10} settings={settings} avatar={()=>dialog("avatar")} collapsed={narrow10} toggle={()=>expand(!wide)} />
+      <Watch10 key={snapshot.workspaceId} a={a}/>
       <main className="column">
         <div className="row topbar">
           <div className="dragStrip" />
@@ -798,22 +749,7 @@ function App() {
               <ArrowLeft />
             </IconBtn>
           )}
-          <h1 className="path7">
-            {p && (
-              <>
-                <span className="pathRoot7">项目</span>
-                <span aria-hidden="true">/</span>
-                <i className="dot" style={{ background: p.color }} />
-              </>
-            )}
-            {labItem && p && (
-              <>
-                <span className="crop">{p.title}</span>
-                <span>/</span>
-              </>
-            )}
-            <b className="crop">{title}</b>
-          </h1>
+          <Top10 a={a} page={at10} entry={entry} pid={scopeId10}/>
           {labItem && labItem.kind !== "run" && (
             <IconBtn title="编辑记录" onClick={() => setDraft(labItem)}>
               <PencilLine />
@@ -866,9 +802,7 @@ function App() {
           >
             <Orbit />
           </IconBtn>
-          <button className="btn primary addBtn" aria-label="新建" title="新建" onClick={add}>
-            <Plus /> <span>新建</span>
-          </button>
+          <Create10 a={a}/>
           {!dock && <WindowButtons />}
         </div>
         {snapshot.warning && (
@@ -879,7 +813,7 @@ function App() {
         <div className="stage grow">
           <Workbench
             key={snapshot.workspaceId}
-            a={a}
+            a={sa10}
             doc={doc}
             start={start8}
             cancel={() => start(undefined)}
@@ -893,7 +827,7 @@ function App() {
             pid={workspaceProject}
             go={move8}
             project={p}
-            collapsed={wide}
+            collapsed={true}
             setCollapsed={expand}
             dock={dock}
           >
@@ -919,17 +853,10 @@ function App() {
               </div>
             ) : page === "explore" ? (
               <Explore key={JSON.stringify(explore)} a={a} seed={explore} />
-            ) : page === "calendar" ? (
-              <Calendar
-                key={snapshot.workspaceId + snapshot.root}
-                a={a}
-                day={day}
-                pick={pick}
-                mode={mode}
-                setMode={interval}
-                project={projects.some((t) => t.id === project) ? project : ""}
-                filter={filter}
-              />
+            ) : views10.includes(at10) ? (
+              <Studio10 key={snapshot.workspaceId+scopeId10+at10} a={a} page={at10} entry={entry} calendar={<Calendar
+                a={sa10} day={day} pick={pick} mode={mode>3?1:mode} setMode={m=>m===5?move8("tasks","清单",scopeId10):interval(m)}
+                project={workspaceProject||""} filter={v=>move8("tasks","日历",v)}/>}/>
             ) : null}
           </Workbench>
         </div>
@@ -984,7 +911,7 @@ function App() {
             }}
             target={active8}
             initial={question}
-            a={a}
+            a={sa10}
             project={agentProject}
             expanded={large8}
             toggle={() => full(!large8)}
@@ -1251,3 +1178,4 @@ import "./studio9.css";
 import {Notice} from "./agent/DotsPanel"
 import "./dots91.css"
 import "./dots92.css"
+import "./studio10.css"

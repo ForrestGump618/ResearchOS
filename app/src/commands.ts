@@ -1,3 +1,4 @@
+import {sequence10} from "./workspace10"
 import { prepareSave } from "./planning/rules";
 import { extra, extended, type Change } from "./agent/actions";
 import {
@@ -215,9 +216,9 @@ export const specs: Record<string, [string, string[], string[]]> = {
   ...extra,
   search: ["本地搜索", ["query"], []],
   record_create: [
-    "新建记录，kind 可用 task、event、meeting、note、paper、idea、method、analysis、dataset、sourcefile、reference",
+    "新建记录，实验用 experiment，批次用 experiment 并给父实验 experimentId，任务可指定 experimentId 与 batchId。其余 kind 可用 task、event、meeting、note、paper、idea、method、analysis、dataset、sourcefile、reference",
     ["kind", "title"],
-    ["body", "date", "time", "endTime", "lead", "project", "projectRev","attachment","folder","localId"],
+    ["body", "date", "time", "endTime", "lead", "project", "projectRev","attachment","folder","localId","experimentId","batchId"],
   ],
   calendar_reschedule: ["改期，省略 endTime 时保留原时长", ["id", "rev", "date"], ["time","endTime"]],
   task_complete: ["完成待办", ["id", "rev"], []],
@@ -350,6 +351,11 @@ export function plan(
       v.title.length > 256
     )
       throw Error("请使用详细编辑器");
+    if(v.experimentId||v.batchId){
+      const experiment=items.find(t=>t.id===v.experimentId&&t.kind==="experiment"&&t.exp10&&!t.experimentId&&!t.deleted)
+      if(!experiment||experiment.projectId!==projectId)throw Error("请在同一项目选择实验")
+      if(v.batchId&&(v.kind==="experiment"||!items.some(t=>t.kind==="experiment"&&t.id===v.batchId&&t.experimentId===experiment.id&&!t.deleted&&t.projectId===projectId)))throw Error("请检查实验批次")
+    }
     return [
       {
         ...makeItem(
@@ -358,7 +364,7 @@ export function plan(
           v.kind === "project" ? undefined : projectId,
         ),
         ...v,
-        ...(v.kind === "experiment" ? { kind: "task" } : {}),
+        ...(v.kind === "experiment" ? {...sequence10(items,projectId,v.experimentId),date:v.date||dateKey()} : {}),
       },
     ];
   }

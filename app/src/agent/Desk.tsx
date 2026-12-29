@@ -558,6 +558,7 @@ export function Desk({
               !!old &&
               (x.deleted ||
                 x.archived ||
+                x.follow!==old.follow || x.dueOn!==old.dueOn || x.sourceLocal?.path!==old.sourceLocal?.path ||
                 x.body !== old.body ||
                 x.title !== old.title ||
                 old.kind === "reference" ||
@@ -734,7 +735,7 @@ export function Desk({
                   placeholder={
                     chat.pending
                       ? "还有什么要补充的？"
-                      : "想聊点什么？"
+                      : "输入需求，/ 调用技能，@ 添加资料"
                   }
                   value={q}
                   disabled={saving}

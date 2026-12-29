@@ -1,3 +1,6 @@
+import {DateInput} from "./DateInput"
+import {Binding10,Sections10} from "./Shell10"
+import {sequence10} from "./workspace10"
 import { useState, useEffect, ReactNode, useRef } from "react";
 import {
   Sun,
@@ -135,7 +138,7 @@ function New8({
     [copy, duplicate] = useState(false),
     [busy, lock] = useState(false);
   const isProject = x.kind === "project",
-    exp = x.kind === "task" || x.kind==="experiment",
+    exp = x.kind === "task",
     idea = x.kind === "idea";
   const choices = a.items.filter(
     (t) =>
@@ -148,6 +151,11 @@ function New8({
     lock(true);
     try {
       let next: Item = { ...x, title: x.title.trim() };
+      if(x.kind==="experiment"){
+        const parent=a.items.find(t=>t.id===x.experimentId)
+        if(x.experimentId&&(!parent||parent.projectId!==x.projectId))throw Error("请检查所属实验")
+        next={...next,...sequence10(a.items,x.projectId,x.experimentId),date:x.date||dateKey()}
+      }
       if (exp) {
         next = {
           ...next,
@@ -186,7 +194,7 @@ function New8({
     >
       <div className="bar8">
         <h3>
-          {idea ? "随手记" : "新建" + (x.template8 ? "模板" : labels[x.kind])}
+          {idea ? "随手记" : "新建" + (x.template8 ? "模板" : x.kind==="experiment"&&x.experimentId?"批次":labels[x.kind])}
         </h3>
         <span className="spacer" />
         <IconBtn title="取消新建" onClick={cancel}>
@@ -204,13 +212,14 @@ function New8({
         <input
           autoFocus
           aria-label="名称"
-          placeholder={labels[x.kind] + "名称"}
+          placeholder={(x.template8?"模板":labels[x.kind])+"名称"}
           value={x.title}
           onChange={(e) => change({ ...x, title: e.target.value })}
         />
       )}
       {isProject ? (
         <>
+          {a.items.some(t=>t.sections10&&t.template8)&&<Select aria-label="项目模板" value={x.structure10||""} onChange={e=>change({...x,structure10:e.target.value,sections10:a.items.find(t=>t.id===e.target.value)?.sections10})}><option value="">默认分类</option>{a.items.filter(t=>t.sections10&&t.template8).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</Select>}
           <textarea
             placeholder="简介（选填）"
             value={x.body}
@@ -236,10 +245,10 @@ function New8({
       ) : (
         <>
           <Select
-            aria-label="所属项目"
+            aria-label="所属项目" disabled={!!(x.kind==="experiment"&&x.experimentId)}
             value={x.projectId || ""}
             onChange={(e) => {
-              change({ ...x, projectId: e.target.value || undefined });
+              change({ ...x, projectId: e.target.value || undefined,experimentId:undefined,batchId:undefined,origin:undefined,discussionId:undefined });
               pick("");
             }}
           >
@@ -252,6 +261,11 @@ function New8({
                 </option>
               ))}
           </Select>
+          {x.template8&&<input placeholder="模板分类" value={x.templateGroup10||""} onChange={e=>change({...x,templateGroup10:e.target.value})}/>}
+          {!idea&&!exp&&!x.template8&&a.items.some(t=>t.template8&&!t.sections10)&&<Select aria-label="从模板新建" value={x.templateId||""} onChange={e=>{const t=a.items.find(v=>v.id===e.target.value);change({...x,templateId:t?.id,body:t?.body||row.body})}}><option value="">空白文档</option>{a.items.filter(t=>t.template8&&!t.sections10).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</Select>}
+          <Binding10 x={x} a={a} change={change}/>
+          {x.kind==="experiment"&&<DateInput aria-label="实验日期" type="date" value={x.date||dateKey()} onChange={e=>change({...x,date:e.target.value})}/>}
+          {exp&&<div className="row10"><DateInput type="date" aria-label="任务日期" value={x.date||""} onChange={e=>change({...x,date:e.target.value||undefined})}/><DateInput type="time" aria-label="任务时间" value={x.time||""} onChange={e=>change({...x,time:e.target.value||undefined})}/></div>}
           {exp && !!choices.length && (
             <>
               <Select
@@ -372,7 +386,7 @@ export function Workbench({
     timeline = tab === "时间线",
     rec = ["最近记录", "项目记录", "收件箱"].includes(tab);
   const kind =
-    tab === "讨论"
+    tab==="阅读笔记"?"note":tab === "讨论"
       ? "meeting"
       : rec
         ? "note"
@@ -426,7 +440,7 @@ export function Workbench({
       if (area === "papers")
         return tab === "阅读笔记"
           ? x.kind === "note" &&
-              (x.quote ||
+              (x.reading10 || x.quote ||
                 x.origin?.kind === "reference" ||
                 readingNotes.has(x.id))
           : x.kind === "reference" &&
@@ -436,7 +450,7 @@ export function Workbench({
       if (kind === "paper")
         return (
           x.kind === "paper" &&
-          (tab === "全部文稿" || tab === "投稿与修订" || category(x) === tab)
+          (tab === "全部文稿" || tab === "投稿与修订" && (["已投稿","返修","录用","已发表"].includes(x.writingStage)||x.submission||x.reviewers?.length) || category(x) === tab)
         );
       if (kind === "method")
         return x.kind === "method" && (tab !== "模板" || x.template8);
@@ -468,9 +482,9 @@ export function Workbench({
     a.create(kind, {
       projectId: kind === "project" || tab === "收件箱" ? undefined : pid,
       ...(kind === "paper"
-        ? { writingType: tab === "报告" ? "报告" : "论文" }
+        ? { writingType: tab === "报告" ? "报告" : "论文",writingStage:tab==="投稿与修订"?"已投稿":"起草" }
         : {}),
-      ...(tab === "模板" ? { template8: true } : {}),
+      ...(tab === "模板" ? { template8: true } : tab==="阅读笔记"?{reading10:true}:{}),
     });
   }
   function done(x: Item) {
@@ -543,7 +557,7 @@ export function Workbench({
     (focus ||
       dock ||
       parallel ||
-      outline8 ||
+      ["experiments","meetings"].includes(page) || outline8 ||
       doc.kind === "reference" ||
       doc.kind === "paper")
   );
@@ -761,7 +775,7 @@ export function Workbench({
         (dock ? " dock8" : "")
       }
     >
-      {!collapsed && !focus && left}
+
       {!active && (
         <div
           className="center8 stack8"
@@ -776,6 +790,7 @@ export function Workbench({
             }
           }}
         >
+          <Sections10 a={a} page={page} entry={entry}/>
           {children ||
             (timeline ? (
               <TimeMap a={a} rows={scope} p={p} />

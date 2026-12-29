@@ -157,7 +157,7 @@ export function ResponseActions({
     .filter((x): x is Item => !!x);
   const row = (x: Item) => {
     const old = job?.targets.find((t) => t.id === x.id)?.old;
-    const kind = x.kind==="experiment"?"task":x.kind;
+    const kind = x.kind==="experiment"&&!x.exp10?"task":x.kind;
     const label = x.querySnapshot
       ? "分析结果"
       : x.template8

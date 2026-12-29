@@ -1,5 +1,5 @@
 import {dateKey,shift,parseDay,makeItem,refOf,type Item} from "../model"
-import {pendingNotices} from "../tasks"
+import {pendingNotices,nextContact} from "../tasks"
 import {key6,unreadStamp,type Watch,type Memo} from "./pulse"
 import {groupKey,read} from "./runtime"
 import type {Exchange} from "./Answer"
@@ -40,7 +40,7 @@ export function review(items:Item[],pid?:string,today=dateKey()){
     if(x.kind==="task"&&x.status!=="done"){
       const due=x.dueOn||x.through||x.date
       const deps=(x.plan?.needs||[]).map((d:{id:string})=>ids.get(d.id)).filter((d:Item|undefined)=>d&&d.status!=="done")
-      if(x.follow&&x.follow<=today)add(x,"待跟进",1)
+      if(x.follow&&dateKey(new Date(nextContact(x,+parseDay(today))))<=today)add(x,"待跟进",1)
       else if(due&&due<=today)add(x,due===today?"今日到期":"已逾期",1)
       else if(due===tomorrow)add(x,"明日到期",4)
       else if(due&&due<=week)add(x,"一周内到期",5)

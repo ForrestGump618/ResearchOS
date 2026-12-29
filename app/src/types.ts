@@ -1,5 +1,7 @@
 import type { Item } from "./model";
 export type Actions = {
+  route10?:(page:string,tab?:string,project?:string)=>void;
+  scope10?:string;
   avatar?: string;
   screen8?:string;
   launch8?:number;

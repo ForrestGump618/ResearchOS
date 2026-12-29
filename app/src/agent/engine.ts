@@ -71,7 +71,7 @@ export function describe(x: Item, before?: Item, rows: Item[] = []) {
     if (typeof v === "boolean") return v ? "是" : "否";
     if (key === "status" && Object.hasOwn(statuses, v))
       return statuses[v as keyof typeof statuses];
-    if (["projectId", "parentId", "discussionId"].includes(key))
+    if (["projectId", "parentId", "discussionId","experimentId","batchId"].includes(key))
       return rows.find((t) => t.id === v)?.title || "已关联的记录";
     return String(v);
   };
@@ -244,6 +244,16 @@ export async function prepare(
       }
     if (signal) await new Promise<void>((resolve) => setTimeout(resolve, 0));
     signal?.throwIfAborted();
+    for(const k of ["experimentId","batchId"]){
+      if(!input[k])continue
+      if(/^\$\d+$/.test(input[k])){
+        const op=result.steps[Number(input[k].slice(1))-1]
+        if(!op||op.ids.length!==1)throw Error("实验关联步骤无效")
+        input[k]=op.ids[0]
+        op.deps.forEach(id=>deps.add(id))
+      }
+      pin(working.find(t=>t.id===input[k]));deps.add(input[k])
+    }
     const target = working.find((t) => t.id === input.id);
     pin(target);
     pin(working.find((t) => t.id === input.source));
@@ -525,7 +535,7 @@ export function localPlan(
     ) {
       const title = m[2].trim(),
         kind =
-          m[1] === "会议"
+          m[1] === "会议"||m[1]==="讨论"
             ? "meeting"
             : m[1] === "待办"
               ? "task"

@@ -1,3 +1,5 @@
+> **0.10.0 开发分支** · [项目工作区、实验批次、资料链接与逐章验收](../docs/workspace-0.10.0.md)　下方保留此前版本说明。
+
 # Research OS · 开发指南
 
 [首页](../README.md) · [智能体架构](src/assistant/README.md) · [验收矩阵](../验收与能力矩阵.md)

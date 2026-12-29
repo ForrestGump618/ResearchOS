@@ -18,7 +18,7 @@ export const progressOf = (t: Item) =>
       checks(t).length
     : "";
 export const normalize = (x: Item): Item =>
-  x.kind === "experiment" ? { ...x, kind: "task", activity: "实验" } : x;
+  x.kind === "experiment" && !x.exp10 ? { ...x, kind: "task", activity: "实验" } : x;
 export const taskState = (t: Item, old?: Item): Item => {
   const x = normalize(t);
   if (x.kind !== "task") return x;
@@ -26,7 +26,7 @@ export const taskState = (t: Item, old?: Item): Item => {
   const y = { ...x };
   if (x.status !== old?.status) {
     if (x.status === "doing" && !x.startedAt) y.startedAt = now;
-    if (x.status === "done") y.completedAt = now;
+    if (x.status === "done") {y.completedAt = now;if(x.waitingSince)y.follow=undefined;}
     else delete y.completedAt;
   }
   if (x.dueOn && x.date && x.dueOn < x.date)
@@ -46,6 +46,7 @@ export const references = (x: Item) =>
       x.origin?.id,
       x.methodId,
       x.parentId,x.discussionId,...(x.sourceRefs||[]).map((r:any)=>r.id),
+      x.experimentId, x.batchId, ...(x.links10 || []),
       x.artifactOf,
       ...checks(x).map((c) => c.asset),
       ...Array.from(
@@ -71,11 +72,10 @@ export function pendingNotices(x: Item) {
   if (x.dueOn)
     events.push({ text: "今日截止", at: Date.parse(x.dueOn + "T09:00") });
   if (x.remindAt) events.push({ text: "提醒", at: Date.parse(x.remindAt) });
-  if (x.follow)
-    events.push({
-      text: "跟进 · " + (x.waitingFor || x.nextStep || x.follow),
-      at: Date.parse(x.follow + "T09:00"),
-    });
+  if (x.follow && (!x.cadence10 || x.status==="waiting")) {
+    const at = nextContact(x);
+    if(Number.isFinite(at))events.push({text:"跟进 · "+(x.waitingFor||x.nextStep||x.follow),at});
+  }
   for (const c of checks(x))
     if (!c.done && (c.alarm || c.due))
       events.push({
@@ -83,4 +83,21 @@ export function pendingNotices(x: Item) {
         at: Date.parse(c.alarm || c.due + "T09:00"),
       });
   return events;
+}
+
+export function nextContact(x:Item, now=Date.now()){
+ const start=Date.parse(x.follow+"T"+(x.contactTime||"09:00"));
+ if(!Number.isFinite(start))return start;
+ if(!x.cadence10){
+  const d=new Date(start);if(x.weekdays10)while([0,6].includes(d.getDay()))d.setDate(d.getDate()+1);
+  return +d
+ }
+ const t=new Date(start), current=new Date(now);
+ const each=Math.max(1,Math.floor(Number(x.cadence10)||1));
+ // Anchor to the first contact in local calendar days, including DST transitions.
+ const local=(d:Date)=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+ const days=Math.max(0,Math.floor((local(current)-local(t))/86400000/each)*each);
+ t.setDate(t.getDate()+days);
+ if(x.weekdays10)while(t.getDay()===0||t.getDay()===6)t.setDate(t.getDate()+1);
+ return +t;
 }

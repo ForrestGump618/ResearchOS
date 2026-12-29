@@ -4,6 +4,7 @@ mod assets;
 mod assistant;
 mod backup;
 mod directory;
+mod links;
 mod drafts;
 mod dots;
 mod export;
@@ -412,6 +413,8 @@ fn main() {
             dots::dots_notice,
             open_window,
             locate_source,
+            links::index_links,
+            links::view_link,
             directory::connect_directory,
             directory::directory_file,
             directory::disconnect_directory,

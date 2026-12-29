@@ -88,7 +88,7 @@ export function TimeMap({
               </button>
             )}
             {x.status === "done" && <Check size={14} />}
-            <button className="crop" onClick={() => a.open(x)}>
+            <button className="crop" title={x.title} onClick={() => a.open(x)}>
               {x.title}
             </button>
           </div>
