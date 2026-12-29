@@ -1,6 +1,6 @@
 import {contactFromRequest,taskParent11} from "./workspace11";
 import {publicationMatch,describe11} from "./workspace11"
-import {requestedService,dayHints,checkSlotDay} from "./intent9"
+import {requestedService,dayHints,checkSlotDay,isReadRequest} from "./intent9"
 import { countConflict, outputOnly } from "./counts";
 import { answerVoice, actionLabel } from "./voice";
 import { services, labels } from "./services";
@@ -62,6 +62,7 @@ export async function researchGraph(o: {
   request9?:string;
   thread9?:string;
   only9?:boolean;
+  readableParents?: ReadonlySet<string>;
   requestedAt?:Date;
   endpoint8?: string;
   permit8?: (message: string) => Promise<unknown>;
@@ -150,11 +151,13 @@ export async function researchGraph(o: {
     o.only9,
   );
   const disabled = off(o.ws);
+  let readOnly = o.mode8 === "询问" || isReadRequest(o.request9 || "");
+  let handledSupplements = 0;
   function permitted(name:string){
     const req=[o.request9,...(o.inbox?.published||[])].join("\n")
     if(o.request9!==undefined&&["view_open","record_open","explore_open"].includes(name)&&!/(打开|跳转|切换|前往|带我去|转到|定位到|展示页面|open\b|navigate\b)/i.test(req))return false
     if(name==="reminder_set"&&/(跟进|联系|回复|催|等.{0,8}回)/.test(req)&&/(间隔|每.{1,5}天|跳过周末)/.test(req)&&!/(另设|另加|再设|单独|独立)/.test(req))return false
-    return modeAllowed(o.mode8 || "执行",name) && (o.request9===undefined||requestedService(name,[o.request9,...(o.inbox?.published||[])].join("\n")))
+    return modeAllowed(readOnly ? "询问" : o.mode8 || "执行",name) && (o.request9===undefined||requestedService(name,req))
   }
   function stepEvent(calls:{name:string}[],failed=false,reason?:string){
     if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent("ros-step",{
@@ -202,7 +205,8 @@ export async function researchGraph(o: {
         !x.archived &&
         !hidden.has(x.projectId || "") &&
         (!o.project || x.projectId === o.project.id || x.id === o.project.id) &&
-        !restricted(x, o.items),
+        (o.only9 && x.projectId && o.readableParents?.has(x.projectId)
+          ? !x.restricted : !restricted(x, o.items)),
     );
   const merged: Batch = {
     id: crypto.randomUUID(),
@@ -227,7 +231,7 @@ export async function researchGraph(o: {
     if(typeof window !== "undefined")window.dispatchEvent(new CustomEvent("ros-resume"));
   };
   const canReview = () => pending.size > 0 && !merged.effects.length &&
-    !o.signal.aborted && !o.inbox?.waiting && o.mode8 !== "询问";
+    !o.signal.aborted && !o.inbox?.waiting && !readOnly;
   const recover = () => {
     partial=true;
     failure="";
@@ -238,6 +242,31 @@ export async function researchGraph(o: {
   let failure = "";
   let repeatedSave = 0;
   const initial = visible.slice();
+  function discardStaged() {
+    merged.steps = [];
+    merged.effects = [];
+    merged.expected = {};
+    pending.clear();
+    receipts.clear();
+    expanded = false;
+    consecutiveFailures = 0;
+    visible = initial.slice();
+    failure = "";
+    svc.reset();
+    repeatedSave = 0;
+  }
+  function handleSupplements() {
+    const all = o.inbox?.published ?? [];
+    const additions = all.slice(handledSupplements);
+    handledSupplements = all.length;
+    if (additions.some(isReadRequest)) {
+      // A user revocation immediately binds this turn, even when a model
+      // acknowledges it only in prose instead of requesting workflow_reset.
+      readOnly = true;
+      discardStaged();
+      o.log("已撤回本轮暂存，后续仅查看");
+    }
+  }
   const graph = new StateGraph(State)
     .addNode("model", async ({ step }) => {
       o.signal.throwIfAborted();
@@ -248,6 +277,7 @@ export async function researchGraph(o: {
         if (incoming.length) {
           follow = [...follow, ...incoming];
           o.log("已接收补充");
+          handleSupplements();
           o.show("");
         }
         let active = true;
@@ -273,7 +303,7 @@ export async function researchGraph(o: {
           (s) => {
             if (active && !checking) o.show(s);
           },
-          allowReset && o.inbox?.published.length
+          allowReset && o.inbox?.published.length && !readOnly
             ? [...choices, resetDef]
             : choices,
           retry,
@@ -308,24 +338,13 @@ export async function researchGraph(o: {
     .addNode("tools", async () => {
       if (o.inbox?.waiting) return { again: true };
       const calls = result!.calls;
-      if (calls.some((c) => !permitted(c.name)))
-        throw Error("当前模式未开放该操作");
       if (
         allowReset &&
         o.inbox?.published.length &&
         calls.length === 1 &&
         calls[0].name === "workflow_reset"
       ) {
-        merged.steps = [];
-        merged.effects = [];
-        merged.expected = {};
-        pending.clear();
-        receipts.clear();
-        expanded = false;
-        consecutiveFailures = 0;
-        visible = initial.slice();
-        failure = "";
-        svc.reset();
+        discardStaged();
         follow = [
           ...follow,
           ...continuation(result!, o.input.protocol, [
@@ -333,10 +352,11 @@ export async function researchGraph(o: {
           ]),
         ];
         stepEvent(calls)
-        repeatedSave = 0;
         o.log("已撤回本轮暂存");
         return { again: true };
       }
+      if (calls.some((c) => !permitted(c.name)))
+        throw Error("当前模式未开放该操作");
       total += calls.length;
       if (total > 120) throw Error("请拆分本次需求，未提交变更");
       o.log(
@@ -352,6 +372,7 @@ export async function researchGraph(o: {
         follow=[...follow,...continuation(result!,o.input.protocol,['{"expanded":true}'])];
         return {again:true};
       }
+      const rollbackServices = svc.checkpoint();
       try {
         if (o.permit8)
           for (const c of calls)
@@ -383,7 +404,9 @@ export async function researchGraph(o: {
           o.signal.throwIfAborted();
           const externalKey = requestKey([c]);
           const payload = externalReceipts.get(externalKey) ?? (JSON.stringify(await svc.run(c)) || "null");
-          if (["connector_run","memory_save","reminder_set","memory_update","memory_forget","follow_record","watch_publications"].includes(c.name))
+          // Only an already-issued external side effect survives a reset.
+          // Local services deduplicate in their transactional deferred map.
+          if (c.name === "connector_run")
             externalReceipts.set(externalKey,payload);
           serviceResults.set(
             c,
@@ -460,7 +483,7 @@ export async function researchGraph(o: {
             svc.link,
           );
           for(const x of b.changes) guardTab(visible.find(t=>t.id===x.id),x,latest);
-          if (o.mode8 === "询问" && (b.changes.length || b.effects.length))
+          if (readOnly && (b.changes.length || b.effects.length))
             throw Error("本轮仅可阅读");
           o.sources8?.(
             b.steps
@@ -581,6 +604,7 @@ export async function researchGraph(o: {
         consecutiveFailures = 0;
         if (writing.length || calls.some(c=>c.name==="publication_search")) receipts.remember(key,answers,writing);
       } catch (e) {
+        rollbackServices();
         o.signal.throwIfAborted();
         failure = String(e).slice(0, 250);
         o.log("本步未完成 · "+calls.map(c=>actionLabel(c.name,labels[c.name]||safeName(c.name))).join("、"));
@@ -624,6 +648,7 @@ export async function researchGraph(o: {
     { recursionLimit: 2 * rounds + 5, signal: o.signal },
   );
   if (!result) throw Error("没有收到回复");
+  handleSupplements();
   if (failure && canReview()) result=recover();
   if (failure && (pending.size || total > 0))
     throw Error("本轮未提交。" + failure);
@@ -656,6 +681,10 @@ export async function researchGraph(o: {
     result,
     merged,
     partial,
-    finish: () => svc.finish(created.length === 1 ? created[0].id : undefined),
+    finish: () => {
+      o.signal.throwIfAborted();
+      if (readOnly || partial || o.inbox?.waiting) return 0;
+      return svc.finish(created.length === 1 ? created[0].id : undefined);
+    },
   };
 }

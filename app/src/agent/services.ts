@@ -55,6 +55,25 @@ export function services(
     todos: TodoItem[] = [],
     last = 0;
   const deferred = new Map<string, (pid?: string) => void>();
+  let outline = "";
+  function display(text: string) {
+    outline = text;
+    plan(text);
+  }
+  // A tool group is accepted or rejected together. External calls already sent
+  // are deliberately outside this rollback (connector_run must run alone).
+  function checkpoint() {
+    const before = new Map(deferred);
+    const previous = {title, todos, last, outline};
+    return () => {
+      deferred.clear();
+      for (const [key, write] of before) deferred.set(key, write);
+      title = previous.title;
+      todos = previous.todos;
+      last = previous.last;
+      if (outline !== previous.outline) display(previous.outline);
+    };
+  }
   function reminder(step: number) {
     if (step - last < 4 || !todos.some((t) => t.status !== "completed"))
       return "";
@@ -62,8 +81,23 @@ export function services(
     return renderReminder(todos, 1400);
   }
   function finish(pid?: string) {
-    for (const write of deferred.values()) write(project?.id || pid);
-    deferred.clear();
+    if (!deferred.size) return 0;
+    const previous = ["memory", "radar"].map(k=>key6(ws,k))
+      .map(key=>[key,localStorage.getItem(key)] as const);
+    try {
+      for (const write of deferred.values()) write(project?.id || pid);
+      const count = deferred.size;
+      deferred.clear();
+      return count;
+    } catch (e) {
+      for (const [key, value] of previous) {
+        if (localStorage.getItem(key) === value) continue;
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key,value);
+      }
+      window.dispatchEvent(new Event("ros-pulse"));
+      throw e;
+    }
   }
   const local = selection(files);
   const enabled = skills(ws).filter((s) => !s.disabled);
@@ -253,21 +287,29 @@ export function services(
           if(!current||current.project!==match.project||current.target||current.day||!current.include||current.text!==match.text||current.at!==match.at)
             throw Error("这条偏好已经变更，请重新查看")
           store6(k,latest.map(t=>t===current?{...t,text,at:Date.now()}:t))
+          if(!read6<Memo>(k).some(t=>t.id===match.id && t.project===match.project && t.text===text))
+            throw Error("更新的偏好未能读回，请核对结果")
         })
         return {staged:true}
       }
       if(c.name==="memory_forget"){
         const match=list.find(t=>t.id===v.id)
         if(!match)throw Error("记忆不存在")
-        deferred.set("forget."+v.id,()=>store6(k,read6<Memo>(k).filter(t=>t.id!==match.id||t.project!==match.project)))
+        deferred.set("forget."+v.id,()=>{
+          const present=(t:Memo)=>t.id===match.id&&t.project===match.project
+          store6(k,read6<Memo>(k).filter(t=>!present(t)))
+          if(read6<Memo>(k).some(present))throw Error("移除记忆后读回不一致，请核对结果")
+        })
         return {staged:true}
       }
       const x=pool.find(t=>t.id===v.id)
       if(!x)throw Error("记录不在当前范围")
       const pid=project?.id
       deferred.set("follow."+x.id,()=>{
-        if(!read6<Memo>(k).some(t=>t.target===x.id&&t.project===pid))
+        const exists=()=>read6<Memo>(k).some(t=>t.target===x.id&&t.project===pid)
+        if(!exists())
           remember(ws,{text:x.title,target:x.id,project:pid,rev:x.rev})
+        if(!exists())throw Error("关注记录未能读回，请核对结果")
       })
       return {staged:true,source:x.title,rev:x.rev}
     }
@@ -288,11 +330,10 @@ export function services(
       if (read6<Memo>(key6(ws, "memory")).length >= 1000)
         throw Error("请先整理旧记忆");
       deferred.set("memo." + JSON.stringify([v.text,v.day,v.time]), (pid) => {
-        if (
-          !read6<Memo>(key6(ws, "memory")).some(
+        const exists = () => read6<Memo>(key6(ws, "memory")).some(
             (t) => t.project === pid && t.text === v.text && t.day === v.day && t.time===v.time,
-          )
-        )
+          );
+        if (!exists())
           remember(ws, {
             text: v.text,
             project: pid,
@@ -300,6 +341,7 @@ export function services(
             time:v.time,
             include: !v.day,
           });
+        if (!exists()) throw Error("偏好或提醒未能读回，请核对结果");
       });
       return { staged: true };
     }
@@ -312,9 +354,12 @@ export function services(
         !["PubMed", "Europe PMC", "Crossref", "临床证据"].includes(v.provider)
       )
         throw Error("请核对公开主题与来源");
-      deferred.set("watch." + v.provider + v.query, (pid) =>
-        watchQuery(ws, v.query, v.provider, pid),
-      );
+      deferred.set("watch." + v.provider + v.query, (pid) => {
+        watchQuery(ws, v.query, v.provider, pid);
+        if (!read6<Watch>(key6(ws,"radar")).some(t =>
+          t.project === pid && t.query === v.query.trim() && t.feeds.includes(v.provider) && t.daily
+        )) throw Error("文献追踪未能读回，请核对结果");
+      });
       return { staged: true };
     }
     if (c.name === "todo_write") {
@@ -332,7 +377,7 @@ export function services(
       )
         throw Error("请检查步骤与状态");
       todos = data;
-      plan(
+      display(
         todos.length
           ? "# " +
               title +
@@ -372,7 +417,7 @@ export function services(
           status: /\[x\]/i.test(s) ? "completed" : "pending",
           content: s.replace(/^\s*[-*] \[.\]\s*/, ""),
         }));
-      plan(p.markdown);
+      display(p.markdown);
       return { title: p.title, continue: true };
     }
     if (c.name === "skill_read") {
@@ -453,9 +498,12 @@ export function services(
     names,
     reminder,
     finish,
+    checkpoint,
     reset: () => {
       deferred.clear();
-      plan("");
+      display("");
+      title = "任务清单";
+      last = 0;
       todos = [];
     },
     link: native?.link,

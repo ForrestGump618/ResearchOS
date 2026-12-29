@@ -1,4 +1,4 @@
-﻿Research OS 0.11.4  |  第三方组件与许可  |  Third-party notices
+﻿Research OS 1.0.0  |  第三方组件与许可  |  Third-party notices
 
 清单含 561 个组件版本及 273 份去重文本。
 前端按 package-lock.json 与已安装的非开发依赖核对。Rust 按 Cargo.lock 和三个目标的正常及构建依赖树核对。
@@ -1934,9 +1934,9 @@ Rust 标准库的原始通知见 Rust-COPYRIGHT-library.html。SQLite 随 libsql
   https://www.npmjs.com/package/@tanstack/table-core/v/8.21.3
   https://github.com/TanStack/table
 
-[npm] @tauri-apps/api 2.11.0   |   Apache-2.0 OR MIT   |   L059, L152
+[npm] @tauri-apps/api 2.13.0   |   Apache-2.0 OR MIT   |   L059, L152
   前端
-  https://www.npmjs.com/package/@tauri-apps/api/v/2.11.0
+  https://www.npmjs.com/package/@tauri-apps/api/v/2.13.0
   https://github.com/tauri-apps/tauri
 
 [npm] @tiptap/core 3.35.3   |   MIT   |   L202
@@ -8403,7 +8403,7 @@ tauri-utils 2.11.1 · LICENSE-APACHE-2.0
 time 0.3.55 · LICENSE-Apache
 time-core 0.1.9 · LICENSE-Apache
 time-macros 0.2.32 · LICENSE-Apache
-@tauri-apps/api 2.11.0 · LICENSE_APACHE-2.0
+@tauri-apps/api 2.13.0 · LICENSE_APACHE-2.0
 pdfjs-dist 4.10.38 · LICENSE
 
 Apache License
@@ -13369,7 +13369,7 @@ tauri-macros 2.8.1 · LICENSE-MIT
 tauri-runtime 2.13.1 · LICENSE-MIT
 tauri-runtime-wry 2.14.0 · LICENSE-MIT
 tauri-utils 2.11.1 · LICENSE-MIT
-@tauri-apps/api 2.11.0 · LICENSE_MIT
+@tauri-apps/api 2.13.0 · LICENSE_MIT
 
 MIT License
 

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { Command } from "cmdk";
 import {
   ArrowUp,
+  ArrowDown,
   Plus,
   Paperclip,
   FolderOpen,
@@ -47,6 +48,23 @@ import {
   valid,
 } from "./engine";
 import { Glyph, Pop } from "../ui";
+import { attachDeskFocus } from "./focus";
+import { actionLabel } from "./voice";
+
+// Keep complete tool schemas available for matching and model requests.
+// The desk displays the same compact names as the execution trace.
+const toolTitle = (name: string) => actionLabel(name, safeName(name));
+const recordMain = ["kind", "project", "title", "body", "date", "lead", "time", "endTime"];
+const formLabels: Record<string, string> = {
+  time: "开始时间", endTime: "结束时间", lead: "提前提醒（分钟）",
+  localId: "目录文件编号（如 L1）", attachment: "附件编号（如 F1）", folder: "资料分类",
+  experimentId: "实验编号", batchId: "批次编号", pmid: "PMID", doi: "DOI",
+  referenceGroup: "参照组", identifier: "单位编号", sql: "查询语句（SQL）",
+  weekdays: "跳过周末", every: "提醒间隔（天）", section: "记录栏目",
+  provider: "检索来源", decision: "处理方式", expected: "预计日期", contactTime: "联系时间",
+  name: "名称", text: "内容", term: "关键词", limit: "数量上限",
+};
+import { ProjectFiles } from "../studio/ProjectFiles";
 type Props = {
   chrome: React.ReactNode;
   onBusy?: (v: boolean) => void;
@@ -165,6 +183,10 @@ export function Desk({
     }
   }
   const composer = useRef<HTMLTextAreaElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (panel.current) return attachDeskFocus(panel.current);
+  }, [a.launch8]);
   useEffect(() => {
     const el = composer.current;
     if (!el) return;
@@ -217,7 +239,10 @@ export function Desk({
     )
       return null;
     const u = opts[k] ?? "";
+    const label = formLabels[k] || captions[k] || k;
     const selects: Record<string, string[]> = {
+      weekdays: ["是", "否"],
+      section: ["实验设计", "实验记录", "结果与讨论"],
       design: ["unknown", "independent", "paired"],
       test: ["仅描述", "比较"],
       priority: ["高", "常规", "低"],
@@ -258,11 +283,11 @@ export function Desk({
     const targets = ["id", "source", "project"].includes(k);
     return (
       <label key={k} data-field={k}>
-        {captions[k] || k}
+        {label}
         {specs[form][1].includes(k) ? " *" : ""}
         {targets ? (
           <Select
-            aria-label={captions[k]}
+            aria-label={label}
             value={u}
             onChange={(e) => {
               if (e.target.value.startsWith("$")) {
@@ -282,10 +307,10 @@ export function Desk({
               });
             }}
           >
-            <option value="">选择记录</option>
+            <option value="">{k === "project" ? "选择项目" : "选择记录"}</option>
             {pending.map((p, i) => (
               <option key={i} value={"$" + (i + 1)}>
-                第 {i + 1} 步的结果 · {safeName(p.name)}
+                第 {i + 1} 步的结果 · {toolTitle(p.name)}
               </option>
             ))}
             {rows
@@ -302,10 +327,11 @@ export function Desk({
           </Select>
         ) : selects[k] ? (
           <Select
-            aria-label={captions[k]}
+            aria-label={label}
             value={u}
-            onChange={(e) => setVal(e.target.value)}
+            onChange={(e) => setVal(e.target.value || undefined)}
           >
+            {["weekdays", "section"].includes(k) && <option value="">请选择</option>}
             {(form === "pdf_excerpt" && k === "kind"
               ? ["note", "task"]
               : selects[k]
@@ -347,7 +373,7 @@ export function Desk({
             value={u}
             onChange={(e) => setVal(e.target.value || undefined)}
           />
-        ) : ["body", "quote", "caption"].includes(k) ? (
+        ) : ["body", "quote", "caption", "sql"].includes(k) ? (
           <textarea
             value={u}
             onChange={(e) => setVal(e.target.value)}
@@ -648,7 +674,11 @@ export function Desk({
       void preview("", offered);
     }
   }, [a.launch8]);
+  const fileSubmit = useRef<((message:string)=>void)|undefined>(undefined);
   const submit = () =>
+    a.fileTask && fileSubmit.current && !chat.pending && !saving
+      ? fileSubmit.current(q)
+      :
     saving
       ? undefined
       : chat.pending
@@ -657,10 +687,11 @@ export function Desk({
           : undefined
         : pending.length
           ? preview()
-          : chat.run();
+          : chat.unavailable ? undefined : chat.run();
   const filtered = batch?.changes.filter((t) => !excluded.includes(t.id)) || [];
   return (
     <section
+      ref={panel}
       className="desk"
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes("Files")) e.preventDefault();
@@ -715,13 +746,17 @@ export function Desk({
         {stage === "任务" ? (
           <>
             {!batch && !form && !catalog && !pending.length && (
-              <div className="chatThread">{chat.dialog}</div>
+              <div className="chatThread">{chat.dialog}
+              {a.fileTask && !chat.pending && <ProjectFiles key={a.fileTask.key} a={a} task={a.fileTask} submit={fileSubmit}
+                clearInput={()=>change("")} settings={settings} profile={chat.fileProfile} blocked={chat.fileBlocked}
+                close={()=>a.finishFiles?.()}/>}
+              </div>
             )}
             {!batch && !form && (
               <div className="agentInput">
                 {chat.pending&&<div className="running11" role="status"><span className="working12"><i aria-hidden="true"/>{saving?"正在保存":chat.progress}</span><button type="button" className="icon stop71" title="停止" aria-label="停止" disabled={saving} onClick={chat.cancel}><Square size={12} fill="currentColor"/></button></div>}
-                {!chat.pending && chat.attachment}
-                {!chat.pending&&<div className="entryModes81">{ctx.bar}</div>}
+                {!chat.pending && !a.fileTask && chat.attachment}
+                {!chat.pending&&!a.fileTask&&<div className="entryModes81">{ctx.bar}</div>}
                 <textarea
                   aria-label="任务描述"
                   ref={composer}
@@ -729,22 +764,28 @@ export function Desk({
                   placeholder={
                     chat.pending
                       ? "还有什么要补充的？"
-                      : chat.turns.length?"继续提问…":"想做点什么？"
+                      : a.fileTask?"询问或整理选中的项目文件…":chat.turns.length?"继续提问…":"想做点什么？"
                   }
                   value={q}
                   disabled={saving}
                   data-focus
                   onPaste={(e) => {
-                    if (!chat.pending && e.clipboardData.files.length) {
+                    if (!a.fileTask && !chat.pending && e.clipboardData.files.length) {
                       e.preventDefault();
                       void chat.paste(Array.from(e.clipboardData.files));
                     }
                   }}
                   onChange={(e) => {
                     change(e.target.value);
-                    ctx.trigger(e.target.value);
+                    if(!a.fileTask)ctx.trigger(e.target.value);
                   }}
                   onKeyDown={(e) => {
+                    if (e.key==="Escape" && !ctx.menuOpen && !e.nativeEvent.isComposing && !e.defaultPrevented) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      close();
+                      return;
+                    }
                     if (
                       e.key === "Enter" &&
                       !e.shiftKey &&
@@ -766,6 +807,7 @@ export function Desk({
                       >
                         {(dismiss) => (
                           <div className="leafMenu composerMenu71">
+                            {chat.folderMenu(dismiss)}
                             {ctx.extras11(dismiss)}
                             <button onClick={()=>{dismiss();editStep(-1);show(!catalog);tool("")}}><ListPlus size={16}/>选择工具</button>
                             <button
@@ -785,7 +827,7 @@ export function Desk({
                               }}
                             >
                               <FolderOpen size={17} />
-                              连接本地项目目录
+                              临时连接目录用于问答
                             </button>
                             <button
                               disabled={!q.trim() || !!pending.length}
@@ -818,11 +860,12 @@ export function Desk({
                     <button
                       disabled={
                         saving ||
+                        (!a.fileTask && !chat.pending && !pending.length && chat.unavailable) ||
                         (chat.pending && !chat.canSteer) ||
                         (!q.trim() && !pending.length)
                       }
                       className={
-                        "btn primary send7" + (pending.length ? " plan71" : "")
+                        pending.length ? "btn primary plan71" : "btn primary send7"
                       }
                       aria-label={
                         chat.pending
@@ -840,16 +883,26 @@ export function Desk({
                       }
                       onClick={() => void submit()}
                     >
-                      {pending.length ? "生成计划" : null}
-                      <ArrowUp size={19} strokeWidth={1.8} />
+                      {pending.length ? "生成计划" : <ArrowUp size={19} strokeWidth={1.8} />}
                     </button>
                   )}
                 </div>
               </div>
             )}
             {catalog && (
-              <Command label="选择工具" className="toolList">
-                <Command.Input autoFocus placeholder="查找动作，例如「图版」" />
+              <Command label="选择工具" className="toolList" onKeyDown={(e) => {
+                if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+                  e.stopPropagation();
+                  show(false);
+                  composer.current?.focus();
+                }
+              }}>
+                <div className="row">
+                  <Command.Input autoFocus placeholder="查找动作，例如「图版」" />
+                  <button className="icon" aria-label="关闭工具列表" onClick={()=>{show(false);composer.current?.focus()}}>
+                    <X size={16} />
+                  </button>
+                </div>
                 <Command.List>
                   <Command.Empty>没有匹配项</Command.Empty>
                   {tools
@@ -857,10 +910,10 @@ export function Desk({
                     .map((t) => (
                       <Command.Item
                         key={t.name}
-                        value={t.name + " " + t.description}
+                        value={t.name + " " + toolTitle(t.name) + " " + t.description}
                         onSelect={() => addTool(t.name)}
                       >
-                        {t.description}
+                        <span>{toolTitle(t.name)}</span>
                         <small>{side(t.name)}</small>
                       </Command.Item>
                     ))}
@@ -868,11 +921,11 @@ export function Desk({
               </Command>
             )}
             {form && (
-              <div className="toolForm">
+              <div className="toolForm" data-tool={form}>
                 <div className="row">
-                  <b>{safeName(form)}</b>
+                  <b>{toolTitle(form)}</b>
                   <span className="spacer" />
-                  <button onClick={() => tool("")}>
+                  <button className="icon" aria-label="关闭工具表单" onClick={() => tool("")}>
                     <X size={16} />
                   </button>
                 </div>
@@ -886,6 +939,7 @@ export function Desk({
                         "unit",
                         "unitColumn",
                         "groupColumn",
+                        "referenceGroup",
                         "design",
                         "test",
                       ].map(component)}
@@ -898,6 +952,16 @@ export function Desk({
                       {component("hash")}
                       {component("batchColumn")}
                     </details>
+                  </>
+                ) : form === "record_create" ? (
+                  <>
+                    <div className="toolFields">
+                      {recordMain.map(component)}
+                    </div>
+                    <div className="toolFields">
+                      {component("folder")}
+                      {fields(form).filter(k => k !== "folder" && !recordMain.includes(k)).map(component)}
+                    </div>
                   </>
                 ) : (
                   fields(form).map(component)
@@ -928,11 +992,11 @@ export function Desk({
                 {pending.map((c, i) => (
                   <div className="row" key={i}>
                     <small>{i + 1}</small>
-                    {safeName(c.name)}
-                    <span className="grow crop">
-                      {c.arguments.title ||
+                    <span className="grow toolStepName">
+                      <strong>{toolTitle(c.name)}</strong>
+                      <span className="crop">{c.arguments.title ||
                         c.arguments.query ||
-                        rows.find((t) => t.id === c.arguments.id)?.title}
+                        rows.find((t) => t.id === c.arguments.id)?.title}</span>
                     </span>
                     <button
                       className="btn"
@@ -947,20 +1011,23 @@ export function Desk({
                     <button
                       className="icon"
                       title="上移"
+                      aria-label="上移"
                       disabled={!i}
                       onClick={() => reorder(i, i - 1)}
                     >
-                      ↑
+                      <ArrowUp size={15} />
                     </button>
                     <button
                       className="icon"
                       title="下移"
+                      aria-label="下移"
                       disabled={i === pending.length - 1}
                       onClick={() => reorder(i, i + 1)}
                     >
-                      ↓
+                      <ArrowDown size={15} />
                     </button>
                     <button
+                      className="icon"
                       aria-label="移除步骤"
                       onClick={() => reorder(i, -1)}
                     >
@@ -1013,7 +1080,7 @@ export function Desk({
                             {s.call.name === "record_create"
                               ? "新建" +
                                 (labels[s.call.arguments.kind] || "记录")
-                              : safeName(s.call.name)}
+                              : toolTitle(s.call.name)}
                           </b>
                           {Object.values(s.call.arguments)
                             .filter(
@@ -1027,7 +1094,11 @@ export function Desk({
                             {reads.has(s.call.name) ? "已读取" : "预览"}
                           </small>
                         </div>
-                        {reads.has(s.call.name) && <pre>{s.info}</pre>}
+                        {reads.has(s.call.name) && s.info && (
+                          /^\s*[\[{]/.test(s.info)
+                            ? <details className="agentDetails"><summary>读取结果</summary><pre>{s.info}</pre></details>
+                            : <pre>{s.info}</pre>
+                        )}
                         {reads.has(s.call.name) &&
                           s.ids.slice(0, 12).map((id, j) => {
                             const x = rows.find((t) => t.id === id);
@@ -1137,7 +1208,7 @@ export function Desk({
             {suspended.map((t) => (
               <div className="cmdRow" key={t.id}>
                 <Pause size={15} />
-                <b>{t.calls.map((c) => safeName(c.name)).join("、")}</b>
+                <b>{t.calls.map((c) => toolTitle(c.name)).join("、")}</b>
                 <button
                   onClick={() => {
                     if (jobs.some((j) => j.id === t.id)) {
@@ -1161,7 +1232,7 @@ export function Desk({
             {jobs.map((j) => (
               <details key={j.id} className="agentStep">
                 <summary>
-                  {j.status} · {j.steps.map(safeName).join("、")} ·{" "}
+                  {j.status} · {j.steps.map(toolTitle).join("、")} ·{" "}
                   {new Date(j.at).toLocaleString()}
                 </summary>
                 {j.ids.map((id) => {

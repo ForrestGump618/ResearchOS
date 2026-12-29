@@ -1,0 +1,64 @@
+/* The same file view can live in a project, an attachment panel or a narrow split. */
+.data10 .fileSearch100 {
+  display: flex; flex: 1 1 12em; min-width: 0; align-items: center;
+  gap: 7px; padding: 0 7px; color: var(--quiet10);
+}
+html body .shell.os8.v10 .data10 .filter10 .fileSearch100 > input {
+  flex: 1; min-width: 0; background: transparent !important;
+  box-shadow: none !important; padding-inline: 0;
+}
+html body .shell.os8.v10 .data10 .filter10:not(.expand11) {
+  border-bottom: 1px solid var(--divider); padding-block: 2px;
+}
+.data10 .fileSearch100:focus-within { color: var(--brand7); }
+html body .shell.os8.v10 .data10 .filter10 .ros-trigger:not(:hover,:focus-visible,[aria-expanded=true]) {
+  background: transparent !important; border-color: transparent !important;
+}
+.data10 .fileWatch100 > div {
+  flex: 1 1 9em; min-width: 0; font-size: 13px; color: var(--muted);
+}
+.data10 .fileWatch100 > div > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.data10 .fileWatch100 small { display: block; white-space: normal; overflow-wrap: anywhere; }
+.data10 .fileIntro100 {
+  flex: 1 1 210px; display: flex; gap: 8px; align-items: center; min-width: 0;
+}
+html body .v10 .data10 .fileIntro100 .filePick100 {
+  display: grid; place-items: center; flex: none; padding: 0;
+  min-height: 28px; width: 28px; height: 28px; color: var(--muted);
+}
+.data10 .filePick100 svg + svg { display: none; }
+.data10 :is([data-selecting=true],.file10:is(:hover,:focus-within)) .filePick100 svg:has(+svg) { display: none; }
+.data10 :is([data-selecting=true],.file10:is(:hover,:focus-within)) .filePick100 svg + svg { display: block; }
+html body .v10 .data10 .file10:has(.filePick100[aria-pressed=true]) { background: var(--mist10); }
+html body .v10 .data10 .fileIntro100 button.fileName10 {
+  display: flex; flex-direction: column; align-items: flex-start; min-width: 0 !important;
+  gap: 1px; color: var(--ink);
+}
+html body .v10 .data10 .fileIntro100 .fileName10 strong {
+  width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.data10 .fileIntro100 .fileName10 small {
+  white-space: normal; overflow-wrap: anywhere; font-size: 12px; color: var(--quiet10);
+}
+.data10 .fileTools100 {
+  display: flex; align-items: center; flex-wrap: wrap;
+  min-width: 0; gap: 3px; margin-left: auto;
+}
+html body .v10 .data10 .fileTools100 > button { color: var(--muted); }
+html body .v10 .data10 .fileTools100 > button:is(:hover,:focus-visible,[aria-expanded=true]) { color: var(--brand7); }
+html body .v10 .data10 .gallery10 .file10 {
+  background: transparent; border-radius: 0; border-bottom: 1px solid var(--divider);
+  align-items: flex-start; align-content: space-between; padding: 10px 4px;
+}
+.data10 .gallery10 .fileIntro100 { flex-basis: 100%; align-items: flex-start; }
+.data10 .gallery10 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 278px), 1fr)); }
+.data10 .gallery10 .fileTools100 { margin-left: 0; }
+html body .v10 .data10 .gallery10 .fileIntro100 .fileName10 strong {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.data10 .provenance10 { padding: 4px 8px 10px min(36px, 5%); display: grid; gap: 5px; }
+.data10 .provenance10 .fileUse100 { max-width: 36rem; }
+html body .v10 .data10 .fileUse100 button:first-child {
+  flex: 1 1 12em; min-width: 0; text-align: left; justify-content: flex-start;
+  white-space: normal; overflow-wrap: anywhere;
+}

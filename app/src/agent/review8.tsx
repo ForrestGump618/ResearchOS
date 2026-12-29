@@ -8,6 +8,37 @@ import { exportText } from "../bridge";
 import { restricted } from "../evidence/record";
 import { editors8 } from "../edit8";
 import { Answer } from "./Answer";
+export function ExternalReview({ message }: { message: string }) {
+  const [service, operation, endpoint, ...rest] = message.split("\n");
+  let rows: [string, unknown][] = [];
+  if (service && operation && endpoint && rest.length) {
+    try {
+      const values = JSON.parse(rest.join("\n"));
+      if (!values || Array.isArray(values) || typeof values !== "object") return <pre>{message}</pre>;
+      rows = Object.entries(values);
+    } catch { return <pre>{message}</pre>; }
+    return <>
+      <dl className="sendPreview">
+        <dt>服务</dt><dd>{service}</dd>
+        <dt>操作</dt><dd>{operation}</dd>
+        <dt>地址</dt><dd>{endpoint}</dd>
+        {rows.map(([key,value]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{typeof value==="string" && value.trim() ? value : JSON.stringify(value, null, 2)}</dd>
+          </div>
+        ))}
+      </dl>
+      <details className="agentDetails">
+        <summary>原始参数</summary>
+        <pre>{rest.join("\n")}</pre>
+      </details>
+    </>;
+  }
+  if (service && operation && endpoint===undefined)
+    return <dl className="sendPreview"><dt>服务</dt><dd>{service}</dd><dt>检索</dt><dd>{operation}</dd></dl>;
+  return <pre>{message}</pre>;
+}
 export type ActionMode = "询问" | "建议" | "执行";
 export type Piece = {
   before: string;
@@ -21,6 +52,16 @@ export function chunks(before: string, after: string) {
   const add = (a: string, b: string, fixed = false) =>
     pieces.push({ before: a, after: b, keep: true, fixed });
   const split = (s: string) => s.match(/[^\n]*\n|[^\n]+$/g) || [];
+  // An appended paragraph owns its leading separators. Asking for a second
+  // decision on the blank line can leave unwanted whitespace after rejection.
+  if (before && after.startsWith(before)) {
+    const suffix = after.slice(before.length);
+    if (/^\r?\n/.test(suffix) && suffix.trim()) {
+      add(before, before, true);
+      for (const paragraph of suffix.split(/(?=(?:\r?\n){2}[^\r\n])/)) add("", paragraph);
+      return pieces;
+    }
+  }
   if (before.length + after.length > 160000) {
     add(before, after);
     return pieces;
@@ -89,9 +130,10 @@ function field81(key: string, value: any, items: Item[]) {
   return typeof value === "boolean" ? (value ? "是" : "否") : String(value);
 }
 function Mark({ p }: { p: Piece }) {
+  const preview = !p.before && p.after.trim() ? p.after.replace(/^(?:\r?\n)+/, "") : p.after;
   const changes =
     p.before.length + p.after.length < 2500
-      ? diffChars(p.before, p.after, { maxEditLength: 800 })
+      ? diffChars(p.before, preview, { maxEditLength: 800 })
       : undefined;
   return (
     <div className="diff8">
@@ -108,7 +150,7 @@ function Mark({ p }: { p: Piece }) {
       ) : (
         <>
           <del>{p.before}</del>
-          <ins>{p.after}</ins>
+          <ins>{preview}</ins>
         </>
       )}
     </div>
@@ -190,7 +232,7 @@ export function useReview8(a: Actions) {
   const view = review && (
     <section className="review8 stack8" aria-label="审阅修改">
       <div className="scroll8">
-        {review.external && <pre>{review.external}</pre>}
+        {review.external && <ExternalReview message={review.external} />}
         {review.rows.map((x, i) => {
           const old = review.old.find((t) => t.id === x.id);
           return (

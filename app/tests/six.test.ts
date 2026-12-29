@@ -27,6 +27,7 @@ function storage() {
 }
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 it.each([
   ["https://api.deepseek.com", "Responses"],
@@ -140,6 +141,8 @@ it("T33 一源超时、一源无新增，保留旧候选", async () => {
 });
 it("T35 忽略后重新读取及版本关注", () => {
   storage();
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2027, 0, 4, 9, 0));
   const key = key6("a", "memory");
   remember("a", { text: "检查", day: dateKey() });
   const [m] = read6<any>(key);

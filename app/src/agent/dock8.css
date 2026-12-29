@@ -145,7 +145,23 @@ body .shell .dockAI8 .ra-inner,
   overflow: auto;
 }
 .dockAI8 .agentInput:focus-within {
-  border-color: color-mix(in srgb, var(--brand7) 36%, var(--divider));
+  border-color: var(--brand7);
+}
+.dockAI8 .agentHint {
+  display:flex;
+  gap:4px 10px;
+  flex-wrap:wrap;
+  align-items:center;
+  font-size:13px;
+  line-height:1.5;
+  color:var(--ink);
+  padding:4px 0;
+}
+.dockAI8 .agentHint button {
+  min-height:28px;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  color:var(--brand7);
 }
 .dockAI8 .agentInput textarea {
   width: 100%;
@@ -192,6 +208,117 @@ body .shell .dockAI8 .ra-inner,
   place-items: center;
   background: var(--ink) !important;
   color: var(--paper) !important;
+}
+.dockAI8 .composerActions71 .plan71 {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.dockAI8 .conversation81 :is(.toolForm, .toolList, .agentStep) {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 12px 2px;
+  background: transparent;
+}
+.dockAI8 .toolList [cmdk-list] {
+  max-height: 52vh;
+  margin-top: 6px;
+}
+.dockAI8 .toolList [cmdk-item] {
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.dockAI8 .toolList [cmdk-item] span {
+  overflow-wrap: anywhere;
+}
+.dockAI8 .toolList [cmdk-item] small {
+  flex: none;
+  color: var(--quiet);
+}
+.dockAI8 .toolForm {
+  gap: 14px;
+}
+.dockAI8 .toolFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dockAI8 .toolFields + .toolFields {
+  border-top: 1px solid var(--divider);
+  padding-top: 14px;
+}
+.dockAI8 .toolFields :is([data-field="title"], [data-field="body"], [data-field="folder"]) {
+  grid-column: 1 / -1;
+}
+.dockAI8 .toolForm label {
+  color: var(--quiet);
+  gap: 5px;
+  font-size: 13px;
+}
+.dockAI8 .toolForm :is(.ros-select, .ros-trigger) {
+  min-width: 0;
+  width: 100%;
+}
+.dockAI8 .toolForm label :is(input:not(.ros-native), .ros-trigger, textarea) {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+.dockAI8 .toolForm textarea {
+  min-height: 76px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.dockAI8 .toolForm > .btn {
+  align-self: flex-end;
+}
+.dockAI8 .toolSteps > .row {
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.dockAI8 .toolStepName {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  margin-inline: 6px auto;
+}
+.dockAI8 .toolStepName strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+}
+.dockAI8 .toolStepName .crop {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.dockAI8 .toolSteps .row button {
+  flex: none;
+}
+.dockAI8 .reviewRows .diff3 {
+  align-items: flex-start;
+  cursor: pointer;
+}
+.dockAI8 .reviewRows .diff3 input[type="checkbox"] {
+  flex: none;
+  margin-top: 2px;
+}
+.dockAI8 .reviewRows .diff3 > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dockAI8 .commitBar {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@container assistant8 (width < 360px) {
+  .dockAI8 .toolFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .dockAI8 .composerModel71 {
   display: flex;
@@ -263,6 +390,22 @@ body .shell .dockAI8 .ra-inner,
   background: var(--paper);
   animation: reveal8 0.2s ease-out;
 }
+.dockAI8 .sendPreview {
+  display: grid;
+  grid-template-columns: minmax(55px, 25%) minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.dockAI8 .sendPreview > div { display: contents; }
+.dockAI8 .sendPreview dt { color: var(--quiet); }
+.dockAI8 .sendPreview dd { margin: 0; white-space: pre-wrap; }
+.dockAI8 .agentDetails summary {
+  color: var(--quiet);
+  font-size: 13px;
+  cursor: pointer;
+  padding-block: 5px;
+}
+.dockAI8 .agentDetails summary:hover { color: var(--ink); }
 .review8 pre {
   white-space: pre-wrap;
   word-break: break-all;

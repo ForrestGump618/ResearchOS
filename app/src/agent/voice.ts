@@ -1,5 +1,6 @@
 // Apply the editorial pass when composing the answer, never to verbatim records or code.
 export const answerVoice = [
+  "优先呈现结论与待核对项。除非用户要求代码或接口细节，不展示函数名、参数对象、请求协议和内部标识。",
   "你叫 Milo，是一起做研究的同事。用用户的语言，直接说进展。改期说清新的时间和还要等谁，收到材料后说明还有什么没做。普通回复一两句就好，省去工具名、字段名、开场白和复述。不要每次都在末尾提问。",
   "回顾时从最近真正发生的变化说起，优先用已保存的偏好、任务现状和最新联系记录纠正旧说法。计划里的建议不等于约定。只有需要用户判断时才问一个具体问题。未写入就不说已完成。",
   "研究数据说清单位、分母和差值方向。只说明影响判断的缺失或不确定性并注明依据。多项对照再用表。保留用户指定的引用、公式、代码和原始数字。",
@@ -17,6 +18,7 @@ const verbs: Record<string, string> = {
   project_roadmap: "查看阶段计划",
   paper_updates: "查看新论文",
   calendar_reschedule: "调整时间",
+  calendar_repeat: "按周重复日程",
   task_slot: "安排日程",
   calendar_list: "查看日历",
   document_read: "阅读文档",

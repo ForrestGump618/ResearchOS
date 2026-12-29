@@ -3,6 +3,7 @@ node_modules/
 dist/
 target/
 src-tauri/gen/
+app/src-tauri/gen/
 coverage/
 __pycache__/
 *.py[cod]
@@ -32,3 +33,5 @@ qa7/
 outputs/
 playwright-report/
 test-results/
+
+qa11/

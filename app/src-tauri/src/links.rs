@@ -12,6 +12,7 @@ use std::{
 };
 use tauri::State;
 use walkdir::WalkDir;
+pub mod studio;
 #[derive(Serialize, Deserialize)]
 struct Grant {
     workspace: String,
@@ -94,7 +95,14 @@ fn scan(g: &mut Grant, id: &str, app: &Path, ws: &Path) -> Result<Value> {
                 continue;
             }
             match info(p, id, g.cache.get(p)) {
-                Ok(v) => {
+                Ok(mut v) => {
+                    v["relative"] = json!(p
+                        .strip_prefix(root)
+                        .ok()
+                        .filter(|r| !r.as_os_str().is_empty())
+                        .unwrap_or_else(|| Path::new(p.file_name().unwrap()))
+                        .to_string_lossy()
+                        .replace('\\', "/"));
                     cache.insert(p.to_owned(), v);
                 }
                 Err(_) => skipped += 1,
@@ -153,11 +161,11 @@ pub async fn index_links(
             };
             roots.extend(files.into_iter().map(|f| f.path().to_owned()))
         }
-        "refresh" | "forget" => {}
+        "refresh" | "verify" | "forget" => {}
         _ => return Err("未知索引操作".into()),
     }
     tauri::async_runtime::spawn_blocking(move || {
-        let (id, mut g) = if mode == "refresh" || mode == "forget" {
+        let (id, mut g) = if matches!(mode.as_str(), "refresh" | "verify" | "forget") {
             let id = token.ok_or("请选择来源")?;
             let path = local_path(&app, &id)?;
             let g: Grant = load(&path)?;
@@ -188,6 +196,11 @@ pub async fn index_links(
                 },
             )
         };
+        if mode == "verify" {
+            for v in g.cache.values_mut() {
+                v["mtime"] = Value::Null;
+            }
+        }
         let result = scan(&mut g, &id, &app, &ws)?;
         save(&local_path(&app, &id)?, &g)?;
         Ok(Some(result))
@@ -223,6 +236,13 @@ pub async fn view_link(
             .unwrap_or_default()
             .to_string_lossy()
             .to_ascii_lowercase();
+        if mode == "text" {
+            let bytes = read(&path, 2 * 1024 * 1024)?;
+            if digest(&bytes) != hash {
+                return Err("文件有变化，请重新验算".into());
+            }
+            return String::from_utf8(bytes).map_err(|_| "请选择 UTF-8 文本".into());
+        }
         if mode == "table" || mode == "pdf" {
             let size = match (mode.as_str(), ext.as_str()) {
                 ("table", "csv" | "tsv") => 2 * 1024 * 1024,

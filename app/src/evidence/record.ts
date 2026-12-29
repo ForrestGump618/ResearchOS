@@ -1,4 +1,6 @@
 import { makeItem, refOf, type Item, type Attachment } from '../model'
+import { queryInput } from '../data/queryInput'
+import { runInputWarning, runFacts } from '../results'
 export const directions = { open: '待追溯', support: '支持', against: '反驳', method: '方法依据' }
 export const scopeNames = {
   unknown: '范围待核对',
@@ -29,7 +31,14 @@ export type Panel = {
   quote?: string
   checked?: boolean
 }
-export type Manifest = Ref & { files: Attachment[]; missing?: boolean; scope?: string; publication?: string }
+export type Manifest = Ref & {
+  files: Attachment[]
+  missing?: boolean
+  scope?: string
+  publication?: string
+  queryInput?: ReturnType<typeof queryInput>['input']
+  runFacts?: string
+}
 export const links = (item: Item): Link[] => item.evidence ?? []
 export const panels = (item: Item): Panel[] => item.panels ?? []
 export const scope = (item: Item) => scopeNames[item.scope as keyof typeof scopeNames] || scopeNames.unknown
@@ -82,6 +91,16 @@ export function reviewSource(item: Item, link: Link, items: Item[]) {
   const source = pickSource(item, link, items)
   const warnings: string[] = []
   if (!source) return ['来源已移除或项目变化']
+  if (source.rev === link.rev && source.querySnapshot) {
+    const warning = queryInput(source, items).input.warning
+    if (warning) warnings.push(warning)
+  }
+  if (source.rev === link.rev && source.run) {
+    const warning = runInputWarning(source, items)
+    if (warning) warnings.push(warning)
+    if (source.run.summary?.comparison?.blocked) warnings.push('仅描述统计，组间比较未执行')
+    if (source.run.equal === false) warnings.push('本机复算有差异')
+  }
   if (source.rev !== link.rev) warnings.push('现为 v' + source.rev + '，待复核')
   if (source.kind === 'reference' && ['correction', 'retracted'].includes(source.publication))
     warnings.push(pub(source) + ' · 请复核')
@@ -132,9 +151,17 @@ export async function entries(item: Item, items: Item[], lookup: Lookup) {
     if (seen.has(key(link))) continue
     seen.add(key(link))
     const source = await pinned(item, link, items, lookup)
+    const query = source?.querySnapshot ? queryInput(source, items) : undefined
+    const files = source ? attachments(source) : []
+    if (query?.file && !files.some((f) => f.hash === query.file!.hash)) {
+      const { name, size, hash } = query.file
+      files.push({ name, size, hash })
+    }
     resources.push({
       ...refOf(source || { ...item, ...link }),
-      files: source ? attachments(source) : [],
+      files,
+      ...(query && { queryInput: query.input }),
+      ...(source && runFacts(source) && { runFacts: runFacts(source) }),
       missing: !source,
       scope: source?.scope,
       publication: source?.publication,
@@ -170,7 +197,10 @@ export function freeze(item: Item, items: Item[], resources: Manifest[], restric
     archive: {
       version: 1,
       resources: structuredClone(resources),
-      notes: reviewPaper(item, items),
+      notes: [...new Set([
+        ...reviewPaper(item, items),
+        ...resources.flatMap((r) => r.queryInput?.warning ? [r.title + ' · ' + r.queryInput.warning] : []),
+      ])],
       previous: item.origin,
       at: snapshot.createdAt,
     },

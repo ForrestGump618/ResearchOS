@@ -77,7 +77,7 @@ export function directoryMap(
         ? chunk[0][0]
         : "目录分组 " + (sections.length + 1)
       ).slice(0, 200),
-      category: "原件索引",
+      category: "目录摘要",
       kind: "dataset",
       body: chunk
         .map(([path, v]) =>
@@ -108,12 +108,13 @@ export function directoryMap(
   };
 }
 export function catalogFile(plan: Portfolio): Incoming {
-  const path = "目录索引.md";
+  const path = "目录摘要.md";
   return {
     file: new File(
       [
         [
           "# " + plan.title,
+          "仅生成目录摘要，不含单份文件的路径、内容或归档回执。",
           plan.body,
           ...plan.sections.map((s) => s.body),
         ].join("\n\n"),

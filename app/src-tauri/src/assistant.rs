@@ -275,6 +275,7 @@ pub(crate) async fn ask_model(
     workspace_id: String,
     scope: Scope,
     input: Question,
+    job: Option<String>,
 ) -> Result<String> {
     let mut input = input;
     input.key = crate::vault::resolve(&input.key, &input.endpoint)?;
@@ -293,9 +294,18 @@ pub(crate) async fn ask_model(
             _ => req.bearer_auth(&input.key),
         }
     }
-    preflight(&state, workspace_id.clone(), &scope).await?;
-    let content = decoded(&input.protocol, &request_json(req).await?)?;
-    preflight(&state, workspace_id, &scope).await?;
+    let mut content = String::new();
+    let request = async {
+        preflight(&state, workspace_id.clone(), &scope).await?;
+        content = decoded(&input.protocol, &request_json(req).await?)?;
+        preflight(&state, workspace_id, &scope).await
+    };
+    if let Some(job) = job {
+        let active = ActiveRequest::start(job)?;
+        until_stopped(&active.stop, request).await?;
+    } else {
+        request.await?;
+    }
     Ok(content)
 }
 
@@ -305,6 +315,34 @@ use std::sync::{Arc, LazyLock, Mutex};
 use tokio::sync::Notify;
 static RUNNING: LazyLock<Mutex<HashMap<String, Arc<Notify>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
+
+// Register before the first await, including workspace preflight. Drop also
+// runs when the caller closes a window or abandons the command future.
+struct ActiveRequest {
+    job: String,
+    stop: Arc<Notify>,
+}
+impl ActiveRequest {
+    fn start(job: String) -> Result<Self> {
+        if job.is_empty() || job.len() > 80 {
+            return Err("请求编号无效".into());
+        }
+        let stop = Arc::new(Notify::new());
+        let mut running = RUNNING.lock().map_err(|_| "任务表暂时不可用")?;
+        if running.contains_key(&job) {
+            return Err("请求正在处理中".into());
+        }
+        running.insert(job.clone(), stop.clone());
+        Ok(Self { job, stop })
+    }
+}
+impl Drop for ActiveRequest {
+    fn drop(&mut self) {
+        if let Ok(mut running) = RUNNING.lock() {
+            running.remove(&self.job);
+        }
+    }
+}
 
 #[tauri::command]
 pub(crate) fn cancel_agent(job: String) {
@@ -435,17 +473,9 @@ pub(crate) async fn stream_agent(
             _ => query.bearer_auth(&input.key),
         };
     }
-    preflight(&state, workspace_id.clone(), &scope).await?;
-    let stop = Arc::new(Notify::new());
-    {
-        let mut map = RUNNING.lock().map_err(|_| "任务表暂时不可用")?;
-        if map.contains_key(&job) {
-            return Err("请求正在处理中".into());
-        }
-        map.insert(job.clone(), stop.clone());
-    }
+    let active = ActiveRequest::start(job)?;
     let mut delivered = 0u32;
-    let res = until_stopped(&stop, async {
+    let res = until_stopped(&active.stop, async {
         // Repeat just this model request on a transient server status.
         // No streamed data has been delivered and no local steps are replayed.
         let mut attempt = 0;
@@ -497,9 +527,6 @@ pub(crate) async fn stream_agent(
         preflight(&state, workspace_id, &scope).await
     })
     .await;
-    if let Ok(mut map) = RUNNING.lock() {
-        map.remove(&job);
-    }
     res.map(|_| delivered)
 }
 
@@ -670,6 +697,23 @@ mod radar_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cancellation_registry_preempts_requests_and_releases_ids() {
+        let job = String::from("qa-cancel-non-stream");
+        let active = ActiveRequest::start(job.clone()).unwrap();
+        assert!(ActiveRequest::start(job.clone()).is_err());
+        cancel_agent(job.clone());
+        {
+            let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+            let mut work = std::pin::pin!(until_stopped(&active.stop, async { panic!("sent") }));
+            assert_eq!(
+                work.as_mut().poll(&mut cx),
+                std::task::Poll::Ready(Err("已停止".into()))
+            );
+        }
+        drop(active);
+        assert!(ActiveRequest::start(job).is_ok());
+    }
     #[test]
     fn stop_preempts_blocked_network_and_preserves_completed_requests() {
         let stop = Notify::new();

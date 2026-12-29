@@ -5,6 +5,7 @@ import {getCurrentWindow} from "@tauri-apps/api/window"
 import {BellRing,Check,ChevronRight,Clock3,CalendarPlus,MessageCircle,BookmarkPlus,ArrowUpRight,RefreshCw,X} from "lucide-react"
 import {toast} from "sonner"
 import {dateKey,Item} from "../model"
+import "./milo100.css"
 import {call} from "../bridge"
 import {scope} from "../assistant/rules"
 import {Actions} from "../types"
@@ -14,7 +15,7 @@ import {remember as addMemo,type Memo,type Watch,key6,read6,fenced,pendingMemo,u
 import {chronicle,checkIn,recurringTopics,changesSince} from "./zhiwei"
 import {restricted} from "../evidence/record"
 import {nextContact} from "../tasks"
-import {planningPrefs,preferenceStamp,quietUntil,savedThreads,review,applyStep,dotsKey,live,packet,parsePlan,Plan,scheduleTimes,planStamp,duePlan,Step} from "./dots"
+import {planningPrefs,preferenceStamp,quietUntil,savedThreads,review,applyStep,dotsKey,live,packet,parsePlan,Plan,scheduleTimes,planStamp,duePlan,Step,planOptions,recordAccepted} from "./dots"
 
 function save(k:string,v:unknown){
   localStorage.setItem(k,JSON.stringify(v))
@@ -127,7 +128,7 @@ export function useDots(a:Actions,show:()=>void,pid?:string){
         ].join("\n")
         if(prompt.length>p.budget)throw Error("当前资料超出模型上限，请缩小课题范围")
         const result=await call<string>("ask_model",{scope:scope(project),input:{text:prompt,model:p.model,endpoint:p.endpoint,protocol:p.protocol,key:credential(p),...settings(p)}})
-        const steps=parsePlan(result,rows,dateKey(),horizon).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")))
+        const steps=parsePlan(result,rows,dateKey(),horizon,live(ref.current.items)).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")))
         return ()=>{
           if(ref.current.ws!==ws||localStorage.getItem("research.localOnly")==="1"||modelTag()!==tag||auto&&read(flag,"")!==tag)return
           if(horizonFor(ws,pid)!==horizon||planStamp(packet(ref.current.items,pid),read6<Watch>(key6(ws,"radar")),pid,read6<Memo>(key6(ws,"memory")))!==snapshot)throw Error("规划期间资料已更新，请重新规划")
@@ -185,6 +186,7 @@ export function DotsPanel({a,project,dots,close,journal,remember}:{a:Actions;pro
   const unseen=watches.filter(w=>w.project===pid).flatMap(unreadHits)
   const stale=plan&&plan.stamp!==planStamp(packet(a.items,pid),watches,pid,memory)
   const [showSkipped,reveal]=useState(false)
+  const [justSaved,setJustSaved]=useState("")
   const pending=available.filter(t=>t.status==="waiting"&&t.follow&&!restricted(t,a.items)&&Number.isFinite(nextContact(t)))
     .sort((a,b)=>nextContact(a)-nextContact(b)).filter(t=>!cue||cue.source?.id!==t.id)
   const preferenceChanged=!!plan&&plan.preferences!==undefined&&plan.preferences!==preferenceStamp(memory,pid)
@@ -194,19 +196,25 @@ export function DotsPanel({a,project,dots,close,journal,remember}:{a:Actions;pro
     save(key("plan"),{...latest,steps:latest.steps.map((s,i)=>i===plan.steps.indexOf(step)&&!s.done?{...s,skipped:!s.skipped}:s)})
   }
   const allowed=!project?.restricted&&!project?.archived&&localStorage.getItem("research.localOnly")!=="1"
-  async function accept(step:Step,timed:boolean){
+  async function accept(step:Step,timed:boolean,slot?:{date:string;time:string;endTime:string},approvedDeadline?:string){
     if(saving||!plan||dots.running)return
     const current=read<Plan|undefined>(key("plan"),undefined)
-    if(current?.at!==plan.at||current.steps[plan.steps.indexOf(step)]?.done||preferenceChanged){
+    const index=plan.steps.indexOf(step)
+    if(current?.at!==plan.at||!current.steps[index]||current.steps[index].done||current.steps[index].skipped||preferenceChanged){
       toast("计划有变化，请先刷新");return
     }
     lock(true)
     try{
-      const items=applyStep(step,a.items,timed)
+      const items=applyStep(slot?{...step,...slot}:step,a.items,timed,new Date(),approvedDeadline)
       const source=available.find(x=>x.id===step.source)!
       const expected:Record<string,number>={[source.id]:source.rev}
       await a.save(items,timed?"已排入日历":"已添加任务",undefined,expected)
-      if(read<Plan|undefined>(key("plan"),undefined)?.at===plan.at)save(key("plan"),{...plan,steps:plan.steps.map(t=>t===step?{...t,done:items.at(-1)!.id}:t)})
+      const latest=read<Plan|undefined>(key("plan"),undefined)
+      if(latest?.at===plan.at){
+        const confirmed=a.verify?.(items)??items.map(t=>({...t,rev:t.rev+1}))
+        save(key("plan"),recordAccepted(latest,index,a.items,confirmed,watches,pid,memory))
+        setJustSaved(confirmed.at(-1)!.id)
+      }
     }catch(e){a.error(e)}finally{lock(false)}
   }
   const active=!!modelTag()&&read(key("auto"),"")===modelTag()
@@ -234,7 +242,7 @@ export function DotsPanel({a,project,dots,close,journal,remember}:{a:Actions;pro
             <button className="btn" onClick={()=>remember(r.title)}><BookmarkPlus size={15}/>记下来</button>
             {allowed&&<button className="btn" onClick={()=>ask("接着上次的话题，核对现在的进展。原来的问题仅作参考："+JSON.stringify(r.title.slice(0,200)),r.source)}>接着聊</button>}
           </div>
-        </details>:<button onClick={()=>{close();a.open(r.source!)}}>{r.title}<ChevronRight size={14}/></button>}
+        </details>:<button title={r.title} onClick={()=>{close();a.open(r.source!)}}><span>{r.title}</span><ChevronRight size={14}/></button>}
       </div>
     </div>)}
     {lines.length>limit&&<button className="btn" onClick={()=>more(limit+24)}>更早的记录</button>}
@@ -250,7 +258,7 @@ export function DotsPanel({a,project,dots,close,journal,remember}:{a:Actions;pro
       {updates.map(({source,memo,to})=><div key={memo.id} className="bar91">
         <button onClick={()=>{close();a.open(source)}}>{source.title}</button>
         {allowed&&<button className="btn" onClick={()=>ask("对照上次关注时的版本和现在的内容，告诉我哪些变化会影响后面的工作。上次版本为 "+memo.rev+"，当前版本为 "+to+"。",source)}>看变化</button>}
-        <button title="标为已读" aria-label={"已读 "+source.title} onClick={()=>save(key6(ws,"memory"),read6<Memo>(key6(ws,"memory")).map(m=>m.id===memo.id&&m.rev===memo.rev?{...m,rev:to,read:true}:m))}><Check size={16}/></button>
+        <button title="标为已读" aria-label={"已读 "+source.title} onClick={()=>save(key6(ws,"memory"),read6<Memo>(key6(ws,"memory")).map(m=>m.id===memo.id&&m.rev===memo.rev?{...m,rev:to,read:true,missingAcknowledged:false}:m))}><Check size={16}/></button>
       </div>)}
     </section>}
     {pending.length>0&&<section className="miloUpdates"><h3>接下来联系</h3>
@@ -283,32 +291,48 @@ export function DotsPanel({a,project,dots,close,journal,remember}:{a:Actions;pro
         if(step.done&&!actual)return null
         const completed=actual?.status==="done"||!actual&&t.status==="done"
         const when=actual?.date||step.date
+        const options=planOptions(step,t,a.items,plan.steps)
+        const proposed=step.time||step.conflictTime?.time
+        const end=step.endTime||step.conflictTime?.endTime
+        const proposedSlot=proposed&&end?{date:step.date,time:proposed,endTime:end}:undefined
+        const availableSlot=options.conflict?options.alternative:proposedSlot
         return <article key={i} className={"miloStep"+(step.skipped?" skipped":"")}>
-          <time>{Number(when.slice(5,7))} 月 {Number(when.slice(8))} 日<b>{actual?actual.time:step.time}</b></time>
+          <time>{Number(when.slice(5,7))} 月 {Number(when.slice(8))} 日<b>{actual?actual.time:proposed}</b></time>
           <div><div className="bar91"><strong>{actual?.title||step.title}</strong>
           {!completed&&!step.done&&<button className="btn" disabled={saving||!!dots.running} onClick={()=>skip(step)}>{step.skipped?"恢复":"略过"}</button>}</div>
-          {!step.skipped&&!completed&&!actual&&!!step.reason&&<p>{step.reason}</p>}
+          {!step.skipped&&!completed&&!actual&&!!step.reason&&step.reason!==step.title&&step.reason!==t.title&&<p>{step.reason}</p>}
+          {!step.skipped&&!completed&&!actual&&options.deadline&&<p>截止 {options.deadline}{options.late?" · 建议日期晚于截止日":""}</p>}
+          {!step.skipped&&!completed&&!actual&&options.conflict&&<p role="status">
+            {proposed}–{end} 与已有安排重叠。{options.alternative?"备选 "+options.alternative.time+"–"+options.alternative.endTime:"请调整日程或重新规划。"}
+          </p>}
           <div className="bar91"><button title={t.title} className="source91" onClick={()=>{close();a.open(t)}}>{t.title}</button>
-          {step.skipped?null:completed?<span><Check size={14}/> 已完成</span>:step.done?<button className="btn" disabled={!available.some(x=>x.id===step.done)} onClick={()=>{const x=available.find(t=>t.id===step.done);if(x){close();a.open(x)}}}><Check size={15}/>已安排</button>:preferenceChanged||step.rev!==t.rev||step.date<dateKey()?<span>待调整</span>:<>
+          {step.skipped?null:completed?<span><Check size={14}/> 已完成</span>:step.done?<button className="btn" disabled={!available.some(x=>x.id===step.done)} onClick={()=>{const x=available.find(t=>t.id===step.done);if(x){close();a.open(x)}}}><Check size={15}/>{justSaved===step.done?"刚刚已安排":"已安排"}</button>:preferenceChanged||step.rev!==t.rev||step.date<dateKey()?<span>待调整</span>:<>
           {!existing&&<button className="btn" disabled={saving} onClick={()=>void accept(step,false)}>建任务</button>}
-          {step.time&&<button className="btn" disabled={saving} onClick={()=>void accept(step,true)}><CalendarPlus size={15}/>排入日历</button>}
-          {existing&&!step.time&&<button className="btn" onClick={()=>{close();a.open(t)}}>查看任务</button>}
+          {options.earlier&&<button className="btn" disabled={saving} onClick={()=>void accept(step,true,options.earlier)}>
+            提前至 {options.earlier.date} {options.earlier.time}–{options.earlier.endTime}</button>}
+          {availableSlot&&<button className="btn" disabled={saving}
+            onClick={()=>void accept(step,true,availableSlot,options.late?options.deadline:undefined)}>
+            <CalendarPlus size={15}/>{options.late?"确认延后至 "+availableSlot.date+" "+availableSlot.time:options.conflict?"排入备选时段 "+availableSlot.time:"排入日历"}</button>}
+          {existing&&!availableSlot&&<button className="btn" onClick={()=>{close();a.open(t)}}>查看任务</button>}
           </>}</div></div>
         </article>
       })}
     </section>}
     {others.length>0&&<section><div className="bar91"><strong>待跟进 · {others.length}</strong>{others.length>5&&<button onClick={()=>expand(!all)}>{all?"收起":"全部"}</button>}</div>
       {others.slice(0,all?others.length:5).map(r=><div className="follow91" key={r.key}>
-        <button onClick={()=>{close();a.open(r.source)}}><span>{r.label}</span><b>{r.title}</b><time>{r.source.time}</time><ChevronRight size={14}/></button>
+        <button title={r.title} onClick={()=>{close();a.open(r.source)}}><span>{r.label}</span><b>{r.title}</b><time>{r.source.time}</time><ChevronRight size={14}/></button>
         <button aria-label={"明天再看 "+r.title} title="明天再看" onClick={()=>snooze(r.key)}><Clock3 size={15}/></button>
       </div>)}
     </section>}
     {allowed&&<button className="btn miloToday" onClick={()=>ask("今天先忙什么？帮我看看哪些事快到期了，时间有没有冲突。")}><MessageCircle size={15}/>今天先做什么</button>}
-    <details><summary>记忆与自动跟进</summary>
+    <details className="compact12 miloPrefs100"><summary>记忆与自动跟进</summary>
       <label>跨会话理解<input type="checkbox" role="switch" disabled={!read(groupKey(ws,"history"),true)} checked={read(groupKey(ws,"history"),true)&&read(key("recall"),true)} onChange={e=>save(key("recall"),e.target.checked)}/></label>
       <label>自动规划 · {project?.title||"整个工作区"}<input type="checkbox" role="switch" checked={active} disabled={!active&&(!allowed||!profile())} onChange={e=>save(key("auto"),e.target.checked?modelTag():"")}/></label>
       {active&&read(key("plan")+".failed",0)>(plan?.at||0)&&<p>规划未完成 · 待重试</p>}
-      <details className="compact12"><summary>{profile()?.model||"规划范围"} · 每日</summary>标题、进度、时间、上次建议与偏好。更新间隔至少 4 小时。</details>
+      <details className="compact12"><summary>规划范围与频率</summary>
+        {profile()?.model&&<div>模型　{profile()?.model}</div>}
+        标题、进度、时间、上次建议与偏好。更新间隔至少 4 小时。
+      </details>
       <label>主动问候<input type="checkbox" role="switch" checked={dots.proactive} onChange={e=>save(dots.proactiveKey,e.target.checked)}/></label>
       <label>自动跟进静默 · 22:00–08:00<input type="checkbox" role="switch" checked={dots.quiet} onChange={e=>save(dots.quietKey,e.target.checked)}/></label>
       <label>后台提醒<input type="checkbox" role="switch" checked={dots.background} disabled={!primary()||!isTauri()} onChange={e=>save(dots.bgKey,e.target.checked)}/></label>

@@ -3,6 +3,7 @@ import {Side10,Create10,Top10} from "./Shell10"
 import {Studio10,views10} from "./Studio10"
 import {opened10,owner10,personal10} from "./workspace10"
 import {Watch10} from "./Files10"
+import {Delivery} from "./studio/Delivery"
 import { sameEvidence } from "./agent/receipt";
 import { Palette, Bot, History, FilePenLine } from "lucide-react";
 import { Compass } from "lucide-react";
@@ -115,6 +116,8 @@ import { Workbench, menus8 as menus } from "./Workbench";
 import { optionsFor } from "./studio";
 import "./studio8.css";
 function App() {
+  const [fileTask, requestFiles] = useState<Actions["fileTask"]>();
+  const delivery = fileTask && ["register","history"].includes(fileTask.mode);
   const [incoming, deliver] = useState<File>();
   const [lastId, last] = useState(""),
     [seed, prime] = useState<Partial<Item>>(),
@@ -230,6 +233,20 @@ function App() {
   const doc = items.find((x) => x.id === docId);
   const scopeId10=p?.id||(scope8===personal10||projects.some(t=>t.id===scope8&&!t.archived)?scope8:"");
   const workspaceProject=owner10(scopeId10);
+  useEffect(()=>{
+    const openFiles=(event:Event)=>{
+      const data=(event as CustomEvent).detail;
+      if(!data?.mode)return;
+      requestFiles({...data,key:crypto.randomUUID()});
+      if(["register","history"].includes(data.mode))return;
+      if(data.pid)restrictTo(data.pid);
+      mount(true);
+      setDock(true);
+    };
+    window.addEventListener("ros:studio",openFiles);
+    return ()=>window.removeEventListener("ros:studio",openFiles);
+  },[]);
+  useEffect(()=>requestFiles(undefined),[snapshot?.workspaceId]);
   const context10 = ["experiments","meetings"].includes(page)?items.find(x=>x.id===entry):undefined;
   const currentProject =
     labItem?.projectId || doc?.projectId || workspaceProject;
@@ -466,6 +483,8 @@ function App() {
     }
   }
   const a: Actions = {
+    fileTask:delivery?undefined:fileTask,
+    finishFiles:()=>requestFiles(undefined),
     route10:move8,scope10:scopeId10,
     date11:(t)=>{if(t.date){pick(t.date);interval(0);move8("tasks","日历",t.projectId||"");full(false)}},
     screen8:
@@ -582,6 +601,7 @@ function App() {
       if (d) pick(d);
     },
     agent: (q, t, pdf) => {
+      requestFiles(undefined);
       close();
       restrictTo(undefined);
       inquire(q);
@@ -744,6 +764,7 @@ function App() {
     >
       <Side10 a={a} page={at10} entry={entry} pid={scopeId10} settings={settings} avatar={()=>dialog("avatar")} collapsed={narrow10} toggle={()=>expand(!wide)} />
       <Watch10 key={snapshot.workspaceId} a={a}/>
+      {delivery&&fileTask&&<Delivery key={fileTask.key} a={a} task={fileTask} close={()=>requestFiles(undefined)}/>}
       <main className="column">
         <div className="row topbar">
           <div className="dragStrip" />
@@ -813,6 +834,12 @@ function App() {
             {snapshot.warning}
           </button>
         )}
+        <Alarms
+          key={snapshot.workspaceId}
+          ws={snapshot.workspaceId}
+          items={items}
+          open={open}
+        />
         <div className="stage grow">
           <Workbench
             key={snapshot.workspaceId}
@@ -864,12 +891,6 @@ function App() {
           </Workbench>
         </div>
       </main>
-      <Alarms
-        key={snapshot.workspaceId}
-        ws={snapshot.workspaceId}
-        items={items}
-        open={open}
-      />
       {(modal === "search" || modal === "capture") && (
         <Capture
           a={a}

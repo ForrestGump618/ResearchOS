@@ -1,0 +1,470 @@
+.inlineFiles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inlineFiles fieldset {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  border: none;
+  margin: 0;
+}
+.inlineFiles .rsLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.inlineFiles .rsLine > input {
+  flex: 1;
+  min-width: 108px;
+}
+html body .inlineFiles {
+  --hair: color-mix(in srgb, var(--brand7) 15%, transparent);
+  --soft: color-mix(in srgb, var(--brand7) 7%, transparent);
+  font-size: 14px;
+  line-height: 1.55;
+  color: inherit;
+  text-align: left;
+  gap: 10px;
+}
+.inlineFiles :is(fieldset, .rsLine) {
+  min-width: 0;
+}
+.inlineFiles .rsLine {
+  gap: 4px;
+}
+.inlineFiles .rsLine svg,
+.inlineFiles .rsList svg,
+.inlineFiles .fileChoice svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex: none;
+}
+.inlineFiles .spacer {
+  flex: 1;
+}
+.inlineFiles .fileHeading {
+  gap: 7px;
+  font-size: 15px;
+}
+.inlineFiles .fileHeading > svg {
+  color: var(--brand7);
+}
+.inlineFiles .fileStatus:empty {
+  display: none;
+}
+.inlineFiles .fileStatus,
+.inlineFiles small,
+.inlineFiles p {
+  margin: 0;
+  font-size: 13px;
+  color: color-mix(in srgb, currentColor 77%, var(--paper));
+}
+.inlineFiles .fileStatus.fileError {
+  color: #bb453d;
+}
+.inlineFiles .fileMeta {
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 6px;
+}
+html body .inlineFiles .btn:not(.primary),
+html body .inlineFiles :is(.linkAction, .fileChoice, .icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 13px;
+  min-height: 29px;
+  padding: 4px 7px;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+html body .inlineFiles .icon {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  justify-content: center;
+  padding: 0;
+}
+html
+  body
+  .inlineFiles
+  :is(.linkAction, .btn:not(.primary), .fileChoice, .icon):hover {
+  background: var(--soft);
+  color: var(--brand7);
+}
+html body .inlineFiles .highlightLink,
+html body .inlineFiles .highlightLink:hover {
+  color: var(--brand7);
+  font-weight: 550;
+}
+.inlineFiles .rsList {
+  max-height: clamp(172px, 30vh, 342px);
+  overflow: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+.inlineFiles .rsList > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 30px;
+  gap: 2px;
+  align-items: center;
+  border-radius: 6px;
+  min-height: 34px;
+}
+.inlineFiles .rsList > div:is(:hover, :focus-within) {
+  background: var(--soft);
+}
+.inlineFiles .rsList > .rsOn {
+  background: var(--selected7);
+}
+html body .inlineFiles .fileChoice {
+  display: flex;
+  justify-content: start;
+  gap: 9px;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  font-size: 14px;
+  color: inherit;
+}
+html body .inlineFiles .fileChoice > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+html body .inlineFiles .fileChoice:disabled {
+  opacity: 0.5;
+}
+html body .inlineFiles .fileChoice > svg {
+  color: var(--brand7);
+}
+html body .inlineFiles .fileChoice small {
+  font-size: 13px;
+  color: color-mix(in srgb, currentColor 65%, var(--paper));
+}
+html body .inlineFiles .ros-select {
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html body .inlineFiles .ros-select .ros-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  color: inherit;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  font-size: 13px;
+  padding: 4px 5px !important;
+  border-radius: 6px;
+}
+html body .inlineFiles .rsList .ros-trigger {
+  font-size: 13px;
+  color: color-mix(in srgb, currentColor 75%, var(--paper));
+}
+html body .inlineFiles .rsList .ros-trigger svg {
+  visibility: hidden;
+}
+html
+  body
+  .inlineFiles
+  .rsList
+  > div:is(:hover, :focus-within)
+  .ros-trigger
+  svg {
+  visibility: visible;
+}
+html body .inlineFiles .ros-trigger:hover {
+  background: var(--soft) !important;
+  color: var(--brand7);
+}
+html body .inlineFiles label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.inlineFiles summary {
+  cursor: pointer;
+  color: var(--brand7);
+  font-size: 13px;
+  min-height: 27px;
+  padding: 3px 0;
+}
+.inlineFiles .fileSave {
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+html
+  body
+  .inlineFiles
+  :is(input:not([type="checkbox"], [type="file"], .ros-native), textarea) {
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 5px !important;
+  min-height: 32px;
+  background: transparent !important;
+  color: inherit;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 5px !important;
+  outline-offset: -2px;
+}
+html
+  body
+  .inlineFiles
+  :is(
+    input:not([type="checkbox"], [type="file"], .ros-native),
+    textarea
+  ):hover {
+  background: var(--soft) !important;
+}
+html
+  body
+  .inlineFiles
+  :is(button, .linkAction, .ros-trigger, textarea, input):focus-visible,
+html body .inlineFiles label.linkAction:focus-within {
+  outline: 2px solid var(--brand7) !important;
+  outline-offset: -2px;
+}
+.inlineFiles .fileFind {
+  font-size: 13px;
+  padding: 0 5px;
+  gap: 5px;
+}
+.inlineFiles .fileFind > input {
+  flex: 1;
+}
+.inlineFiles .btn:disabled {
+  opacity: 0.5;
+}
+.inlineFiles .rsChange input,
+.inlineFiles textarea {
+  width: 100%;
+}
+.inlineFiles .fileFind > svg {
+  opacity: 0.6;
+}
+.inlineFiles .filePreview {
+  padding: 7px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+html body .inlineFiles textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+html body .inlineFiles textarea.rsCode {
+  min-height: 200px;
+  font:
+    13px/1.55 Consolas,
+    monospace;
+  background: var(--soft) !important;
+}
+.inlineFiles pre {
+  margin: 6px 0;
+  white-space: pre-wrap;
+  user-select: text;
+  max-height: 260px;
+  overflow: auto;
+  font:
+    13px/1.6 Consolas,
+    monospace;
+  background: var(--soft);
+  padding: 8px;
+  border-radius: 7px;
+}
+.inlineFiles .rsAdded {
+  background: #32b58330;
+}
+.inlineFiles .rsRemoved {
+  background: #e0606630;
+  text-decoration: line-through;
+}
+.inlineFiles .rsChange > * {
+  margin-block: 4px;
+}
+.inlineFiles .rsChange {
+  border-bottom: 1px solid var(--hair);
+  padding-block: 5px;
+}
+.modal.projectDelivery {
+  width: min(510px, 90vw);
+  height: auto;
+  max-height: 84vh;
+  padding: 21px 23px;
+  gap: 15px;
+}
+.modal.projectDelivery .inlineFiles {
+  overflow: auto;
+  min-height: 0;
+  padding: 2px 5px;
+}
+.modal.projectDelivery .inlineFiles > * {
+  flex-shrink: 0;
+}
+html body .projectDelivery .inlineFiles input.deliveryTitle {
+  font-weight: 600;
+  font-size: 19px;
+}
+.deliveryDetails {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  row-gap: 6px;
+  font-size: 14px;
+}
+.deliveryDetails > span {
+  font-size: 13px;
+  color: color-mix(in srgb, currentColor 74%, var(--paper));
+}
+.deliveryDetails .ros-select {
+  justify-self: start;
+}
+.deliveryDetails .originChoices {
+  gap: 4px;
+}
+.inlineFiles .inputVersions {
+  max-height: 170px;
+  overflow: auto;
+}
+.inlineFiles .inputVersions .fileChoice > small {
+  margin-left: auto;
+}
+.deliveryFooter {
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+.deliveryFooter label {
+  position: relative;
+}
+.deliveryFooter input[type="file"] {
+  position: absolute;
+  inset: 0;
+  max-width: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  html body .shell.os8.v10.showDock8:not(.fullAI8) {
+    grid-template-columns: 48px minmax(0, 1fr) !important;
+  }
+  html
+    body
+    .shell.os8.v10.showDock8:not(.fullAI8)
+    > .agentContainer:not([hidden]) {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(480px, 88vw);
+    z-index: 70;
+    background: var(--paper);
+    box-shadow: -10px 0 26px #192f5020;
+  }
+}
+
+/* A role reads as metadata. Only the row gets a hover or selection fill. */
+html
+  body
+  .shell.os8.v10
+  .desk
+  .fileTool
+  .rsList
+  > div
+  > button:is(.fileChoice, .purposeText, .previewFile) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html body .shell.os8.v10 .desk .fileTool .rsList .purposeText {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 2px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--brand7) 72%, #909ba7);
+  font-size: 13px;
+  font-weight: 400;
+}
+html body .shell.os8.v10 .desk .fileTool .rsList .purposeText:hover {
+  color: var(--brand7);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fileTool .rsList .previewFile {
+  opacity: 0;
+}
+.fileTool .rsList > div:is(:focus-within, :hover) .previewFile,
+.fileTool .rsList .previewFile[aria-expanded="true"] {
+  opacity: 0.75;
+}
+@media (hover: none) {
+  .fileTool .rsList .previewFile {
+    opacity: 0.75;
+  }
+}
+html body .shell.os8.v10 .desk .fileTool .rsList > div {
+  min-height: 36px;
+}
+html body .shell.os8.v10 .desk .fileTool .rsList {
+  max-height: clamp(185px, 33vh, 360px);
+}
+html body .shell.os8.v10 .desk .fileTool .rsList > div:hover:not(.rsOn) {
+  background: color-mix(in srgb, var(--brand7) 5%, transparent);
+}
+.purposeMenu button {
+  min-width: 140px;
+  justify-content: space-between;
+}
+html
+  body
+  .shell.os8.v10
+  .projectDelivery
+  .deliveryDetails
+  :is(.ros-trigger, .ros-select, input:not([type="checkbox"])) {
+  background: transparent !important;
+}
+html
+  body
+  .shell.os8.v10
+  .projectDelivery
+  .deliveryDetails
+  input:not([type="checkbox"]):focus {
+  outline: 0 !important;
+  box-shadow: inset 0 -1px var(--brand7) !important;
+  border-radius: 0 !important;
+}
+
+.inlineFiles .fileReply {
+  white-space: pre-wrap;
+  user-select: text;
+  line-height: 1.72;
+}

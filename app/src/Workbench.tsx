@@ -46,7 +46,8 @@ import {
   useMethod,
 } from "./studio";
 import { ResourceTable } from "./ResourceTable";
-import { asset } from "./results";
+import { asset, runFacts, isResearchResult, openResearchResult } from "./results";
+import { links, pickSource, reviewSource } from "./evidence/record";
 export const menus8 = [
   ["today", "今日", Sun],
   ["projects", "项目", Folder],
@@ -435,9 +436,8 @@ export function Workbench({
           : tab === "文件"
             ? x.kind === "sourcefile"
             : tab === "分析结果"
-              ? x.kind === "run" || !!x.querySnapshot
-              : ["analysis", "dataset", "run"].includes(x.kind) ||
-                !!x.querySnapshot;
+              ? isResearchResult(x)
+              : ["analysis", "dataset"].includes(x.kind) || isResearchResult(x);
       if (area === "papers")
         return tab === "阅读笔记"
           ? x.kind === "note" &&
@@ -519,7 +519,7 @@ export function Workbench({
             {x.status === "done" ? <Check /> : <Circle />}
           </IconBtn>
         )}
-        <button className="line8" onClick={() => a.open(x)}>
+        <button className="line8" onClick={() => openResearchResult(x, a.open)}>
           {pic ? (
             <Thumb8 f={pic} />
           ) : x.kind === "project" ? (
@@ -580,6 +580,13 @@ export function Workbench({
       compare={second ? undefined : () => pair("pick")}
     />
   );
+  const resultPage = data && tab === "分析结果";
+  const newAnalysis = () => {
+    const project = projects.find((v) => v.id === pid);
+    if (a.agent) a.agent("请先列出可用于本次分析的数据版本，确认研究问题、分析单位和纳排规则，再按选定版本执行并回传可追溯结果。", project);
+    else a.create("analysis", { projectId: pid });
+  };
+  const registerResult = () => window.dispatchEvent(new CustomEvent("ros:studio", { detail: { mode: "register", pid } }));
   const head = (
     <div className="bar8 head8">
       {area==="papers"&&["全部文献","未读","在读","已读"].includes(tab)?
@@ -590,7 +597,7 @@ export function Workbench({
       <label className="find8">
         <Search />
         <input
-          placeholder={"筛选"+(tab==="所有项目"?"项目":labels[kind])}
+          placeholder={resultPage ? "筛选运行" : "筛选"+(tab==="所有项目"?"项目":labels[kind])}
           value={query}
           onChange={(e) => filter(e.target.value)}
         />
@@ -600,15 +607,18 @@ export function Workbench({
           {grid ? <LayoutList /> : <LayoutGrid />}
         </IconBtn>
       )}
-      {data && (
+      {data && !resultPage && (
         <IconBtn title="新建分析" onClick={() => a.create("analysis")}>
           <Rows3 />
         </IconBtn>
       )}
-      <button className="btn primary localAdd92" onClick={create} title={"新建"+(tab==="模板"?"模板":labels[kind])}>
+      {resultPage ? <>
+        <button className="btn" onClick={registerResult}>接收外部结果</button>
+        <button className="btn primary" onClick={newAnalysis}><Plus />委托新分析</button>
+      </> : <button className="btn primary localAdd92" onClick={create} title={"新建"+(tab==="模板"?"模板":labels[kind])}>
         <Plus />
         <span>{tab === "模板" ? "模板" : labels[kind]}</span>
-      </button>
+      </button>}
     </div>
   );
   const groups8 = rec ? (
@@ -834,7 +844,12 @@ export function Workbench({
                     />
                   </form>
                 )}
-                {tab === "任务看板" ? (
+                {resultPage && !list.length ? (
+                  <div className="scroll8 content8">
+                    {query ? <button className="blank8" onClick={() => filter("")}>没有匹配运行，清除筛选</button> :
+                      <button className="blank8" onClick={() => choose("数据与分析")}><Database />选择已有数据</button>}
+                  </div>
+                ) : tab === "任务看板" ? (
                   board
                 ) : data && !grid ? (
                   <div className="library data8 stack8">
@@ -929,13 +944,18 @@ export function Workbench({
               </button>
             ))}
           <h4>证据</h4>
-          {live
-            .filter((t) => doc.evidence?.some((v: any) => v.id === t.id))
-            .map((t) => (
-              <button key={t.id} onClick={() => a.open(t)}>
-                {t.title}
-              </button>
-            ))}
+          {links(doc).map((link) => {
+            const t = pickSource(doc, link, live);
+            const pinned = t?.rev === link.rev;
+            const warnings = reviewSource(doc, link, live);
+            return <button key={link.key} disabled={!t || !pinned} onClick={() => t && openResearchResult(t, a.open)}>
+              <span style={{ overflowWrap: "anywhere" }}>
+                {link.title} · v{link.rev}
+                {t && pinned && runFacts(t) && <small style={{display:"block"}}>{runFacts(t)}</small>}
+                {!!warnings.length && <small className="ev-warn" style={{display:"block"}}>{warnings.join(" · ")}</small>}
+              </span>
+            </button>;
+          })}
           <button
             onClick={() =>
               a.agent?.(

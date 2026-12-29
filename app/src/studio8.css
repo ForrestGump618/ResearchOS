@@ -238,7 +238,7 @@ body .shell.os8 .rail .navGlass button {
   margin: 0 0 12px;
   width: 100%;
 }
-:is(.work8, .dockAI8, .menu8) svg:not(.lucide-orbit) {
+:is(.work8, .dockAI8, .menu8) svg.lucide:not(.lucide-orbit) {
   height: 17px;
   width: 17px;
   flex-shrink: 0;

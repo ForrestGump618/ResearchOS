@@ -3,13 +3,13 @@ import { Check, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { Item, refOf, makeItem } from "../model";
 import { storeFile } from "../bridge";
 import { Select } from "../Select";
-import { Sheet, readSheet } from "./engine";
+import { Sheet, readSheet, numeric } from "./engine";
 import { toast } from "sonner";
 export function compute8(a: string, b: string, op: string) {
   if (!a.trim() || !b.trim()) return "";
-  const x = Number(a),
-    y = Number(b);
-  if (!Number.isFinite(x) || !Number.isFinite(y) || (op === "÷" && !y))
+  const x = numeric(a).value,
+    y = numeric(b).value;
+  if (x === null || y === null || (op === "÷" && !y))
     return "";
   const value =
     op === "+"
@@ -22,6 +22,22 @@ export function compute8(a: string, b: string, op: string) {
             ? x / y
             : (x + y) / 2;
   return Number.isFinite(value) ? String(value) : "";
+}
+export type Formula = { column: number; left: number; right: number; op: string };
+
+// Formulas can only reference earlier columns, so one forward pass covers chains.
+export function recalculate(row: string[], formulas: Formula[]) {
+  const values = row.slice();
+  for (const { column, left, right, op } of formulas)
+    values[column] = compute8(values[left], values[right], op);
+  return values;
+}
+export function editsFor(sheet: Sheet, rows: string[][]) {
+  return sheet.rows.flatMap((source, i) => source.cells.flatMap((before, j) =>
+    rows[i + 1][j] === before ? [] : [
+      { line: source.line, column: j + 1, before, after: rows[i + 1][j] },
+    ],
+  ));
 }
 export function csv8(data: string[][]) {
   return data
@@ -52,36 +68,40 @@ export function Derived8({
     [right, b] = useState(Math.min(1, sheet.headers.length - 1)),
     [op, operator] = useState("−"),
     [name, field] = useState(""),
-    [log, track] = useState<string[]>([]),
+    [formulas, track] = useState<Formula[]>([]),
+    [reason, setReason] = useState(""),
     [busy, lock] = useState(false),
     [calc, toggle] = useState(false);
   const [dirty, mark] = useState(false),
     [warn, confirm] = useState(false);
+  const changes = editsFor(sheet, rows);
+  const log = formulas.map(({ column, left, right, op }) =>
+    rows[0][column] + " = " + rows[0][left] + " " + op + " " + rows[0][right] +
+    " · 空值 " + rows.slice(1).filter((r) => !r[column]).length);
   function edit(i: number, j: number, value: string) {
+    if (busy || j >= sheet.headers.length) return;
     set((old) => {
       const next = old.slice();
       next[i] = [...old[i]];
       next[i][j] = value;
+      next[i] = recalculate(next[i], formulas);
       return next;
     });
     mark(true);
   }
   function add() {
     const title = name.trim();
-    if (!title || rows[0].includes(title)) {
+    if (!title || rows[0].some((v) => v.trim() === title)) {
       toast.error("请填写不重复的列名");
       return;
     }
-    const expression =
-      title + " = " + rows[0][left] + " " + op + " " + rows[0][right];
     const next = rows.map((r, i) => [
       ...r,
       i ? compute8(r[left], r[right], op) : title,
     ]);
-    const missing = next.slice(1).filter((r) => !r.at(-1)).length;
     set(next);
     mark(true);
-    track([...log, expression + " · 空值 " + missing]);
+    track([...formulas, { column: rows[0].length, left, right, op }]);
     field("");
     toggle(false);
   }
@@ -89,6 +109,12 @@ export function Derived8({
     if (busy) return;
     lock(true);
     try {
+      if (changes.length && !reason.trim()) throw Error("请填写修改依据");
+      for (const row of rows.slice(1)) {
+        const expected = recalculate(row, formulas);
+        if (formulas.some((f) => row[f.column] !== expected[f.column]))
+          throw Error("计算列与公式不符，请重新生成");
+      }
       const file = new File([csv8(rows)], "derived.csv", { type: "text/csv" });
       const parsed = readSheet(
         new Uint8Array(await file.arrayBuffer()),
@@ -105,7 +131,8 @@ export function Derived8({
         files: [await storeFile(file)],
         origin: refOf(source),
         sourceHash8: hash,
-        body: log.join("\n"),
+        body: [...log, ...(changes.length ? ["手动修改 " + changes.length + " 处 · " + reason.trim()] : [])].join("\n"),
+        derivation: { formulas, changes, reason: reason.trim() },
         restricted: source.restricted,
       };
       await save([next], "已另存派生表");
@@ -134,13 +161,13 @@ export function Derived8({
       <div className="bar8">
         <strong>编辑副本</strong>
         <span className="spacer" />
-        <button onClick={() => toggle(!calc)}>
+        <button disabled={busy} onClick={() => toggle(!calc)}>
           <Plus />
           计算列
         </button>
         <button
           className="btn primary"
-          disabled={!dirty || busy}
+          disabled={!dirty || busy || (!!changes.length && !reason.trim())}
           onClick={() => void commit()}
         >
           另存数据集
@@ -153,6 +180,13 @@ export function Derived8({
           <X />
         </button>
       </div>
+      {!!changes.length && <label className="bar8">修改 {changes.length} 处
+        <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="填写本次修改依据" required maxLength={200} disabled={busy} />
+      </label>}
+      {!!formulas.length && <details>
+        <summary>计算列只读 · 自动更新</summary>
+        <div>原值变化时自动重算。非数值或除数为零时留空。</div>
+      </details>}
       {warn && (
         <div className="bar8">
           放弃本次编辑？<button onClick={() => confirm(false)}>继续编辑</button>
@@ -177,7 +211,7 @@ export function Derived8({
             ))}
           </Select>
           {choice(right, b, "右列")}
-          <button onClick={add}>
+          <button disabled={busy} onClick={add}>
             <Check />
             生成
           </button>
@@ -207,6 +241,7 @@ export function Derived8({
                         "行"
                       }
                       value={c}
+                      readOnly={j >= sheet.headers.length || busy}
                       onChange={(e) =>
                         edit(page * 40 + i + 1, j, e.target.value)
                       }

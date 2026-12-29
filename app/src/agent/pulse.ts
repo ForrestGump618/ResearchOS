@@ -43,6 +43,7 @@ export type Memo = {
   at?: number;
   pinned?: boolean;
   read?: boolean;
+  missingAcknowledged?: boolean;
   include?: boolean;
 };
 export const key6 = (ws: string | undefined, key: string) =>
@@ -66,14 +67,26 @@ export function remember(ws: string | undefined, row: Omit<Memo, "id">) {
   if (old.length >= 1000) throw Error("已保存 1000 条，请先整理旧记忆");
   store6(key, [{ ...row, at:Date.now(), id: crypto.randomUUID() }, ...old]);
 }
-export function pendingMemo(m: Memo, items: Item[], today = dateKey()) {
-  const t = items.find(
-    (t) => t.id === m.target && !t.deleted && !t.archived && (t.projectId === m.project || t.id === m.project || !m.project),
-  );
-  return Boolean(
-    (m.target && (!t || t.rev !== m.rev)) ||
-    (!m.read && m.day && (m.day < today || (m.day === today && (!m.time || Date.parse(m.day+"T"+m.time)<=Date.now())))),
-  );
+export const defaultMemoTime = "09:00";
+export const memoTime = (m: Memo) => m.time || defaultMemoTime;
+export const memoAt = (m: Memo) => m.day ? Date.parse(m.day + "T" + memoTime(m)) : NaN;
+export function memoTarget(m: Memo, items: Item[]) {
+  return m.target ? items.find(t => t.id === m.target && !t.deleted && !t.archived &&
+    !t.inactive && (!m.project || t.projectId === m.project || t.id === m.project)) : undefined;
+}
+export function acknowledgeMemo(m: Memo, items: Item[]): Partial<Memo> {
+  const target = memoTarget(m, items);
+  if (!m.target) return { read: true };
+  return target
+    ? { read: true, rev: target.rev, missingAcknowledged: false }
+    : { read: true, missingAcknowledged: true };
+}
+export function pendingMemo(m: Memo, items: Item[], today = dateKey(), now = Date.now()) {
+  if (m.target) {
+    const target = memoTarget(m, items);
+    return target ? !!m.missingAcknowledged || target.rev !== m.rev : !m.missingAcknowledged;
+  }
+  return !!(!m.read && m.day && (m.day < today || (m.day === today && memoAt(m) <= now)));
 }
 export function identity(x: Partial<Hit>) {
   const doi = x.doi
@@ -92,6 +105,23 @@ export function sameHit(a: Partial<Hit>, b: Partial<Hit>) {
   return (
     !!a.title && identity({ title: a.title }) === identity({ title: b.title })
   );
+}
+// Retain every stable identifier. A title is a fallback only when both are absent.
+function aliases(hit: Hit) {
+  const keys = [];
+  if (hit.doi) keys.push(identity({ doi: hit.doi }));
+  if (hit.pmid) keys.push(identity({ pmid: hit.pmid }));
+  return keys.length ? keys : [identity(hit)];
+}
+function ignored(hit: Hit, hidden: Set<string>) {
+  return aliases(hit).some(key => hidden.has(key)) || hidden.has(identity({title: hit.title}));
+}
+export function ignoreHit(w: Watch, hit: Hit) {
+  const hidden = new Set(w.hidden);
+  for (const k of aliases(hit)) hidden.add(k);
+  const hits = w.hits.filter(t => !ignored(t, hidden));
+  const unreadIds = unreadHits(w).filter(t => !ignored(t, hidden)).map(identity);
+  return { hidden: [...hidden].slice(-1000), hits, unreadIds, unseen: unreadIds.length };
 }
 export function mergeHits(old: Hit[], next: Hit[]) {
   const merged: Hit[] = [];
@@ -159,6 +189,7 @@ export async function scan(w: Watch, p?: Item, request: typeof call = call) {
       return { provider, result };
     }),
   );
+  const hidden = new Set(w.hidden);
   outcomes.forEach((o, i) => {
     const name = w.feeds[i];
     if (o.status === "rejected") {
@@ -176,7 +207,7 @@ export async function scan(w: Watch, p?: Item, request: typeof call = call) {
     const rows: Hit[] = result.rows || [];
     const news = rows.filter(
       (t) =>
-        !w.hits.some((s) => sameHit(t, s)) && !w.hidden.includes(identity(t)),
+        !w.hits.some((s) => sameHit(t, s)) && !ignored(t, hidden),
     );
     statuses.push(name + " · " + rows.length + " 条，新增 " + news.length);
     fresh.push(...rows.map((t) => ({ ...t, via: [name] })));
@@ -195,10 +226,16 @@ export function unreadHits(w:Watch){
   return w.unreadIds?w.hits.filter(t=>keys.has(identity(t))):w.hits.slice(0,w.unseen||0)
 }
 export function mergeWatch(w:Watch,fresh:Hit[]){
-  const hits=mergeHits(w.hits,fresh).filter(t=>!w.hidden.includes(identity(t)))
+  const hidden = new Set(w.hidden)
+  // A later provider may supply only the DOI learned on this refresh.
+  for (const hit of fresh) if (ignored(hit, hidden)) {
+    for (const key of aliases(hit)) hidden.add(key)
+  }
+  const keep = (t:Hit) => !ignored(t,hidden)
+  const hits=mergeHits(w.hits.filter(keep),fresh.filter(keep))
   const previous=unreadHits(w)
   const unreadIds=hits.filter(t=>!w.hits.some(h=>sameHit(t,h))||previous.some(h=>sameHit(t,h))).map(identity)
-  return {hits,unreadIds,unseen:unreadIds.length}
+  return {hits,unreadIds,unseen:unreadIds.length,hidden:[...hidden].slice(-1000)}
 }
 export function unreadStamp(w:Watch){
   return unreadHits(w).map(identity).sort().join("|")
@@ -236,11 +273,15 @@ export function withoutLegacy(w:Watch):Watch{
  const feeds=w.feeds.filter(t=>t!=="AI4S")
  return {...w,feeds,version:undefined,daily:!!feeds.length&&w.daily,state:w.state?.filter((_,i)=>w.feeds[i]!=="AI4S")}
 }
-export function brief(items:Item[],pid?:string,today=dateKey()){
+export function brief(items:Item[],pid?:string,today=dateKey(),now=Date.now()){
  const hidden=new Set(items.filter(t=>t.archived||t.deleted).map(t=>t.id))
  const ready=items.filter(x=>!x.archived&&!x.deleted&&!x.inactive&&(!pid||x.projectId===pid)&&!hidden.has(x.projectId||""))
- const due=ready.filter(x=>x.kind==="task"&&x.status!=="done"&&((x.dueOn||x.through||x.date||"z")<=today||x.follow&&nextContact(x,Date.parse(today+"T12:00"))<=(today===dateKey()?Date.now():Date.parse(today+"T23:59:59"))))
+  const tasks=ready.filter(x=>x.kind==="task"&&x.status!=="done")
+  const cutoff = dateKey(new Date(now))===today ? now : Date.parse(today+"T23:59:59")
+  const contacts=tasks.filter(x=>x.follow&&(!x.cadence10||x.status==="waiting")&&nextContact(x,cutoff)<=cutoff)
+  const contactIds=new Set(contacts.map(x=>x.id))
+  const due=tasks.filter(x=>(x.dueOn||x.through||x.date||"z")<=today||contactIds.has(x.id))
  const agenda=ready.filter(x=>x.kind==="event"&&x.date===today&&x.status!=="done").sort((a,b)=>(a.time||"").localeCompare(b.time||""))
  const papers=ready.filter(x=>x.kind==="reference"&&x.screening==="待定")
- return {due,agenda,papers}
+  return {due,contacts,agenda,papers}
 }

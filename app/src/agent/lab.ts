@@ -5,6 +5,7 @@ import {call as desktop} from "../bridge";
 import { Item, makeItem, refOf, frozen } from "../model";
 import {
   emptyPlan,
+  inheritLab,
   readSheet,
   validate,
   review,
@@ -190,8 +191,13 @@ export async function labAction(
     (v.test && !["比较", "仅描述"].includes(v.test))
   )
     throw Error("请核对设计和统计方法");
+  const base = x.lab?.source?.hash === source.hash && x.lab.plan ? inheritLab(x.lab) : undefined;
   const plan: Plan = {
     ...emptyPlan,
+    excluded: base?.plan.excluded || {},
+    restored: base?.plan.restored,
+    missingIdCodes: base?.plan.id === column(v.unitColumn) ? base.plan.missingIdCodes : undefined,
+    trimGroups: base?.plan.group === column(v.groupColumn) ? base.plan.trimGroups : undefined,
     value: column(v.valueColumn),
     id: column(v.unitColumn),
     group: column(v.groupColumn),referenceGroup:v.referenceGroup,
@@ -211,7 +217,9 @@ export async function labAction(
         origin: refOf(x),
         restricted: restricted(x, all),
         files: [source],
-        lab: { source, plan, layer: "来源待核对", expected: "" },
+        lab: { source, plan, layer: base?.layer || "来源待核对",
+          expected: plan.id === base?.plan.id ? base.expected : "",
+          dataset: { id: x.id, rev: x.rev, title: x.title } },
         body:
           "来源 " +
           source.name +

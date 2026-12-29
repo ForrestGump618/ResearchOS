@@ -1,6 +1,6 @@
 # macOS Universal 2 构建
 
-将本目录与 app 并列放在同一个源码目录内。版本 0.7.1，目标为 Apple Silicon 和 Intel，二进制最低系统版本为 macOS 12.0。前端按 Safari 16 构建，建议在更新过系统 WebKit 的 Mac 上使用。
+将本目录与 app 并列放在同一个源码目录内。应用版本和 ZIP 文件名取自 `app/src-tauri/tauri.conf.json`。目标为 Apple Silicon 和 Intel，二进制最低系统版本为 macOS 12.0。前端按 Safari 16 构建，建议在更新过系统 WebKit 的 Mac 上使用。
 
 ## 在 Mac 上构建和验收
 

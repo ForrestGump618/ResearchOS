@@ -1,8 +1,9 @@
 import {dateKey,shift} from "../model"
 // A user can explicitly limit a request even when the composer contains other references.
 export function isReadRequest(prompt: string) {
-  return /^\s*(?:只读|仅查询|仅查看|仅回答|仅分析|只给建议|仅给建议|read[- ]only\b)/i.test(prompt)
-    || /(?:不要|无需|禁止|别|勿)(?:直接|实际|做任何)?(?:修改|写入|更改|保存|新增记录|创建记录|执行操作)/.test(prompt)
+  return /(?:^|[。！？，,、；;\n])\s*(?:请|这次|本轮)?\s*(?:只读|仅查询|仅查看|仅回答|只回答|仅分析|只给建议|仅给建议|read[- ]only\b)/i.test(prompt)
+    || /(?:不要|无需|禁止|别|勿|不用)(?:再|直接|实际|做任何)?(?:修改|写入|更改|保存|新增记录|创建记录|执行操作|提交|落盘)/.test(prompt)
+    || /(?:撤销|撤回|取消|放弃)(?:本轮|本次|这次|刚才|之前|所有|全部)?(?:的)?(?:修改|更改|写入|保存|操作|变更|暂存)|\b(?:do not|don't)\s+(?:save|write|modify)\b/i.test(prompt)
 }
 
 export function requestedService(name: string, prompt: string) {
@@ -16,8 +17,8 @@ export function requestedService(name: string, prompt: string) {
   if (name === "reminder_set") {
     if (!/提醒|remind me|reminder_set/i.test(prompt)) return false
     if (/提醒.{0,6}(保留|照旧|不用动|别动|不变)|保留.{0,10}提醒/.test(prompt) && !/记住|记下|新建|添加|再提醒|设置/.test(prompt)) return false
-    return !/(?:别|不要|勿|不用|无需)(?:再)?(?:记住|记下|记忆|提醒|保存偏好)/.test(prompt)
-      && /(?:请|帮我|替我|要|给我|^|[，。；、\s])(?:提醒我|提醒一下|记得提醒|提醒)|(?:创建|添加|设置|设个|加个|新建|给我|今天|明天|点|时|每天).{0,10}提醒|reminder_set|\bremind me\b/i.test(prompt)
+    return !/(?:别|不要|勿|不用|无需|禁止|取消)(?:再|另行|设置|添加|给我|帮我)*提醒/.test(prompt)
+      && /(?:请|帮我|替我|要|给我|^|[，,。；;、\s]|并且|并|同时|另外|以及|顺便|然后)(?:再)?(?:提醒我|提醒一下|记得提醒|提醒)|(?:创建|添加|设置|设个|加个|新建|给我|今天|明天|点|时|每天).{0,10}提醒|reminder_set|\bremind me\b/i.test(prompt)
   }
   if (name === "watch_publications") {
     return !/(?:别|不要|不用|停止|取消)(?:再)?(?:订阅|追踪|跟踪|关注)/.test(prompt)

@@ -35,6 +35,11 @@ import {
   MAX_BYTES,
   colTitle,
   emptyPlan,
+  groupLabel,
+  groupValue,
+  inheritLab,
+  missingIDs,
+  suggestedMissingIDs,
   exportSummary,
   readSheet,
   review,
@@ -147,6 +152,16 @@ function PlanControls({
   plan: Plan;
   setPlan: (p: Plan) => void;
 }) {
+  const groups = [...new Set(sheet.rows.map((r) => groupValue(r.cells[plan.group] || "", plan))
+    .filter((s) => s.trim()))].sort();
+  const spaces = sheet.rows.filter((r) => {
+    const raw = r.cells[plan.group];
+    return raw && raw.trim() && raw !== raw.trim();
+  });
+  const codes = missingIDs(plan);
+  const [editingCodes, editCodes] = useState(false);
+  const suspect = sheet.rows.filter((r) => codes.has(r.cells[plan.id]?.trim().toUpperCase()));
+  const affected = (rs: Sheet["rows"]) => rs.slice(0, 12).map((r) => r.line).join("、") + (rs.length > 12 ? "…" : "");
   return (
     <section className="dl-block">
       <div className="dl-settings">
@@ -154,9 +169,12 @@ function PlanControls({
           <label key={k}>
             {label}
             <Select
+              aria-label={label}
               value={plan[k]}
               onChange={(e) =>
-                setPlan({ ...plan, [k]: Number(e.target.value), ...(k==="group"?{referenceGroup:""}:{}) })
+                setPlan({ ...plan, [k]: Number(e.target.value),
+                  ...(k === "group" ? { referenceGroup: "", trimGroups: false } : {}),
+                  ...(k === "id" ? { missingIdCodes: undefined } : {}) })
               }
             >
               <option value={-1}>
@@ -188,6 +206,7 @@ function PlanControls({
         <label>
           关系
           <Select
+            aria-label="关系"
             value={plan.design}
             onChange={(e) =>
               setPlan({ ...plan, design: e.target.value as Plan["design"] })
@@ -201,9 +220,34 @@ function PlanControls({
           </Select>
         </label>
       </div>
-      {plan.test && plan.group>=0 && <label className="row">参照组
+      {spaces.length > 0 && <div className="dl-hint">
+        <label className="testOpt">
+          <input type="checkbox" checked={!!plan.trimGroups}
+            onChange={(e) => setPlan({ ...plan, trimGroups: e.target.checked, referenceGroup: "" })} />
+          去除组名首尾空白并合并同名组，保留原表
+        </label>
+        {spaces.length} 行含首尾空白（␣），原行 {affected(spaces)}。
+        {[...new Set(spaces.map((r) => r.cells[plan.group]))].slice(0, 6)
+          .map((g) => groupLabel(g) + " → " + groupLabel(groupValue(g, plan))).join("、")}
+      </div>}
+      {plan.id >= 0 && <details className="dl-id-codes"
+        open={editingCodes || (!!suspect.length && plan.missingIdCodes === undefined)}
+        onToggle={(e) => editCodes(e.currentTarget.open)}>
+        <summary>单位 ID 缺失编码 · {suspect.length} 行{plan.missingIdCodes === undefined && !!suspect.length ? "待确认" : ""}</summary>
+        {!!suspect.length && <p>涉及 {new Set(suspect.map((r) => r.cells[plan.id])).size} 个编码，原行 {affected(suspect)}。</p>}
+        <label>排除以下编码（逗号分隔，不区分大小写，空白始终排除）
+          <input aria-label="单位 ID 缺失编码" maxLength={300}
+            value={plan.missingIdCodes ?? suggestedMissingIDs}
+            onChange={(e) => setPlan({ ...plan, missingIdCodes: e.target.value })} />
+        </label>
+        <div className="dl-flex">
+          <button type="button" className="btn" onClick={() => setPlan({ ...plan, missingIdCodes: suggestedMissingIDs })}>使用建议缺失编码</button>
+          <button type="button" className="btn" onClick={() => setPlan({ ...plan, missingIdCodes: "" })}>仅空白为缺失</button>
+        </div>
+      </details>}
+      {plan.test && plan.group>=0 && <label className="dl-reference">参照组
       <Select aria-label="参照组" value={plan.referenceGroup||""} onChange={e=>setPlan({...plan,referenceGroup:e.target.value})}><option value="">按组名排序，首组为参照</option>
-      {[...new Set(sheet.rows.map(t=>t.cells[plan.group]?.trim()).filter(Boolean))].sort().map(g=><option value={g} key={g}>{g}</option>)}</Select>
+      {groups.map(g=><option value={g} key={g}>{groupLabel(g)}</option>)}</Select>
       </label>}
     <label className="testOpt">
         <input
@@ -211,10 +255,8 @@ function PlanControls({
           checked={!!plan.test}
           onChange={(e) => setPlan({ ...plan, test: e.target.checked })}
         />
-        两组均值比较 · 95% 置信区间{" "}
-        <small>
-          差值 = 比较组 − 参照组
-        </small>
+        两组均值比较 · 95% 置信区间
+        {plan.test && plan.group >= 0 && <small>比较组 − 参照组</small>}
       </label>
     </section>
   );
@@ -402,9 +444,7 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
       const lab: Lab | undefined = other?.lab;
       setDraft({
         source: local ? { name: file.name, size: file.size, hash: "" } : file,
-        expected: "",
-        layer: lab?.layer || layers[0],
-        plan: lab ? { ...lab.plan, excluded: {} } : emptyPlan,
+        ...(lab ? inheritLab(lab) : { expected: "", layer: layers[0], plan: emptyPlan }),
         dataset: other
           ? { id: other.id, title: other.title, rev: other.rev }
           : undefined,
@@ -508,6 +548,8 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
         ? "本机复算"
         : revised
           ? "事后调整"
+          : summary.comparison && "result" in summary.comparison
+            ? "组间比较"
           : runs.length
             ? "再次描述"
             : "描述统计";
@@ -667,7 +709,7 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
             </button>
           </>
         )}
-        {run && run.engine === ENGINE && (
+        {run && [ENGINE, "descriptive-1.0"].includes(run.engine) && (
           <button
             type="button"
             className="btn primary"
@@ -675,13 +717,16 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
             onClick={() => submit(true)}
           >
             <RotateCcw size={15} />
-            本机复算
+            {run.engine === ENGINE ? "本机复算" : "按新规则复算"}
           </button>
         )}
       </div>
       {run && !owner && <button className="btn" onClick={recover}>源数据集或分析已回收 · 查看回收站</button>}
       {run && project?.archived && <div className="dl-hint">所属课题已归档</div>}
-      {run && <details className="dl-hint"><summary>{resultLabel(item)} · {item.id.slice(0,8)}</summary>{why(item)}</details>}
+      {run && run.engine !== ENGINE && <div className="dl-hint">
+        历史结果 · 配对、批次和缺失编码规则已更新，复算将另存。
+      </div>}
+      {run && !header?.hash && <details className="dl-hint"><summary>{resultLabel(item)} · 运行信息</summary>{why(item)} · {item.id} · {run.engine}</details>}
       {busy && (
         <div role="status" className="dl-hint">
           正在核对本地文件…
@@ -693,7 +738,7 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
           {error}
           <button
             type="button"
-            className="dl-icon"
+            className="icon dl-icon"
             aria-label="收起错误"
             onClick={() => setError("")}
           >
@@ -745,7 +790,8 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
                   <Database size={16} />
                   {display(d)}
                   <span className="dl-faint">
-                    v{d.rev} · {d.lab.source.name}
+                    v{d.rev} · {d.lab.source.name} · 沿用排除 {Object.keys(d.lab.plan.excluded || {}).length} 行
+                    {d.lab.expected && " · 含预期名单"}
                   </span>
                   <span className="dl-space" />
                   <ArrowUpRight size={16} />
@@ -788,7 +834,7 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
             <span className="dl-space" />
             {run ? (
               <span>
-                {draft.layer} · {run.engine}
+                {draft.layer} · {resultLabel(item)}
               </span>
             ) : (
               <Select
@@ -822,19 +868,31 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
               </div>
               {run && (
                 <>
+                  <div>{why(item)}</div>
                   <div>
                     运行　{item.id} · {prettyTime(run.timestamp)}
                   </div>
                   <div>{headings(p, run.headers)}</div>
                   {run.parent && <div>上次运行　{run.parent}</div>}
                   <div>
-                    算法版本 {run.engine}
-                     · 本机复算（汇总、图点、质控）
+                    算法版本 {run.engine} · 复算核对汇总、图点与质控
                   </div>
                 </>
               )}
             </details>
           )}
+          {draft.dataset && <details>
+            <summary>沿用来源设置 · 已排除 {Object.keys(p.excluded).length} 行
+              {draft.expected && " · 含预期名单"}</summary>
+            {Object.entries(p.excluded).map(([line, text]) => <div key={line}>原行 {line} · {text}</div>)}
+            {!run && <p>在映射与质控中筛选「手动排除」，逐条核对后可填写依据恢复。预期名单可在「匹配检查」中编辑。</p>}
+          </details>}
+          {!!p.restored?.length && <details>
+            <summary>重新纳入记录 · {p.restored.length} 次</summary>
+            {p.restored.map((entry, i) => <div key={i}>
+              原行 {entry.line} · 原排除依据 {entry.previous} · 恢复依据 {entry.reason} · {prettyTime(entry.at)}
+            </div>)}
+          </details>}
           {run?.checkedAgainst && (
             <div className={run.equal ? "dl-ok" : "dl-flag"}>
               {run.equal

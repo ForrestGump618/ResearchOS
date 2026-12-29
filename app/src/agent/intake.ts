@@ -1,7 +1,7 @@
 import { storeFile } from "../bridge";
 import type { Attachment } from "../model";
 
-export type Incoming = { file: File; path: string };
+export type Incoming = { file: File; path: string; summaryOf?: number };
 const MiB = 1024 * 1024;
 export function collect(previous: Incoming[], entries: Incoming[]) {
   const all = new Map(previous.map((x) => [x.path, x]));
@@ -83,10 +83,11 @@ export async function dropped(data: DataTransfer) {
 export function manifest(files: Incoming[], offset = 0) {
   return files
     .slice(offset, offset + 16)
-    .map(({ file, path }, i) => ({
+    .map(({ file, path, summaryOf }, i) => ({
       id: "F" + (i + 1 + offset),
       path,
       size: file.size,
+      ...(summaryOf ? { summaryOf, indexed: 0, read: 0, archived: 0 } : {}),
     }));
 }
 export function selection(files: Incoming[], write = storeFile) {

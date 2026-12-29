@@ -1,20 +1,32 @@
-.dl-lab {
+/* Keep the analysis view on the workbench canvas. Controls share the shell's
+   Select, checkbox and button styles. Only section boundaries carry a line. */
+body .shell.os8 .labSurface.glass {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body .shell.os8 .labSurface .dl-lab {
   height: 100%;
   min-height: 0;
   overflow: auto;
-  padding: 0 4px 20px 0;
+  padding: 8px clamp(12px, 2%, 22px) 18px;
   max-width: 100%;
   color: var(--ink, #1b1b1b);
   font-size: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   line-height: 1.48;
   container-type: inline-size;
-  --dl-line: #e9e9e9;
-  --dl-muted: #6b6b6b;
+  --dl-line: var(--divider, #e9e9e9);
+  --dl-muted: var(--quiet, #626a70);
   --dl-ink: var(--ink, #1b1b1b);
-  --dl-tint: #f5f5f5;
+  --dl-tint: var(--weak, #f5f5f5);
 }
 .dl-lab > * {
   flex-shrink: 0;
@@ -36,31 +48,52 @@
   cursor: default;
   opacity: 0.45;
 }
-.dl-lab :is(select, input:not([type="checkbox"]), textarea) {
+.dl-lab :is(input:not([type="checkbox"], [type="file"]), textarea) {
   color: var(--dl-ink);
-  border: 1px solid var(--dl-line);
-  background: white;
-  border-radius: 10px;
   max-width: 100%;
   min-width: 0;
   font: inherit;
   padding: 6px 10px;
   outline-offset: 1px;
 }
-.dl-lab :is(select, input:not([type="checkbox"])) {
-  height: 35px;
+html body .shell.os8 .labSurface :is(.dl-lab, .derive8 .bar8) input:not([type="checkbox"], [type="file"]) {
+  height: 34px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: color-mix(in srgb, var(--brand7) 6%, var(--paper));
+  box-shadow: none;
 }
 .dl-lab input[type="search"] {
   width: 178px;
 }
-.dl-lab input[type="checkbox"] {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--dl-ink);
+.dl-lab :is(.testOpt, .dl-inline:has(input[type="checkbox"])) {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  min-height: 32px;
+  gap: 6px;
+  cursor: pointer;
+}
+.dl-lab .testOpt small {
+  flex: 0 1 auto;
+  margin-inline-start: 8px;
+}
+.dl-lab :is(.dl-reference, .dl-id-codes label) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  padding-block: 4px;
+}
+.dl-lab .dl-id-codes input {
+  flex: 1 1 180px;
 }
 .dl-lab
   :is(input, select, button, summary, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #626262;
+  outline: 2px solid var(--brand7, #626262);
   outline-offset: 2px;
 }
 .dl-lab details {
@@ -91,9 +124,15 @@
 .dl-space {
   flex: 1;
 }
+.dl-pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .dl-top {
   min-height: 38px;
-  padding: 0 2px;
 }
 .dl-top b {
   display: inline-flex;
@@ -102,29 +141,27 @@
   font-size: 16px;
   font-weight: 600;
 }
+body .shell.os8 .labSurface .dl-lab :is(.dl-top, .dl-block, .estimate) {
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  background: transparent;
+}
+body .shell.os8 .labSurface .dl-lab :is(.dl-block, .estimate):not(:first-child) {
+  border-top: 1px solid var(--dl-line);
+  padding-top: 12px;
+}
 .dl-block {
-  padding: 16px 18px;
-  border-radius: 19px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.84);
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.dl-block:has(table),
-.dl-block:has(.dl-graph) {
-  background: white;
-}
-.dl-lab .dl-block .btn:not(.primary) {
-  background: var(--dl-tint);
-}
-.dl-lab .dl-block .btn:not(.primary):hover:not(:disabled) {
-  background: #ebebeb;
-}
 .dl-lab .dl-origin {
   gap: 6px;
-  padding-block: 12px;
 }
 .dl-lab .dl-origin b {
   max-width: min(40%, 480px);
@@ -134,15 +171,9 @@
   font-size: 13px;
 }
 .dl-lab .dl-icon {
-  border-radius: 50%;
-  width: 31px;
-  height: 31px;
+  width: 30px;
+  height: 30px;
   padding: 0;
-  background: #f5f5f5;
-  color: var(--dl-ink);
-}
-.dl-lab .dl-icon:hover:not(:disabled) {
-  background: #ededed;
 }
 .dl-drop {
   display: flex;
@@ -151,8 +182,8 @@
   justify-content: center;
   gap: 8px;
   min-height: clamp(160px, 32vh, 300px);
-  border: 1.4px dashed #cbcbcb;
-  border-radius: 14px;
+  border: 1px dashed var(--divider);
+  border-radius: 8px;
   margin-bottom: 2px;
   cursor: pointer;
   color: var(--dl-muted);
@@ -167,8 +198,8 @@
 }
 .dl-drop:hover,
 .dl-drop.active {
-  background: #f5f5f5;
-  border-color: #9b9b9b;
+  background: var(--dl-tint);
+  border-color: var(--brand7);
 }
 .dl-choice {
   display: flex;
@@ -178,34 +209,36 @@
   flex-wrap: wrap;
   min-height: 42px;
   padding: 6px 12px;
-  background: white;
-  border-radius: 10px;
+  background: transparent;
+  border-radius: 7px;
   word-break: break-word;
   text-align: left;
 }
 .dl-choice:hover:not(:disabled) {
   background: var(--dl-tint);
 }
-.dl-tabs {
+body .labSurface .dl-lab .dl-tabs {
   gap: 3px;
-  padding: 4px;
+  padding: 0;
   align-self: flex-start;
-  border-radius: 19px;
-  background: rgba(255, 255, 255, 0.59);
-}
-.dl-tabs button {
-  padding: 7px 14px;
-  border-radius: 16px;
+  border-radius: 0;
   background: transparent;
-  color: #5b5b5b;
 }
-.dl-tabs button[aria-pressed="true"] {
-  background: white;
+body .labSurface .dl-lab .dl-tabs > button {
+  padding: 5px 10px;
+  min-height: 32px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dl-muted);
+}
+body .labSurface .dl-lab .dl-tabs > button:hover:not(:disabled) {
+  background: var(--dl-tint);
   color: var(--dl-ink);
-  box-shadow: 0 2px 5px #3535350d;
 }
-.dl-tabs button:hover:not(:disabled) {
-  color: black;
+body .labSurface .dl-lab .dl-tabs > button[aria-pressed="true"]:not(:disabled) {
+  background: var(--selected7);
+  color: var(--brand7);
+  box-shadow: none;
 }
 .dl-settings {
   display: grid;
@@ -218,6 +251,7 @@
 .dl-settings label,
 .dl-pair > label {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 6px;
   color: var(--dl-muted);
@@ -227,22 +261,14 @@
   color: var(--dl-ink);
   font-weight: 600;
 }
-.dl-settings label:first-child select {
-  border-color: #c3c3c3;
-  font-weight: 400;
-}
-.dl-settings select {
-  text-overflow: ellipsis;
-  width: 100%;
-}
 .dl-error {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 15px;
-  color: #484848;
-  background: #f6f6f6;
-  border-radius: 15px;
+  color: var(--danger81, #a54646);
+  background: var(--dangerBg81, #fbeceb);
+  border-radius: 7px;
   overflow-wrap: anywhere;
 }
 .dl-error .dl-icon {
@@ -250,7 +276,6 @@
 }
 .dl-count {
   gap: 7px;
-  padding-block: 13px;
 }
 .dl-count .dl-flex {
   gap: 5px 22px;
@@ -263,14 +288,14 @@
 }
 .dl-flag {
   font-size: 13px;
-  color: #515151;
+  color: var(--dl-ink);
   display: inline-flex;
   align-items: center;
   gap: 5px;
   overflow-wrap: anywhere;
 }
 .dl-ok {
-  color: #5a5a5a;
+  color: var(--dl-muted);
 }
 .dl-faint,
 .dl-hint,
@@ -278,9 +303,6 @@
   font-size: 13px;
   color: var(--dl-muted);
   overflow-wrap: anywhere;
-}
-.dl-hint {
-  padding-inline: 4px;
 }
 .dl-none {
   text-align: center;
@@ -290,9 +312,7 @@
   width: 100%;
   overflow: auto;
   max-height: 65vh;
-  border-radius: 11px;
-  border: 1px solid var(--dl-line);
-  background: white;
+  background: var(--paper);
 }
 .dl-scroll table {
   width: 100%;
@@ -305,7 +325,7 @@
   line-height: 1.42;
 }
 .dl-scroll :is(th, td) {
-  background: white;
+  background: var(--paper);
   border: 0;
   border-bottom: 1px solid var(--dl-line);
   padding: 9px 12px;
@@ -319,9 +339,9 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  color: #5c5c5c;
+  color: var(--dl-muted);
   font-weight: 550;
-  background: #f8f8f8;
+  background: var(--dl-tint);
   white-space: normal;
 }
 .dl-scroll tr:last-child td {
@@ -338,17 +358,17 @@
   z-index: 3;
 }
 .dl-scroll td.dl-picked {
-  background: #fafafa;
+  background: color-mix(in srgb, var(--brand7) 4%, var(--paper));
 }
 .dl-scroll tr:hover td {
-  background: #f5f5f5;
+  background: var(--hover81);
 }
 .dl-lab em {
   font-size: 12px;
   font-style: normal;
-  color: #575757;
+  color: var(--body7);
   border-radius: 6px;
-  background: #e7e7e7;
+  background: var(--selected7);
   padding: 1px 5px;
   display: inline-block;
   margin-left: 6px;
@@ -364,7 +384,9 @@
 .dl-qccell button,
 .dl-stats td button {
   padding: 1px 2px;
-  color: #4c4c4c;
+  min-height: 28px;
+  min-width: 28px;
+  color: var(--brand7);
   font-size: 13px;
   background: transparent;
 }
@@ -374,8 +396,8 @@
 }
 .dl-exclude {
   padding: 8px 12px;
-  background: #f3f3f3;
-  border-radius: 12px;
+  background: var(--dl-tint);
+  border-radius: 7px;
 }
 .dl-raw {
   white-space: pre-wrap;
@@ -438,19 +460,33 @@
 .dl-palette {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-inline: 8px;
+  gap: 2px;
+  margin-inline: 4px;
 }
 .dl-lab .dl-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+}
+.dl-lab .dl-swatch span {
+  display: block;
   width: 15px;
   height: 15px;
   border-radius: 50%;
   padding: 0;
 }
-.dl-lab .dl-swatch[aria-pressed="true"] {
+.dl-lab .dl-swatch:focus-visible,
+.dl-graph circle[role="button"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.dl-lab .dl-swatch[aria-pressed="true"] span {
   box-shadow:
-    0 0 0 2px white,
-    0 0 0 3px #686868;
+    0 0 0 2px var(--paper),
+    0 0 0 3px var(--dl-muted);
 }
 .dl-stats :is(th, td) {
   min-width: 73px;
@@ -479,10 +515,25 @@
   .dl-pair {
     grid-template-columns: 1fr;
   }
-  .dl-block {
-    padding: 13px;
-  }
   .dl-top .dl-space {
-    display: none;
+    flex: 1 0 100%;
+    height: 0;
+    margin-block: -4px;
   }
+}
+@container (max-width:360px) {
+  .dl-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+body .labSurface .derive8 {
+  padding: 8px clamp(12px, 2%, 22px);
+}
+body .labSurface .derive8 :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+}
+body .labSurface .derive8 .scroll8 input[readonly] {
+  color: var(--quiet);
+  background: var(--weak) !important;
 }

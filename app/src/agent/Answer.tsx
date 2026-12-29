@@ -82,7 +82,16 @@ function OutputTable({ children }: { children?: ReactNode }) {
     </div>
   );
 }
+function CodePreview({ children }: { children?: ReactNode }) {
+  return (
+    <details className="agentDetails">
+      <summary>查看代码</summary>
+      <pre>{children}</pre>
+    </details>
+  );
+}
 const components = {
+  pre: CodePreview,
   img: ({ src, alt }: { src?: string; alt?: string }) =>
     src && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src) ? (
       <img src={src} alt={alt} />
@@ -92,7 +101,22 @@ const components = {
   a: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
   table: OutputTable,
 };
+function toolResponse(text: string) {
+  if (!/^\s*[\[{]/.test(text)) return;
+  try {
+    const value = JSON.parse(text);
+    if (!value || typeof value !== "object") return;
+    const rows = Array.isArray(value) ? value : value.content;
+    if (Array.isArray(rows) && rows.length && rows.every(x=>x?.type==="text" && typeof x.text==="string")) {
+      return {body: rows.map(x=>x.text).join("\n\n")};
+    }
+    if ("jsonrpc" in value || "tool_calls" in value || ("name" in value && "arguments" in value)) {
+      return {body:""};
+    }
+  } catch { /* Markdown may also start with a bracket. */ }
+}
 export const Answer = memo(function Answer({ text }: { text: string }) {
+  const reply = toolResponse(text);
   return (
     <article className="answer7">
       <Markdown
@@ -110,8 +134,12 @@ export const Answer = memo(function Answer({ text }: { text: string }) {
         }
         components={components}
       >
-        {normalizeAssistantMarkdown(text)}
+        {normalizeAssistantMarkdown(reply?.body ?? text)}
       </Markdown>
+      {reply && <details className="agentDetails">
+        <summary>{reply.body ? "原始响应" : "工具响应"}</summary>
+        <pre>{text}</pre>
+      </details>}
     </article>
   );
 });

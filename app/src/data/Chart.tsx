@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Table2 } from "lucide-react";
 import {
   fmt,
+  groupLabel,
   statCells,
   statisticNames,
   type Plan,
@@ -17,6 +18,7 @@ type Props = {
   onExport?: (svg?: string) => void;
 };
 const palettes = ["#171717", "#444444", "#676767", "#909090"];
+const colorNames = ["墨黑", "深灰", "石灰", "浅灰"];
 const GROUPS = 6;
 const short = (s: string, n: number) =>
   Array.from(s).length > n
@@ -82,25 +84,25 @@ export function Chart({ plan, summary, points, trace, onExport }: Props) {
         <span>{plan.unit.trim() || "单位未知"}</span>
         {graphOK && (
           <div className="dl-palette">
+            <span>图色 · {colorNames[palettes.indexOf(color)]}</span>
             {palettes.map((c, i) => (
               <button
                 key={c}
                 type="button"
-                aria-label={"图色" + ["墨黑", "深灰", "石灰", "浅灰"][i]}
+                aria-label={"图色" + colorNames[i]}
                 aria-pressed={color === c}
                 className="dl-swatch"
-                style={{ background: c }}
                 onClick={() => setColor(c)}
-              />
+              ><span style={{ background: c }} /></button>
             ))}
           </div>
         )}
         <span className="dl-space" />
         {total > 1 && (
-          <>
+          <span className="dl-pagination">
             <button
               type="button"
-              className="dl-icon"
+              className="icon dl-icon"
               disabled={!current}
               onClick={() => {
                 setPage(current - 1);
@@ -113,7 +115,7 @@ export function Chart({ plan, summary, points, trace, onExport }: Props) {
             {current + 1} / {total}
             <button
               type="button"
-              className="dl-icon"
+              className="icon dl-icon"
               disabled={current + 1 >= total}
               onClick={() => {
                 setPage(current + 1);
@@ -123,7 +125,7 @@ export function Chart({ plan, summary, points, trace, onExport }: Props) {
             >
               <ChevronRight size={16} />
             </button>
-          </>
+          </span>
         )}
         {onExport && (
           <>
@@ -190,7 +192,7 @@ export function Chart({ plan, summary, points, trace, onExport }: Props) {
                 return (
                   <g key={s.group}>
                     <text x={12} y={y - 4}>
-                      {short(s.group, 9)}
+                      {short(groupLabel(s.group), 9)}
                     </text>
                     <text x={12} y={y + 15} fill="#656565" fontSize="13">
                       {s.n == null ? s.rows + " 行" : "n = " + s.n}
@@ -198,7 +200,7 @@ export function Chart({ plan, summary, points, trace, onExport }: Props) {
                     <line x1={155} x2={696} y1={y} y2={y} stroke="#ededed" />
                     {pts.map((pt, j) => {
                       const text =
-                        pt.group +
+                        groupLabel(pt.group) +
                         " · " +
                         (pt.id || "原行 " + pt.lines[0]) +
                         " · " +
@@ -252,11 +254,11 @@ export function Chart({ plan, summary, points, trace, onExport }: Props) {
           <div className="dl-hint">
             {hover ? (
               <>
-                {hover.group} · {hover.id && <>单位 {hover.id} · </>}
+                {groupLabel(hover.group)} · {hover.id && <>单位 {hover.id} · </>}
                 {fmt(hover.value)} {plan.unit} · {hover.lines.length} 条贡献行
               </>
             ) : (
-              "点选读数查看贡献行，点选分组查看全部来源。"
+              "点选读数或分组追溯原行"
             )}
           </div>
         </>
@@ -282,7 +284,7 @@ export function Chart({ plan, summary, points, trace, onExport }: Props) {
                   <td key={i} title={v === null ? "未定义" : String(v)}>
                     {typeof v === "string" ? (
                       <button type="button" onClick={() => open(s.group)}>
-                        {v}
+                        {groupLabel(v)}
                       </button>
                     ) : (
                       fmt(v)
@@ -294,10 +296,16 @@ export function Chart({ plan, summary, points, trace, onExport }: Props) {
           </tbody>
         </table>
       </div>
-      <div className="dl-hint">
-        均值与中位数基于{label}
-        。标准差使用样本分母，少于两项时留空。未做推断检验。
-      </div>
+      <details>
+        <summary>{summary.comparison && "result" in summary.comparison
+          ? "分组描述 · 统计口径"
+          : "仅描述统计 · 统计口径"}</summary>
+        <div>均值与中位数基于{label}。样本标准差在少于两项时留空。
+          {summary.comparison && "result" in summary.comparison
+            ? "推断结果与实际纳入数见组间比较。"
+            : "未做推断检验。"}
+        </div>
+      </details>
     </section>
   );
 }

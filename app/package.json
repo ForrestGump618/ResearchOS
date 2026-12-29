@@ -1,7 +1,7 @@
 {
   "name": "research-os",
   "private": true,
-  "version": "0.11.4",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,7 +19,7 @@
     "@langchain/langgraph": "^1.8.2",
     "@number-flow/react": "^0.5.10",
     "@tanstack/react-table": "^8.21.3",
-    "@tauri-apps/api": "^2.8.0",
+    "@tauri-apps/api": "2.13.0",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-list": "^3.35.3",
     "@tiptap/extension-table": "^3.35.3",

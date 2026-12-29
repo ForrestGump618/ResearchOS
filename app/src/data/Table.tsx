@@ -18,6 +18,7 @@ import {
 import {
   colTitle,
   matchList,
+  restoreLine,
   type Plan,
   type Checked,
   type Sheet,
@@ -84,14 +85,8 @@ export function SourceTable({ sheet, plan, records, onEdit, back }: Props) {
                 <button
                   type="button"
                   onClick={() => {
-                    if (r.reason) {
-                      const excluded = { ...plan.excluded };
-                      delete excluded[r.line];
-                      onEdit({ ...plan, excluded });
-                    } else {
-                      setTarget(r.line);
-                      setReason("");
-                    }
+                    setTarget(r.line);
+                    setReason("");
                   }}
                 >
                   {r.reason ? (
@@ -191,25 +186,27 @@ export function SourceTable({ sheet, plan, records, onEdit, back }: Props) {
             </Select>
           </label>
         )}
-        <button
-          type="button"
-          className="dl-icon"
-          disabled={!current}
-          onClick={() => setPage(current - 1)}
-          aria-label="上一页"
-        >
-          <ChevronLeft size={16} />
-        </button>
-        {current + 1} / {total}
-        <button
-          type="button"
-          className="dl-icon"
-          disabled={current + 1 >= total}
-          onClick={() => setPage(current + 1)}
-          aria-label="下一页"
-        >
-          <ChevronRight size={16} />
-        </button>
+        <span className="dl-pagination">
+          <button
+            type="button"
+            className="icon dl-icon"
+            disabled={!current}
+            onClick={() => setPage(current - 1)}
+            aria-label="上一页"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          {current + 1} / {total}
+          <button
+            type="button"
+            className="icon dl-icon"
+            disabled={current + 1 >= total}
+            onClick={() => setPage(current + 1)}
+            aria-label="下一页"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </span>
       </div>
       {target !== undefined && onEdit && (
         <form
@@ -217,7 +214,7 @@ export function SourceTable({ sheet, plan, records, onEdit, back }: Props) {
           onSubmit={(e) => {
             e.preventDefault();
             if (reason.trim()) {
-              onEdit({
+              onEdit(plan.excluded[target] ? restoreLine(plan, target, reason) : {
                 ...plan,
                 excluded: { ...plan.excluded, [target]: reason.trim() },
               });
@@ -225,7 +222,8 @@ export function SourceTable({ sheet, plan, records, onEdit, back }: Props) {
             }
           }}
         >
-          <label htmlFor="dl-reason">排除原行 {target}</label>
+          <label htmlFor="dl-reason">{plan.excluded[target] ? "重新纳入" : "排除"}原行 {target}</label>
+          {plan.excluded[target] && <span>原排除依据 {plan.excluded[target]} · 手动排除 {Object.keys(plan.excluded).length} → {Object.keys(plan.excluded).length - 1} 行</span>}
           <input
             id="dl-reason"
             autoFocus
@@ -233,19 +231,19 @@ export function SourceTable({ sheet, plan, records, onEdit, back }: Props) {
             required
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="排除依据"
+            placeholder={plan.excluded[target] ? "重新纳入依据" : "排除依据"}
           />
           <button
             type="submit"
             className="btn primary"
             disabled={!reason.trim()}
           >
-            确认排除
+            {plan.excluded[target] ? "确认重新纳入" : "确认排除"}
           </button>
           <button
             type="button"
-            aria-label="取消排除"
-            className="dl-icon"
+            aria-label={plan.excluded[target] ? "取消恢复" : "取消排除"}
+            className="icon dl-icon"
             onClick={() => setTarget(undefined)}
           >
             <X size={16} />
@@ -314,7 +312,7 @@ export function MatchPanel({
         <span className="dl-space" />
         <button
           type="button"
-          className="dl-icon"
+          className="icon dl-icon"
           aria-label="关闭匹配检查"
           onClick={close}
         >

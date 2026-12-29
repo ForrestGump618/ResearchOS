@@ -25,8 +25,11 @@ export type Trigger = {
 export function stamp(t: Trigger, items: Item[], now = new Date()) {
   if (t.when === "每天")
     return now.toTimeString().slice(0, 5) >= t.at ? dateKey(now) : t.last;
+  const excluded = new Set(items.filter(x => x.kind === "project" &&
+    (x.deleted || x.archived || x.inactive)).map(x => x.id));
   const list = items.filter(
-    (x) => !x.deleted && (!t.scope || x.projectId === t.scope),
+    (x) => !x.deleted && !x.archived && !x.inactive &&
+      !excluded.has(x.projectId ?? "") && (!t.scope || x.projectId === t.scope),
   );
   if (t.when === "任务截止")
     return list
@@ -88,12 +91,15 @@ export function stamp(t: Trigger, items: Item[], now = new Date()) {
     .join("|");
 }
 export function due(t: Trigger, items: Item[], now = new Date()) {
-  return !!(
-    t.enabled &&
-    t.left > 0 &&
-    !pending(t) &&
-    stamp(t, items, now) !== t.last
-  );
+  if (!t.enabled || t.left <= 0 || pending(t)) return false;
+  const snapshot = stamp(t, items, now);
+  if (["新增讨论", "新增随手记", "新增文件", "任务截止"].includes(t.when)) {
+    // Legacy snapshots are pipe-separated item IDs (ID@date for deadlines).
+    // A removal alone is not a new arrival and must never spend a run.
+    const previous = new Set(t.last.split("|"));
+    return snapshot.split("|").some(key => key !== "" && !previous.has(key));
+  }
+  return snapshot !== t.last;
 }
 export function pending(t: Trigger) {
   return !!t.outcome && !t.outcome.seen;

@@ -1,13 +1,30 @@
+import { statusLabel } from "./studio/project";
 import {useState,useRef,useMemo,useEffect,PointerEvent} from "react"
 import {ArrowDown,ArrowUp,SlidersHorizontal,Copy,Tag,X,Check,Table2,Database,ChartSpline,FileText,BookOpen,FolderOpen,FileChartColumn,MessageSquare} from "lucide-react"
 import {Item,labels} from "./model"
 import {Actions} from "./types"
 import {Pop} from "./ui"
 import {toast} from "sonner"
-import {runNumber} from "./results"
+import {runNumber,openResearchResult} from "./results"
 
 const icons:Record<string,typeof FileText>={dataset:Database,analysis:ChartSpline,run:FileChartColumn,meeting:MessageSquare,reference:BookOpen,sourcefile:FolderOpen}
+export function compactStatus(x: Item) {
+  if (x.kind === "external" && x.trace)
+    return [x.trace.origin, statusLabel(x.trace.status), x.trace.replay, x.trace.review].filter(Boolean).join(" · ");
+  const r = x.run;
+  if (r) {
+    const input = r.dataset?.rev ? "输入 v" + r.dataset.rev :
+      r.source?.hash ? "输入 " + r.source.hash.slice(0, 8) : "输入版本待核对";
+    const comparison = r.summary?.comparison;
+    return [input, "已冻结", comparison?.blocked ? "推断暂停" :
+      comparison?.result ? "已比较" : "仅描述",
+      r.equal === false ? "复算有差异" : r.equal === true ? "复算一致" : ""].filter(Boolean).join(" · ");
+  }
+  if (x.querySnapshot) return (x.origin?.rev ? "输入 v" + x.origin.rev : "输入版本待核对") + " · 已保存查询";
+  return [labels[x.kind] || x.kind, x.rev ? "v" + x.rev : "", recordState(x)].filter(Boolean).join(" · ");
+}
 export function recordState(x:Item) {
+ if(x.kind==="external")return statusLabel(x.trace?.status) || "状态待核对"
  if(x.run)return x.run.equal===false?"复算有差异":x.run.summary?.comparison?.blocked?"仅描述统计":x.run.equal?"复算一致":"已冻结"
  if(x.kind==="reference")return x.screening||"待筛选"
  if(x.querySnapshot)return "已保存查询"
@@ -17,6 +34,7 @@ export function recordState(x:Item) {
  return x.status==="done"?"已完成":x.files?.length?"已入库":"已记录"
 }
 function structure(x:Item){
+ if(x.kind==="external" && x.trace)return [x.trace.origin, x.trace.review].filter(Boolean).join(" · ")
  const data=x.run?.summary, fields=x.run?.headers?.length
  if(data)return (data.used??0)+"/"+data.total+" 行"+(fields?" · "+fields+" 列":"")
  if(x.lab?.plan)return x.lab.plan.design==="independent"?"独立组":x.lab.plan.design==="paired"?"配对":"描述统计"
@@ -37,7 +55,7 @@ export function ResourceTable({a,rows,local}:{a:Actions;rows:Item[];local:boolea
  },[rows,a.projects,local])
  const shown=useMemo(()=>entries.filter(e=>Object.entries(filters).every(([k,v])=>!v||e.values[+k]===v)).sort((a,b)=>order.dir*a.values[order.index].localeCompare(b.values[order.index],"zh-CN",{numeric:true})),[entries,filters,order])
  const chosen=new Set(selected), batch=shown.filter(t=>chosen.has(t.x.id)),all=!!shown.length&&batch.length===shown.length
- const writable=batch.filter(({x})=>!x.run&&!x.restricted&&!x.frozen&&!a.projects.find(p=>p.id===x.projectId)?.restricted)
+ const writable=batch.filter(({x})=>!x.run&&!x.locked8&&!x.restricted&&!x.frozen&&!a.projects.find(p=>p.id===x.projectId)?.restricted)
  useEffect(()=>{grid.current?.scrollTo({top:0});more(150)},[order,filters])
  function change(i:number,n:number){
    const next=sizes.slice()
@@ -73,10 +91,11 @@ export function ResourceTable({a,rows,local}:{a:Actions;rows:Item[];local:boolea
  </div>
  {shown.slice(0,limit).map(({x,values:v})=>{
   const Icon=icons[x.kind]||FileText
-  const sub=x.run?(/(?:描述统计|本机复算|再次描述|事后调整)\s+\d+$/.test(x.title)?"":"运行 "+runNumber(x,rows)):x.kind==="reference"?[x.journal,x.year].filter(Boolean).join(" · "):x.files?.[0]?.name!==x.title?x.files?.[0]?.name:""
-  return <div className={"gridRow7 dataRow7 "+(chosen.has(x.id)?"picked7":"")} role="row" key={x.id} onClick={()=>a.open(x)}>
+  const sub=x.run?(/(?:描述统计|组间比较|本机复算|再次描述|事后调整)\s+\d+$/.test(x.title)?"":"运行 "+runNumber(x,rows)):x.kind==="reference"?[x.journal,x.year].filter(Boolean).join(" · "):x.files?.[0]?.name!==x.title?x.files?.[0]?.name:""
+  const summary = compactStatus(x)
+  return <div className={"gridRow7 dataRow7 "+(chosen.has(x.id)?"picked7":"")} role="row" key={x.id} onClick={()=>openResearchResult(x,a.open)}>
    <div role="cell" onClick={e=>e.stopPropagation()}><input type="checkbox" aria-label={"选择 "+x.title} checked={chosen.has(x.id)} onChange={()=>pick(chosen.has(x.id)?selected.filter(id=>id!==x.id):selected.concat(x.id))}/></div>
-   <div role="cell"><button className="recordLine resourceName7" aria-label={x.title} title={x.title}><Icon data-kind={x.kind}/><span>{x.title}{sub&&<small>{sub}</small>}</span></button></div>
+   <div role="cell"><button className="recordLine resourceName7" aria-label={x.title} aria-describedby={"state-"+x.id} title={x.title + " · " + summary}><Icon data-kind={x.kind}/><span>{x.title}{sub&&<small className="resourceSubtitle">{sub}</small>}<small id={"state-"+x.id} className="compactResourceStatus">{summary}</small></span></button></div>
    <div role="cell">{v[1]}</div><div role="cell" title={v[2]}>{v[2]}</div>
    <div role="cell" title={x.run?.summary?.comparison?.blocked||v[3]}><i className={"stateDot7 "+(/待|仅描述|差异/.test(v[3])?"amber7":"")}/>{v[3]}</div>
    <div role="cell"><time title={new Date(v[4]).toLocaleString("zh-CN")}>{stamp.format(new Date(v[4]))}</time></div>

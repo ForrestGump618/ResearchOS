@@ -39,6 +39,27 @@ body .shell .resourceName7 svg[data-kind=analysis]{color:#796e99}
 body .shell .resourceName7 svg[data-kind=reference]{color:#9e714c}
 .stateDot7{display:inline-block;width:7px;height:7px;background:#68998b;margin-right:8px;border-radius:50%;vertical-align:2px}
 .stateDot7.amber7{background:#c59255}
+.resourceName7 .compactResourceStatus { display: none; }
+@container dataset (width < 520px) {
+  body .os8 .data8 .grid7 .gridRow7 {
+    grid-template-columns: 32px minmax(0, 1fr);
+    min-width: 0;
+  }
+  body .os8 .data8 .gridRow7 > div:nth-child(n+3),
+  body .os8 .data8 .resourceName7 .resourceSubtitle { display: none; }
+  body .os8 .data8 .dataRow7 > div:nth-child(2) { padding: 8px; }
+  body .os8 .data8 .resourceName7 .compactResourceStatus {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    color: var(--nav7);
+  }
+}
+@container dataset (width < 300px) {
+  body .os8 .data8 .resourceName7 > svg { display: none; }
+}
 .grid7 time{font-size:12px;color:var(--quiet);font-variant-numeric:tabular-nums}
 @container workspace (max-width:1199px){
  body .shell .library .rowTabs.switch>button{padding:0 9px!important}

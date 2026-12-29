@@ -596,7 +596,7 @@ export async function extended(
     (n === "analysis_replay" && x.run && same("run"))
   ) {
     const base = x.run || x.lab;
-    if (x.run && base.engine !== ENGINE)
+    if (x.run && base.engine !== ENGINE && base.engine !== "descriptive-1.0")
       throw Error("原始分析引擎不可用，保留冻结结果");
     const owner = x.run ? items.find((t) => t.id === x.analysisId) : x;
     if (!owner || owner.projectId !== x.projectId) throw Error("缺少分析来源");
@@ -635,7 +635,8 @@ export async function extended(
     return rows({
       ...makeItem(
         "run",
-        owner.title + (x.run ? " · 本机复算 " : " · 描述统计 ")+sequence,
+        owner.title + (x.run ? " · 本机复算 " :
+          summary.comparison && "result" in summary.comparison ? " · 组间比较 " : " · 描述统计 ")+sequence,
         owner.projectId,
       ),
       run,

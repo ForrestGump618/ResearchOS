@@ -1,0 +1,49 @@
+/* Keep long record titles inside their column, including on keyboard focus. */
+.miloPanel100 .dots91 { grid-template-columns: minmax(0, 1fr); padding-block: 12px 2px; }
+.miloPanel100 .dots91 > *,
+.miloPanel100 .miloStep .bar91 strong,
+.miloPanel100 .follow91,
+.miloPanel100 .weaveRow > * { min-width: 0; }
+.miloPanel100 .weaveRow > button > span,
+.miloPanel100 .follow91 b {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.miloPanel100 .weaveRow summary,
+.miloPanel100 .miloStep button.btn,
+.miloPanel100 .weaveCue p { white-space: normal; overflow-wrap: anywhere; }
+.miloPanel100 .weaveCue {
+  background: transparent; border-radius: 0; padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.miloPanel100 .weaveCue p { margin: 4px 0 8px; color: var(--muted); font-size: 14px; }
+.miloPanel100 .dots91 .period92 { background: transparent; padding: 0; gap: 5px; }
+html body .miloPanel100 .dots91 .period92 button[aria-pressed=true] {
+  background: transparent; font-weight: 600; color: var(--brand7);
+}
+.miloPanel100 .dots91 .period92 button { min-height: 30px; padding: 3px 6px; }
+.miloPanel100 .dots91 .period92 button:hover { background: var(--weak); }
+.miloPanel100 .miloToolbar h3 { font-size: 15px; letter-spacing: normal; }
+.miloPanel100 .plan91 article { margin-top: 0; padding: 12px 0; }
+.miloPanel100 .miloStep .source91 { flex: 1 1 74px; }
+.miloPanel100 .miloStep .bar91 { column-gap: 4px; row-gap: 2px; }
+.miloPanel100 .miloStep .bar91:last-child button.btn,
+.miloPanel100 .weaveCue .bar91:last-child button.btn:last-child { color: var(--brand7); }
+.miloPanel100 .miloStep .bar91 > strong + .btn { opacity: 1; }
+.miloPanel100 .miloStep p[role=status] { color: var(--ink); }
+.miloPanel100 .follow91 span,
+.miloPanel100 .weaveRow > span {
+  color: var(--muted); background: transparent; padding-inline: 0;
+}
+.miloPanel100 .dots91 .miloPrefs100 { border-bottom: 0; padding-bottom: 0; }
+.miloPanel100 .miloPrefs100 label { color: var(--ink); }
+.miloPanel100 .miloPrefs100 .compact12 { border: none; }
+.miloPanel100 .miloPrefs100 .compact12 summary { padding-block: 2px 8px; }
+.miloPanel100 .memoTitle100 b { min-width: min(12em, 100%); font-weight: 500; }
+.miloPanel100 .memoTitle100 button { min-width: 28px; min-height: 28px; color: var(--muted); }
+.miloPanel100 .memoTitle100 button[aria-pressed=true] { color: var(--brand7); }
+.miloPanel100 .memoActions100 label { display: inline-flex; gap: 6px; align-items: center; }
+.miloPanel100 .memoActions100 { font-size: 13px; color: var(--muted); }
+.miloPanel100 .memoActions100 button { min-height: 28px; color: var(--brand7); }
+.miloPanel100 .memoActions100 button:hover,
+.miloPanel100 .memoTitle100 button:hover { background: var(--weak); }
+.miloPanel100 .query91 { font-size: 13px; }

@@ -147,20 +147,32 @@ export function searchable(x: Item) {
     .filter(Boolean)
     .join(" ");
 }
+export type TimeRange = { start: number; end: number };
+export function timeRange(time: string, endTime?: string): TimeRange {
+  const minute = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const start = minute(time);
+  // Match the day view's default duration for a start without an explicit end.
+  return { start, end: endTime ? minute(endTime) : Math.min(start + 45, 1440) };
+}
+export const overlaps = (a: TimeRange, b: TimeRange) => a.start < b.end && b.start < a.end;
+export function calendarBookings(rows: Item[]) {
+  const timed = rows.filter(x => x.time && !x.deleted && !x.archived && !x.inactive &&
+    !x.exp10 && x.status !== "waiting" && x.status !== "done" && x.kind !== "delivery");
+  // A task and its event at the same time represent one appointment.
+  const projection = (id: string, x: Item) => [id, x.date, x.time].join("/");
+  const children = new Set(timed.filter(x => x.kind === "event" && x.parentId)
+    .map(x => projection(x.parentId, x)));
+  return timed.filter(x => x.kind !== "task" || !children.has(projection(x.id, x)))
+    .map(item => ({item, ...timeRange(item.time!, item.endTime)}))
+    .filter(range => range.end > range.start)
+    .sort((a,b) => (a.item.date || "").localeCompare(b.item.date || "") || a.start - b.start);
+}
 export function occupied(rows: Item[]) {
-  const minutes = (t: string) =>
-    Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
-  const ranges = rows
-    .filter(
-      (i) =>
-        i.time && i.endTime && i.status !== "waiting" && i.kind !== "delivery",
-    )
-    .map((x) => [minutes(x.time!), minutes(x.endTime!)])
-    .sort((a, b) => a[0] - b[0]);
+  const ranges = calendarBookings(rows);
   let end = -1,
     total = 0,
     overlap = false;
-  for (const [a, b] of ranges) {
+  for (const { start: a, end: b } of ranges) {
     if (a < end) overlap = true;
     total += Math.max(0, b - Math.max(end, a));
     end = Math.max(b, end);

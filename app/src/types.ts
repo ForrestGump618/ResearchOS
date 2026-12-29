@@ -1,5 +1,7 @@
 import type { Item } from "./model";
 export type Actions = {
+  fileTask?: {mode:string;pid?:string;itemId?:string;key:string};
+  finishFiles?:()=>void;
   date11?:(item:Item)=>void;
   route10?:(page:string,tab?:string,project?:string)=>void;
   scope10?:string;

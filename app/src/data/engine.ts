@@ -2,7 +2,7 @@ import { compare, Comparison } from "./contrast";
 import Papa from "papaparse";
 
 /** Fixed algorithm. Raw field values never become HTML, code, formulas or object keys. */
-export const ENGINE = "descriptive-1.0";
+export const ENGINE = "descriptive-1.1";
 export const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_ROWS = 20000;
 export type SourceRow = { line: number; cells: string[] };
@@ -59,6 +59,10 @@ export function readSheet(bytes: Uint8Array, name: string): Sheet {
 }
 
 export type Plan = {
+  trimGroups?: boolean;
+  /** Missing means unconfirmed. An empty string explicitly accepts literal IDs. */
+  missingIdCodes?: string;
+  restored?: { line: number; previous: string; reason: string; at: string }[];
   referenceGroup?:string;
   test?: boolean;
   value: number;
@@ -69,6 +73,31 @@ export type Plan = {
   design: "unknown" | "paired" | "independent";
   excluded: Record<string, string>;
 };
+export const suggestedMissingIDs = "NA,N/A,NAN,NULL,MISSING,缺失,未知";
+export function missingIDs(p: Plan) {
+  return new Set((p.missingIdCodes ?? suggestedMissingIDs)
+    .split(/[,，;；\n]/).map((v) => v.trim().toUpperCase()).filter(Boolean));
+}
+export const groupValue = (raw: string, p: Plan) => p.trimGroups ? raw.trim() : raw;
+export const groupLabel = (s: string) => s.replace(/^\s+|\s+$/gu, (space) => "␣".repeat(space.length));
+
+export function inheritLab(lab: { plan: Plan; expected?: string; layer?: string }) {
+  return {
+    plan: structuredClone({ ...lab.plan, excluded: lab.plan.excluded || {} }),
+    expected: lab.expected ?? "",
+    layer: lab.layer || "来源待核对",
+  };
+}
+
+export function restoreLine(plan: Plan, line: number, reason: string): Plan {
+  const previous = plan.excluded[line];
+  if (!previous || !reason.trim()) throw Error("请核对排除记录并填写重新纳入依据");
+  const excluded = { ...plan.excluded };
+  delete excluded[line];
+  return { ...plan, excluded, restored: [
+    ...(plan.restored || []), { line, previous, reason: reason.trim(), at: new Date().toISOString() },
+  ] };
+}
 export const emptyPlan: Plan = {
   value: -1,
   id: -1,
@@ -168,6 +197,8 @@ export function review(sheet: Sheet, p: Plan): Review {
   const error = validate(sheet, p);
   if (error) throw new Error(error);
   const warnings = [...sheet.notices];
+  const missingCodes = missingIDs(p);
+  let pendingIds = 0;
   const units = new Map<string, Set<string>>();
   const batches = new Map<string, Set<string>>();
   const groups = new Map<string, Map<string, Checked[]>>();
@@ -177,7 +208,7 @@ export function review(sheet: Sheet, p: Plan): Review {
     invalid = 0;
   const records: Checked[] = sheet.rows.map(({ line, cells }) => {
     const id = cells[p.id] ?? "";
-    const group = p.group === -1 ? "全部" : (cells[p.group] ?? "");
+    const group = p.group === -1 ? "全部" : groupValue(cells[p.group] ?? "", p);
     const batch = cells[p.batch] ?? "";
     const measure = numeric(cells[p.value] ?? "");
     const reason = p.excluded[line] || "";
@@ -185,7 +216,9 @@ export function review(sheet: Sheet, p: Plan): Review {
     if (cells.length !== sheet.headers.length) issues.push("列数不符");
     if (measure.issue) issues.push(measure.issue);
     if (!group.trim()) issues.push("未分组");
-    if (p.id !== -1 && !id.trim()) {
+    const marker = missingCodes.has(id.trim().toUpperCase());
+    if (p.id !== -1 && (!id.trim() || marker)) {
+      if (!reason && marker && p.missingIdCodes === undefined) pendingIds++;
       issues.push("单位 ID 缺失");
       missingIds++;
     }
@@ -261,6 +294,9 @@ export function review(sheet: Sheet, p: Plan): Review {
   if (!p.unit.trim()) warnings.push("量纲未知，请核对各行单位是否一致。");
   if (p.id === -1) warnings.push("独立单位未确认，仅按观测行描述。");
   if (missingIds) warnings.push(missingIds + " 行缺少单位 ID，未纳入。");
+  if (pendingIds) warnings.push(pendingIds + " 行含疑似缺失编码，暂不纳入，请确认单位 ID 规则。");
+  if (new Set([...groups.keys()].map((s) => s.trim())).size < groups.size)
+    warnings.push("组名仅首尾空白不同，当前分开描述，请核对映射。");
   if (used > points.length)
     warnings.push("同组同 ID 含重复观测，先按 ID 取均值。请核对层级和时间点。");
   if (missingBatch)
@@ -274,7 +310,7 @@ export function review(sheet: Sheet, p: Plan): Review {
     warnings.push("分组与批次完全混杂，不能分离两者的效应。");
   const overlap = [...units.values()].filter((set) => set.size > 1).length;
   if (p.design === "paired") {
-    if (p.id === -1 || groups.size !== 2 || missingIds)
+    if (p.id === -1 || groups.size !== 2)
       warnings.push("配对身份不完整或有效组数不等于 2，暂停配对判断。");
     else {
       paired = overlap;
@@ -292,7 +328,9 @@ export function review(sheet: Sheet, p: Plan): Review {
     points,
     summary: {
       stats,
-      ...(p.test ? { comparison: compare(points, p, records) } : {}),
+      ...(p.test ? { comparison: pendingIds
+        ? { blocked: "请先确认单位 ID 缺失编码，避免将不同个体误配。" }
+        : compare(points, p, records) } : {}),
       total: records.length,
       used,
       units: p.id === -1 ? null : units.size,
@@ -308,7 +346,7 @@ export function review(sheet: Sheet, p: Plan): Review {
 export function matchList(expected: string[], rows: Checked[]) {
   const seen = new Map<string, { total: number; used: number }>();
   for (const row of rows) {
-    if (!row.id.trim()) continue;
+    if (!row.id.trim() || row.issue.includes("单位 ID 缺失")) continue;
     let count = seen.get(row.id);
     if (!count) {
       count = { total: 0, used: 0 };
@@ -396,7 +434,7 @@ export function exportSummary(s: Summary, plan: Plan, runId: string) {
     "\uFEFF" +
     Papa.unparse(
       [
-        ["运行", "单位", "口径", ...statisticNames, ...cols],
+        ["运行", "单位", "口径", ...statisticNames, ...cols, "完整配对数", "纳入行数", "质控剔除行", "手动排除行"],
         ...s.stats.map((row) =>
           [
             runId,
@@ -404,6 +442,7 @@ export function exportSummary(s: Summary, plan: Plan, runId: string) {
             label,
             ...statCells(row),
             ...extra,
+            s.paired, s.used, s.invalid, s.excluded,
           ].map((x) => (typeof x === "string" ? safeField(x) : x)),
         ),
       ],

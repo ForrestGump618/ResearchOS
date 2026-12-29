@@ -20,8 +20,8 @@ import {
 } from "./migration";
 import { levels, settings as modelSettings, effortLabels } from "./dsh";
 import { collect, dropped, manifest, type Incoming } from "./intake";
-import { FolderOpen, ChevronRight, RefreshCw, CircleAlert, BookOpen, Check, Dot } from "lucide-react";
-import { Answer, ResponseActions, Exchange, Starters } from "./Answer";
+import { FolderOpen, FolderTree, Play, FilePenLine, ChevronRight, RefreshCw, CircleAlert, BookOpen, Check, Dot } from "lucide-react";
+import { Answer, ResponseActions, Exchange } from "./Answer";
 import { needsDeepSeekSetup } from "./address";
 import { key6, read6, remember as keepMemo, Memo } from "./pulse";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
@@ -80,6 +80,7 @@ function UserMessages({
 }
 function RunPlan({ plan, trace = [] }: { plan?: string; trace?: string[] }) {
   if (!plan && !trace.length) return null;
+  const failures = trace.filter(step => step.startsWith("本步未完成")).length;
   return (
     <details className="steps71">
       <summary>
@@ -87,7 +88,7 @@ function RunPlan({ plan, trace = [] }: { plan?: string; trace?: string[] }) {
         <span className="crop">
           {plan?.trim().split("\n")[0].replace(/^#\s*/, "") || "查看过程"}
         </span>
-        {trace.length > 0 && <small>{trace.length} 步</small>}
+        {trace.length > 0 && <small>{trace.length} 步{failures ? " · 含 " + failures + " 次失败" : ""}</small>}
       </summary>
       {plan && <Answer text={plan.trim().split("\n").slice(1).join("\n")} />}
       {trace.length > 0 && (
@@ -269,13 +270,16 @@ export function useConversation(
   }
   const inbox = useRef(new Inbox());
   const [interjections, posted] = useState<string[]>([]);
+  const [applying, setApplying] = useState(false);
   const currentDraft = useRef(q);
+  const submitted = useRef("");
   currentDraft.current = q;
   function steer() {
-    if (!q.trim() || !request) return;
+    if (!q.trim() || !request || applying) return;
     try {
       inbox.current.push(q);
       posted([...inbox.current.published]);
+      currentDraft.current = "";
       change("");
       followView.current = true;
     } catch (e) {
@@ -304,8 +308,14 @@ export function useConversation(
       entries.reduce((n, x) => n + x.file.size, 0) > 256 * 1024 * 1024
     ) {
       const summary = directoryMap(entries);
-      attach([catalogFile(summary)]);
-      fail("目录已索引");
+      try {
+        const file = { ...catalogFile(summary), summaryOf: entries.length };
+        const {data, skipped} = collect(files, [file]);
+        if (skipped) throw Error("已有同名摘要，请先移除或选择项目目录");
+        attach(data);
+      } catch (error) {
+        fail(String(error));
+      }
       return;
     }
     try {
@@ -336,17 +346,37 @@ export function useConversation(
     );
     e.target.value = "";
   };
+  useEffect(() => {
+    if (!model && all[0]) pick(all[0].name);
+  }, [model, all[0]?.name]);
   const current = all.find((t) => t.name === model);
   const blocked =
     !!project?.restricted ||
     !!(target && restricted(target, a.items)) ||
     localStorage.getItem("research.localOnly") === "1";
+  const fileMismatch = ctx.plain && files.length > 0;
+  const unavailable = blocked || !current || fileMismatch;
+  const outlineOnly = useMemo(() => {
+    if (!project || project.studio) return false;
+    const linked = a.items.filter(t=>t.projectId === project.id && !t.deleted && !t.archived);
+    return linked.some(t=>t.kind === "dataset" && (t.tags?.includes("目录摘要") || t.tags?.includes("原件索引")))
+      && !linked.some(t=>t.sourceLocal || t.files?.length);
+  }, [a.items, project]);
+  const openFolderAction = (mode:"folder"|"organize"|"run"|"agent") =>
+    window.dispatchEvent(new CustomEvent("ros:studio",{ detail:{ mode, pid: project?.id } }));
+  const openProjectFolder = () => openFolderAction("folder");
   const [steps, log] = useState<string[]>([]);
   const abort = useRef<() => void>(() => {}),
     generation = useRef(0);
   const cancel = () => {
     generation.current++;
     abort.current();
+    abort.current = () => {};
+    setApplying(false);
+    if (submitted.current && !currentDraft.current.trim()) {
+      change([submitted.current, ...inbox.current.published].join("\n"));
+    }
+    submitted.current = "";
     wait(false);
     type("");
     ask(undefined);
@@ -494,6 +524,7 @@ export function useConversation(
       );
       if (blocked) throw Error("此范围已停用模型外发");
       if (!current) throw Error("请先在设置中连接模型");
+      if (fileMismatch) throw Error("无上下文模式不读取附件，请选择仅引用或移除附件");
       if (needsDeepSeekSetup(current.endpoint, current.protocol))
         throw Error(
           "请在模型设置中选 Chat 并填写 https://api.deepseek.com/chat/completions",
@@ -537,7 +568,7 @@ export function useConversation(
         ctx.descriptions,
         ...relevantMemory(ctx.only ? [] : memories,q)
           .map((t) => "用户选择的记忆 · " + t.text),
-        project &&
+        !ctx.only && project &&
           "项目 " + project.title + " id=" + project.id + " rev=" + project.rev,
         target &&
           "当前对象 " +
@@ -616,6 +647,8 @@ export function useConversation(
         requestedAt,
       };
       if (ticket !== preparing.current) return;
+      submitted.current = q;
+      currentDraft.current = "";
       change("");
       ask(next);
       await send(next);
@@ -663,7 +696,8 @@ export function useConversation(
         await guard.propose(
           [],
           undefined,
-          JSON.stringify(request.remote?.tool, null, 2),
+          [request.remote!.port!.name, request.remote!.tool!.name,
+            request.remote!.port!.endpoint, JSON.stringify(request.remote!.tool!.arguments, null, 2)].join("\n"),
         );
         if (!valid()) return;
         const result = await call<any>("mcp_request", {
@@ -726,6 +760,7 @@ export function useConversation(
             request9:request.prompt,
             thread9:thread,
             only9:ctx.only,
+            readableParents:ctx.readableParents,
             requestedAt:request.requestedAt,
             endpoint8: ctx.environment || "__local_only__",
             permit8: (message) => guard.propose([], controller.signal, message),
@@ -749,13 +784,19 @@ export function useConversation(
           const applyFollowups = () => {
             if(partial) return;
             try {
-              finish();
+              const applied = finish();
+              if (applied) trace.current.push("已保存偏好、提醒或追踪共 " + applied + " 项");
             } catch (e) {
+              text = "偏好、提醒或追踪未能保存。请核对后重试。";
+              trace.current.push("偏好、提醒或追踪未能保存");
               fail("请核对记忆与追踪 · " + String(e));
             }
           };
           if (merged.changes.length || merged.effects.length) {
             if(partial) merged.interrupted=true;
+            // Once review/commit starts we can no longer consume another
+            // supplement. Leave any new text in the composer for the next turn.
+            setApplying(true);
             const receipt = await execute(merged, controller.signal);
             if (merged.changes.length) receipt8.current = merged.id;
             if (valid()) {
@@ -779,14 +820,21 @@ export function useConversation(
             const prompt = [
               input.text,
               ...feed.published.map((x) => "用户补充：" + x),
-            ].join("\\n");
+            ].join("\n");
             if (prompt.length > current.budget)
               throw Error("补充内容超过输入上限");
-            text = await call<string>("ask_model", {
-              input: { ...input, text: prompt },
-              scope: scope(project),
-            });
+            const job = crypto.randomUUID();
+            abort.current = () => { void call("cancel_agent",{job}).catch(()=>{}); };
+            const reply = await feed.next(
+              call<string>("ask_model", {
+                job,
+                input: { ...input, text: prompt },
+                scope: scope(project),
+              }),
+              abort.current,
+            );
             if (!valid()) return;
+            if (reply !== undefined) text = reply;
           } while (feed.waiting);
         }
         if (!valid()) return;
@@ -804,6 +852,9 @@ export function useConversation(
       }
     } finally {
       if (valid()) {
+        submitted.current = "";
+        setApplying(false);
+        abort.current = () => {};
         wait(false);
         type("");
       }
@@ -815,7 +866,7 @@ export function useConversation(
         !request &&
         !q.trim() &&
         !pdf &&
-        (current ? (
+        current && !blocked && (
           <div className="intro8 intro91">
             <strong>{target?.title || project?.title || "今天想做点什么？"}</strong>
             {(target?.kind==="experiment"?[
@@ -841,15 +892,7 @@ export function useConversation(
               })
             }}>{name}<span>↗</span></button>)}
           </div>
-        ) : (
-          <Starters
-            project={project}
-            hasModel={!!current}
-            blocked={blocked}
-            choose={change}
-            connect={settings}
-          />
-        ))}
+        )}
       {turns.map((v, i) => (
         <div key={i} className={"turn"+(v.job8?" saved11":"")}>
           <UserMessages avatar={a.avatar} initial={v.q} extra={v.supplements} />
@@ -1004,12 +1047,60 @@ export function useConversation(
     run,
     progress:friendlyStep(steps.at(-1)),
     pending: !!request,
+    unavailable,
+    fileProfile: current,
+    fileBlocked: blocked,
+    folderMenu: (dismiss: () => void) => (
+      <>
+        <button onClick={() => {dismiss(); openProjectFolder()}}>
+          <FolderOpen size={17} />从目录建项目
+        </button>
+        {project?.studio && <>
+          <button onClick={() => {dismiss(); openFolderAction("organize")}}>
+            <FolderTree size={17} />整理目录
+          </button>
+          <button onClick={() => {dismiss(); openFolderAction("run")}}>
+            <Play size={17} />运行代码
+          </button>
+          <button onClick={() => {dismiss(); openFolderAction("agent")}}>
+            <FilePenLine size={17} />处理项目文件
+          </button>
+        </>}
+      </>
+    ),
     cancel,
     steer,
-    canSteer: request?.type === "model",
+    canSteer: request?.type === "model" && !applying,
     turns,
     attachment: (
       <>
+        {blocked ? (
+          <div className="agentHint" role="status">
+            <span>{localStorage.getItem("research.localOnly")==="1" ? "工作区仅限本地使用" :
+              project?.restricted ? "项目限制外发" : "当前资料限制外发"}，仅可使用本机工具。</span>
+            {a.route10 && <button type="button" onClick={()=>{close();a.route10?.("files","",project?.id)}}>查看本地资料</button>}
+          </div>
+        ) : !current ? (
+          <div className="agentHint" role="status">
+            <span>尚未连接模型。可先整理本地资料。</span>
+            {settings && <button type="button" onClick={settings}>连接模型</button>}
+          </div>
+        ) : null}
+        {outlineOnly && <div className="agentHint" role="status">
+          <span>此项目只有目录提纲，尚未逐件关联原件。</span>
+          <button type="button" onClick={openProjectFolder}>关联项目目录</button>
+        </div>}
+        {fileMismatch && <div className="agentHint" role="status">
+          <span>无上下文模式不读取附件。请移除附件或调整范围。</span>
+          <button type="button" onClick={ctx.useReferences}>切到仅引用</button>
+        </div>}
+        {ctx.only && directory && <div className="agentHint" role="status">
+          <span>当前范围不读取临时目录。若要查询目录，请在「参考范围」选择{project ? "当前项目" : "整个工作区"}。</span>
+        </div>}
+        {files.some(f=>f.summaryOf) && <div className="agentHint" role="status">
+          <span>仅生成目录摘要。本批 {files.find(f=>f.summaryOf)?.summaryOf} 份原件均略过，逐件可检索 0，已读 0，已归档 0。</span>
+          <button type="button" onClick={openProjectFolder}>逐件索引项目目录</button>
+        </div>}
         {localBusy && (
           <div role="status" className="trail7">
             正在核对目录…
@@ -1023,7 +1114,7 @@ export function useConversation(
                   <FolderOpen size={16} />
                   <span className="crop">{directory.name}</span>
                   <small>
-                    {directory.rows.length.toLocaleString()} 份
+                    临时可检索 {directory.rows.length.toLocaleString()} 份 · 略过 {directory.skipped}
                   </small>
                   <button
                     className="icon"
@@ -1071,14 +1162,15 @@ export function useConversation(
                 {portfolio.tasks.length} 项任务 <X size={13} />
               </button>
             )}
+            {directory && <button className="btn" disabled={localBusy} onClick={openProjectFolder}>打开项目目录并逐件索引</button>}
             {!project && (
               <button
                 className="btn"
-                aria-label="本地建档"
+                aria-label={portfolio?"按清单建项":"仅保存目录提纲"}
                 disabled={localBusy}
                 onClick={buildProject}
               >
-                {portfolio ? "按清单建项" : "本地建档"}
+                {portfolio ? "按清单建项" : "仅保存目录提纲"}
               </button>
             )}
           </div>

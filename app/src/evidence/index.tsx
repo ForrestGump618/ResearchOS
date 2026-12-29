@@ -2,6 +2,7 @@ import { Select } from '../Select'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import useEmblaCarousel from 'embla-carousel-react'
+import { runFacts } from '../results'
 import {
   ArrowUpRight,
   Check,
@@ -276,6 +277,18 @@ function ExportDialog({ item, a, close }: Base & Close) {
   )
 }
 
+function InputStatus({ resource: r }: { resource: Manifest }) {
+  const input = r.queryInput
+  if (!input) return r.runFacts ? <p>{r.runFacts}</p> : null
+  return <div style={{ overflowWrap: 'anywhere' }}>
+    <p>原表 {input.title} · v{input.rev} · {input.id}</p>
+    <p>SHA-256 {input.hash || '未记录'}</p>
+    <p className={input.warning ? 'ev-warn' : ''}>
+      {input.warning || '原表记录与指纹匹配，实际复算需核对文件可读性'}
+    </p>
+  </div>
+}
+
 function FreezeDialog({ item, a, close }: Base & Close) {
   const [manifest, set] = useState<Manifest[]>()
   const [error, setError] = useState('')
@@ -344,6 +357,7 @@ function FreezeDialog({ item, a, close }: Base & Close) {
               {r.title}　v{r.rev}
             </b>
             {r.missing && <p role="alert">未定位到原版本，保留缺失标记</p>}
+            <InputStatus resource={r} />
             <ManifestFiles files={r.files} />
           </div>
         ))}
@@ -430,6 +444,7 @@ function Relations({ item, a, panel, onChange }: { panel?: string; onChange?: Pr
                 </button>
               )}
             </div>
+            {current?.rev === l.rev && current && runFacts(current) && <p>{runFacts(current)}</p>}
             {!!warnings.length && (
               <div className="ev-warn">
                 {warnings.join(' · ')}
@@ -852,6 +867,7 @@ export function Frozen({ item, a }: Base) {
                   {r.title} · v{r.rev}
                 </b>
                 {r.missing && <p className="ev-warn">冻结时未找到原版本</p>}
+                <InputStatus resource={r} />
                 <ManifestFiles files={r.files} />
               </div>
             ))}

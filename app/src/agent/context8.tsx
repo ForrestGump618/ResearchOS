@@ -91,7 +91,7 @@ export function useContext8(
   const visible = plain ? [] : only
     ? available.filter(
         (t) =>
-          refs.includes(t.id) || t.id === target?.id || t.id === project?.id,
+          refs.includes(t.id) || t.id === target?.id,
       )
     : available.concat(
         project
@@ -142,7 +142,7 @@ export function useContext8(
   });
   const descriptions = [
     !only&&environment && "已启用的外部环境：" + environment,
-    "当前工作区 " + a.screen8,
+    only ? "仅限已引用资料。没有引用时不得读取项目记录。" : "当前工作区 " + a.screen8,
     excerpt &&
       "选区" +
         (pdf ? " · PDF 第" + pdf.page + "页" : "") +
@@ -271,7 +271,7 @@ export function useContext8(
   );
   const buttons = (
     <>
-      <IconBtn title="引用资料" onClick={() => {clearContext(false);set("添加资料")}}>
+      <IconBtn title="引用资料" onClick={() => {if(plain)limit(true);clearContext(false);set("添加资料")}}>
         <AtSign />
       </IconBtn>
         {!disabled && <Pop cls="scope92" title="参考范围" button={<><Layers3 />
@@ -375,11 +375,15 @@ export function useContext8(
   return {
     bar,
     buttons,
+    menuOpen: !!menu,
     extras11:(close:()=>void)=><>
       <button onClick={()=>{close();set("技能")}}><BookMarked size={16}/>技能</button>
       {speech&&<button onClick={()=>{close();voice()}}><Mic size={16}/>{listening?"正在听":"语音输入"}</button>}
     </>,
     visible,
+    // Authorization metadata only. Never add parent records to the tool corpus.
+    readableParents: only ? new Set(available.filter(x => x.kind==="project").map(x=>x.id)) : undefined,
+    useReferences: () => { clearContext(false); limit(true) },
     manual,
     linked,
     environment:only?"":environment,
@@ -388,7 +392,7 @@ export function useContext8(
     only,plain,
     resetSession:()=>{pin([]);select("");omit("");compare(undefined);choose("");filter("");set("")},
     trigger: (s: string) => {
-      if (/(?:^|\s)@$/.test(s)){clearContext(false);set("添加资料")}
+      if (/(?:^|\s)@$/.test(s)){if(plain)limit(true);clearContext(false);set("添加资料")}
       if (/(?:^|\s)\/$/.test(s)) set("技能");
     },
   };

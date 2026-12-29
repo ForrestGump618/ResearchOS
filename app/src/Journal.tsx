@@ -130,8 +130,9 @@ export function Alarms({
     mark([...seen, k]);
   };
   return (
-    <div className="alarm row" role="alert">
+    <div className="alarm row" role="alert" aria-label="到期提醒">
       <button
+        title={text + " · " + t.title}
         onClick={() => {
           clear();
           open(t);

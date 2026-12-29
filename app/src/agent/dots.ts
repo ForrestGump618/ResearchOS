@@ -1,6 +1,6 @@
-import {dateKey,shift,parseDay,makeItem,refOf,type Item} from "../model"
+import {dateKey,shift,parseDay,makeItem,refOf,calendarBookings,overlaps,timeRange,type Item,type TimeRange} from "../model"
 import {pendingNotices,nextContact} from "../tasks"
-import {key6,unreadStamp,type Watch,type Memo} from "./pulse"
+import {key6,memoAt,unreadStamp,type Watch,type Memo} from "./pulse"
 import {groupKey,read} from "./runtime"
 import type {Exchange} from "./Answer"
 import {restricted} from "../evidence/record"
@@ -8,7 +8,7 @@ import {restricted} from "../evidence/record"
 export const dotsKey=(ws:string|undefined,id:string,pid?:string)=>key6(ws,"dots."+id+"."+(pid||"all"))
 export type Thread={id:string;name?:string;turns:Exchange[];at?:number;pinned?:boolean}
 export type Follow={key:string;label:string;title:string;source:Item;rank:number}
-export type Step={source:string;rev:number;title:string;reason:string;date:string;time?:string;endTime?:string;done?:string;skipped?:boolean}
+export type Step={source:string;rev:number;title:string;reason:string;date:string;time?:string;endTime?:string;done?:string;skipped?:boolean;conflictTime?:{time:string;endTime:string}}
 export type Plan={horizon?:number;stamp:string;at:number;steps:Step[];model:string;preferences?:string}
 
 export function live(items:Item[],pid?:string){
@@ -27,14 +27,19 @@ export function review(items:Item[],pid?:string,today=dateKey()){
   const scheduled=new Set(rows.filter(x=>x.kind==="event"&&x.parentId&&x.date&&x.date>=today&&x.status!=="done").map(x=>x.parentId))
   const week=dateKey(shift(parseDay(today),7))
   const conflicts=new Set<string>()
-  const events=rows.filter(x=>(x.kind==="event"||x.kind==="task"&&!!x.time&&!children.get(x.id)?.some(c=>c.date===x.date&&c.time===x.time))&&x.status!=="done"&&x.date&&x.date>=today&&x.date<=tomorrow)
-    .sort((a,b)=>(a.date!+(a.time||"")).localeCompare(b.date!+(b.time||"")))
-  let previous:Item|undefined
-  for(const x of events){
-    if(x.time&&previous?.date===x.date&&previous?.endTime&&previous.endTime>x.time)
-      {add(x,"时间冲突",0,previous.title+" · "+x.title);conflicts.add(x.id)}
-    else if(x.kind==="event")add(x,x.date===today?"今天":"明天",x.date===today?2:4)
-    if(x.time&&x.endTime&&(previous?.date!==x.date||!previous?.endTime||previous.endTime<x.endTime))previous=x
+  const nearby=rows.filter(x=>x.date&&x.date>=today&&x.date<=tomorrow)
+  let previous:(TimeRange & {item:Item})|undefined
+  for(const slot of calendarBookings(nearby)){
+    const x=slot.item
+    if(previous && previous.item.date===x.date && overlaps(previous,slot)){
+      add(x,"时间冲突",0,previous.item.title+" · "+x.title)
+      conflicts.add(x.id)
+    }
+    if(!previous||previous.item.date!==x.date||previous.end<slot.end)previous=slot
+  }
+  for(const x of nearby){
+    if((x.kind==="event"||x.kind==="meeting")&&x.status!=="done"&&x.status!=="waiting"&&!conflicts.has(x.id))
+      add(x,x.date===today?"今天":"明天",x.date===today?2:4)
   }
   for(const x of rows){
     if(x.projectId) last.set(x.projectId,[last.get(x.projectId)||"",x.updatedAt||""].sort()[1])
@@ -86,6 +91,16 @@ export function preferenceStamp(memory:Memo[],pid?:string){
 export function planStamp(rows:Packet,watches:Watch[],pid?:string,memory:Memo[]=[]){
   return stamp(rows)+"#"+watches.filter(w=>w.project===pid&&w.unseen).map(w=>w.id+":"+unreadStamp(w)).sort().join(";")+"#"+preferenceStamp(memory,pid)
 }
+export function recordAccepted(plan:Plan,index:number,before:Item[],saved:Item[],watches:Watch[],pid?:string,memory:Memo[]=[]):Plan{
+  // Advance only over the confirmed writes. Unrelated edits before or during save remain visible.
+  const unchanged=plan.stamp===planStamp(packet(before,pid),watches,pid,memory)
+  const after=[...saved,...before].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))
+  return {
+    ...plan,
+    stamp:unchanged?planStamp(packet(after,pid),watches,pid,memory):plan.stamp,
+    steps:plan.steps.map((s,i)=>i===index?{...s,done:saved.at(-1)!.id}:s),
+  }
+}
 export function roadmap(plan:Plan|undefined,items:Item[],pid?:string,today=dateKey()){
   if(!plan)return []
   const sources=new Map(live(items,pid).filter(x=>!restricted(x,items)).map(x=>[x.id,x]))
@@ -103,10 +118,11 @@ export function roadmap(plan:Plan|undefined,items:Item[],pid?:string,today=dateK
   })
 }
 export function duePlan(previous:Plan|undefined,snapshot:string,horizon:number,now=Date.now()){
-  return !previous||dateKey(new Date(previous.at))!==dateKey(new Date(now))||
-    (previous.stamp!==snapshot||(previous.horizon||14)!==horizon)&&now-previous.at>=4*3600000
+  return !previous||now-previous.at>=4*3600000&&(
+    dateKey(new Date(previous.at))!==dateKey(new Date(now))||
+    previous.stamp!==snapshot||(previous.horizon||14)!==horizon)
 }
-export function parsePlan(text:string,rows:Packet,today=dateKey(),horizon=14):Step[]{
+export function parsePlan(text:string,rows:Packet,today=dateKey(),horizon=14,calendar=rows.map(r=>r.item)):Step[]{
   const list:unknown=JSON.parse(text.trim().replace(/^```(?:json)?\s*/i,"").replace(/```$/,""))
   if(!Array.isArray(list))throw Error("没有收到有效计划")
   const first=parseDay(today)
@@ -119,10 +135,12 @@ export function parsePlan(text:string,rows:Packet,today=dateKey(),horizon=14):St
     const clarify=(v:string)=>v.replace(/\bR\d+\b\s*(?:的\s*)?/g,id=>rows.find(r=>r.key===id.match(/R\d+/)?.[0])?.item.title||"").trim()
     const title=clarify(s.title).slice(0,100)
     // A scheduled task is already on the calendar. Keep preparation, not duplicates.
-    if((x.kind==="task"||x.kind==="event")&&x.date&&title===x.title&&x.date===s.date)continue
+    if(["task","event","meeting"].includes(x.kind)&&x.date&&title===x.title&&x.date===s.date)continue
     if(!title||steps.some(t=>t.title===title&&(t.source===x.id||t.date===s.date)))continue
-    if((x.kind==="task"||x.kind==="event")&&x.status==="done")continue
-    const timed=!(s.date===dateKey()&&today===dateKey()&&s.time<=new Date().toTimeString().slice(0,5))&&time.test(s.time)&&time.test(s.endTime)&&s.time<s.endTime&&!steps.some(t=>t.date===s.date&&t.time&&t.endTime&&t.time<s.endTime&&t.endTime>s.time)&&!rows.some(({item:t})=>(t.kind==="event"||t.kind==="task")&&t.status!=="done"&&t.date===s.date&&t.time&&t.time<s.endTime&&(t.endTime?t.endTime>s.time:t.time>=s.time))
+    if(["task","event","meeting"].includes(x.kind)&&x.status==="done")continue
+    const timed=!(s.date===dateKey()&&today===dateKey()&&s.time<=new Date().toTimeString().slice(0,5))&&
+      typeof s.time==="string"&&typeof s.endTime==="string"&&time.test(s.time)&&time.test(s.endTime)&&s.time<s.endTime
+    const conflict=timed&&busyOn(calendar,steps,s.date).some(r=>overlaps(r,timeRange(s.time,s.endTime)))
     // Reasons are shown over several days. Never save relative dates from a generated explanation.
     const reason=clarify(s.reason).slice(0,160)
     const relative=/今天|今日|明天|明日|后天|昨天|昨日|本周|下周|这周|上周|月底|下月/
@@ -131,16 +149,54 @@ export function parsePlan(text:string,rows:Packet,today=dateKey(),horizon=14):St
     if(wait&&(!date||date<today||date>dateKey(shift(first,horizon))||steps.some(t=>t.source===x.id)))continue
     const basis=wait?[x.contactTime||"09:00",x.dueOn?"约定 "+x.dueOn.slice(5).replace("-"," 月 ")+" 日回复":""].filter(Boolean).join(" · "):
       relative.test(reason)?(x.dueOn?"截止 "+x.dueOn:""):reason
-    steps.push({source:x.id,rev:x.rev,title:wait?"跟进「"+x.title+"」":title,reason:basis,date:date||s.date,...(!wait&&timed?{time:s.time,endTime:s.endTime}:{})})
+    const slot={time:s.time,endTime:s.endTime}
+    steps.push({source:x.id,rev:x.rev,title:wait?"跟进「"+x.title+"」":title,reason:basis,date:date||s.date,...(!wait&&timed?(conflict?{conflictTime:slot}:slot):{})})
     if(steps.length===(horizon>14?8:4))break
   }
   if(list.length&&!steps.length)throw Error("计划的来源或日期有误，请重新规划")
   return steps
 }
-export function applyStep(step:Step,items:Item[],withTime:boolean,now=new Date()){
+function busyOn(items:Item[],steps:Step[],date:string):TimeRange[]{
+  return [
+    ...calendarBookings(items.filter(t=>t.date===date)),
+    ...steps.filter(s=>!s.done&&!s.skipped&&s.time&&s.endTime&&s.date===date)
+      .map(s=>timeRange(s.time!,s.endTime!))
+  ].sort((a,b)=>a.start-b.start)
+}
+export const taskDeadline=(x:Item):string|undefined=>x.kind==="task"?(x.dueOn||x.through||x.date):undefined
+export function planOptions(step:Step,source:Item,items:Item[],steps:Step[],now=new Date()){
+  const deadline=taskDeadline(source)
+  const late=!!deadline&&step.date>deadline
+  const time=step.time||step.conflictTime?.time
+  const endTime=step.endTime||step.conflictTime?.endTime
+  if(!time||!endTime)return {deadline,late,conflict:false}
+  const span=timeRange(time,endTime)
+  const length=span.end-span.start
+  const others=steps.filter(t=>t!==step)
+  const calendar=live(items)
+  const busy=busyOn(calendar,others,step.date)
+  const conflict=busy.some(r=>overlaps(span,r))
+  const fmt=(m:number)=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")
+  const find=(date:string,from:number,until:number)=>{
+    if(date<dateKey(now)||length<=0)return
+    const ranges=date===step.date?busy:busyOn(calendar,others,date)
+    let start=Math.max(from,date===dateKey(now)?now.getHours()*60+now.getMinutes()+1:0)
+    for(const r of ranges){
+      if(r.start>=start+length)break
+      start=Math.max(start,r.end)
+    }
+    if(start+length<=until)return {date,time:fmt(start),endTime:fmt(start+length)}
+  }
+  const earlier=late&&deadline
+    ? find(deadline,span.start,1439)??find(deadline,8*60,span.start)
+    : undefined
+  const alternative=conflict?find(step.date,span.start,1439)??find(step.date,8*60,span.start):undefined
+  return {deadline,late,conflict,earlier,alternative}
+}
+export function applyStep(step:Step,items:Item[],withTime:boolean,now=new Date(),approvedDeadline?:string){
   const x=live(items).find(t=>t.id===step.source)
   if(!x||x.rev!==step.rev||restricted(x,items)||step.date<dateKey(now)||step.done||step.skipped)throw Error("资料或日期已变化，请重新规划")
-  if((x.kind==="task"||x.kind==="event")&&x.status==="done")throw Error("这件事已经完成")
+  if(["task","event","meeting"].includes(x.kind)&&x.status==="done")throw Error("这件事已经完成")
   if(x.plan?.needs?.some((n:{id:string})=>!items.some(t=>t.id===n.id&&t.status==="done"&&!t.deleted)))throw Error("先完成前置任务，再安排这一步")
   const pid=x.kind==="project"?x.id:x.projectId
   const task=x.kind==="task"&&x.status!=="done"?x:{...makeItem("task",step.title,pid),date:step.date,body:step.reason,origin:refOf(x),
@@ -151,8 +207,11 @@ export function applyStep(step:Step,items:Item[],withTime:boolean,now=new Date()
     if(task===x)throw Error("请直接打开原任务")
     return [task]
   }
-  if(!step.time||!step.endTime||Date.parse(step.date+"T"+step.time)<=now.getTime())throw Error("请重新选择时间")
-  if(live(items).some(t=>(t.kind==="event"||t.kind==="task")&&t.status!=="done"&&t.date===step.date&&t.time&&t.time<step.endTime!&&(t.endTime||t.time)>=step.time!&&t.endTime!==step.time))throw Error("时段已有安排，请调整时间")
+  const due=taskDeadline(x)
+  if(due&&step.date>due&&approvedDeadline!==due)throw Error("该时段晚于截止日 "+due+"，请提前安排或确认延后")
+  if(!step.time||!step.endTime||step.endTime<=step.time||!(Date.parse(step.date+"T"+step.time)>now.getTime()))throw Error("请重新选择时间")
+  const range=timeRange(step.time,step.endTime)
+  if(busyOn(live(items),[],step.date).some(t=>overlaps(t,range)))throw Error("时段已有安排，请调整时间")
   const slot={...makeItem("event",step.title,pid),date:step.date,time:step.time,endTime:step.endTime,parentId:task.id,experimentId:task.experimentId,batchId:task.batchId,body:step.reason}
   return task===x?[slot]:[task,slot]
 }
@@ -229,6 +288,6 @@ export function scheduleTimes(items:Item[],memories:Memo[],now=Date.now(),quiet=
     if(t.kind==="task"&&!t.dueOn&&t.status!=="done"&&(t.through||t.date)&&!t.remindAt&&t.lead==null&&!t.follow)
       push(Date.parse((t.through||t.date)+"T"+(t.time||"09:00")))
   }
-  for(const m of memories)if(!m.read&&m.day&&(!m.project||projects.has(m.project)))push(Date.parse(m.day+"T"+(m.time||"09:00")))
+  for(const m of memories)if(!m.read&&m.day&&(!m.project||projects.has(m.project)))push(memoAt(m))
   return [...times].sort((a,b)=>a-b).slice(0,512)
 }
