@@ -11,9 +11,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 checks={}
 steps={}
 caseGroup=sys.argv[1]
-final_run=caseGroup=='final'
+seven=caseGroup=='seven'
+final_run=caseGroup=='final' or seven
 if final_run: caseGroup='workflow'
-path=root.parent/'qa11'/('final.json' if final_run else caseGroup+'.json')
+path=root.parent/'qa11'/('seven.json' if seven else 'final.json' if final_run else caseGroup+'.json')
 path.parent.mkdir(exist_ok=True)
 def check(k,v):
  checks[k]=bool(v)
@@ -61,7 +62,7 @@ def run(p,model,token):
   low=p.get_by_role("option",name="关闭",exact=True)
   if low.count():low.first.click()
   else:p.keyboard.press("Escape")
- p.evaluate("""()=>{window.audit9=[];addEventListener('ros-step',e=>window.audit9.push(e.detail))}""")
+ p.evaluate("""()=>{window.recoveryCount=0;addEventListener("ros-resume",()=>window.recoveryCount++);window.audit9=[];addEventListener('ros-step',e=>window.audit9.push(e.detail))}""")
  def named(name):
   return next((x for x in live(p) if x["title"]==name),{})
  def ask(case,msg,allow=False,retry=True):
@@ -70,6 +71,7 @@ def run(p,model,token):
   before={v['id']:v['rev'] for v in live(p)}
   n=p.locator(".turn").count()
   log("start",case)
+  start=time.monotonic()
   p.evaluate("window.audit9=[]")
   p.get_by_label("任务描述").fill(msg);click(p,"发送")
   changed=False
@@ -86,6 +88,9 @@ def run(p,model,token):
      if allow: log("lookup",value.replace(token,'--')[:120])
      if not allow or not value.startswith("PubMed") or not re.fullmatch(r'PubMed\s+[a-zA-Z0-9_().,"*:\-\[\]\s]+',value):raise ValueError('unexpected service')
      click(p,"允许本次发送")
+    elif seven and p.get_by_role("button",name="保存已完成部分",exact=True).count():
+     check(case+" interrupted review",False)
+     click(p,"保存已完成部分")
     else:
      click(p,'全部接受')
     p.wait_for_timeout(650)
@@ -95,6 +100,7 @@ def run(p,model,token):
   p.wait_for_timeout(650)
   events=p.evaluate('window.audit9')
   steps[case]=events
+  log("timing",case,round(time.monotonic()-start,1),"resumes",p.evaluate("window.recoveryCount"))
   success=sorted(set(k for e in events if not e['failed'] for k in e["tools"]))
   failed=sorted(set(k for e in events if e['failed'] for k in e["tools"]))
   ans=p.locator(".turn").last.locator(".answer7").last.inner_text() if p.locator(".turn").count()>n and p.locator(".turn").last.locator(".answer7").count() else p.locator('.desk').inner_text()[-140:]
@@ -136,6 +142,9 @@ def run(p,model,token):
   if not result:raise ValueError("no saved result")
   ans=ask("journal","把刚才核算出的有效人数和平均值追加到「首次质控」批次的结果与讨论，注明是模拟数据。不要额外建笔记。")
   check("journal",all(k in named("首次质控").get("results10","") for k in ("2","9","模拟")))
+  if seven:
+   check("journal only",all(named("首次质控").get(k)==batch.get(k) for k in ("body","design10")))
+   check("single journal edit",sum(e["tools"].count("lab_entry") for e in steps["journal"] if not e["failed"])==1)
   ans=ask("follow",f"核对缺失评分这件事在等小林回复。他说「{day(6)} 把字典给你」，请记下原话和承诺日期，{day(5)} 早上十点提醒我联系他，之后每三天一次，跳过周末。更新原来的任务。")
   wait=named("核对缺失评分")
   check("follow",wait.get("status")=="waiting" and wait.get("follow")==day(5) and wait.get("dueOn")==day(6) and wait.get("cadence10")==3 and wait.get("weekdays10") and wait.get("contactTime")=="10:00" and bool(wait.get("contacts10")))
@@ -151,8 +160,23 @@ def run(p,model,token):
    check("closed",named("核对缺失评分").get("status")=="done" and named("核对缺失评分").get("completedAt"))
    check("stopped",not named("核对缺失评分").get("follow"))
    check("ref_linked",bool(refs) and batch.get("id","?") in named(refs[0]["title"]).get("links10",[]))
+   if seven:
+    saved=live(p)
+    check("one result",len([t for t in saved if t.get("querySnapshot")])==1)
+    check("one task",len([t for t in saved if t["kind"]=="task"])==1 and not any(t["kind"]=="event" for t in saved))
+    check("one note",len(refs)==1 and len([t for t in saved if t.get("origin",{}).get("id")==refs[0]["id"]])==1)
+    check("seven rounds",len(steps)==7 and all(steps.values()))
+    if "receipt tree" not in checks:check("receipt tree",False)
+    check("same task",named("核对缺失评分").get("id")==task["id"] and named("核对缺失评分").get("batchId")==batch['id'])
+    check("single experiment and batch",len([t for t in saved if t.get("exp10")])==2 and named("首次质控").get("experimentId")==exp["id"])
+    check("same dataset and input hash",named("模拟评分表").get("id")==data["id"] and named("模拟评分表")["files"][0]["hash"]==ff["hash"])
+    check("one paper",len([t for t in saved if t["kind"]=="reference"])==1)
+    check("no extra records",len(saved)==8)
+    log("resumed",p.evaluate("window.recoveryCount"))
+    return_check={t['id']:t['rev'] for t in saved}
  check("scope",all(x.get("projectId")==project["id"] for x in live(p) if x["kind"]!="project"))
  check("storage",token not in p.evaluate("JSON.stringify(localStorage)"))
+ if seven:return return_check
 
 
 try:
@@ -168,11 +192,26 @@ try:
   phase="start"
   with sync_playwright() as pw:
    with session(pw) as page:
-    try:run(page,model,token)
+    try:original=run(page,model,token)
     except Exception as exc:
      path.write_text(json.dumps(dict(model=model,events=steps,checks=checks),ensure_ascii=False,indent=2),encoding='utf8')
      log('step error',phase,type(exc).__name__,__import__('traceback').extract_tb(exc.__traceback__)[-1].lineno)
      raise
+   if seven:
+    with session(pw) as restarted:
+     restored=live(restarted)
+     check("restart",original=={t["id"]:t["rev"] for t in restored})
+     query=next(t['querySnapshot'] for t in restored if t.get("querySnapshot"))
+     replay=invoke(restarted,"analyze_table",headers=["code","visit","score"],rows=[["A","1","6"],["A","2","10"],["B","1",""],["C","1","10"]],sql=query["sql"])
+     check("replay",all(replay[k]==query["output"][k] for k in ("columns","rows","inputRows")))
+     source=next(t for t in restored if t["kind"]=="dataset")
+     result=next(t for t in restored if t.get("querySnapshot"))
+     paper=next((t for t in restored if t["kind"]=="reference"),{})
+     batch=next(t for t in restored if t.get("exp10") and t.get("experimentId"))
+     task=next(t for t in restored if t["kind"]=="task")
+     check("restart provenance",result["origin"]["id"]==source["id"] and source["files"][0]["hash"]==query["hash"])
+     check("restart links",all(t.get("batchId")==batch["id"] or batch["id"] in t.get("links10",[]) or t.get("id") in batch.get("links10",[]) for t in [source,task,result,paper]))
+     check("restart complete",task.get("status")=="done" and not task.get("follow"))
  path.write_text(json.dumps(dict(model=model,events=steps,checks=checks),ensure_ascii=False,indent=2),encoding='utf8')
  log("done",sum(checks.values()),len(checks))
  if not all(checks.values()):sys.exit(2)

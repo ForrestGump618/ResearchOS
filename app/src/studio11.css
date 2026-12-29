@@ -604,3 +604,108 @@ html body .v10 .agentInput:has(.running11) {
     justify-content: center;
   }
 }
+
+.v10 .desk .working12 {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-weight: 500;
+}
+.v10 .desk .working12 i {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  opacity: .8;
+  animation: working12 1.55s ease-in-out infinite;
+}
+@keyframes working12 {
+  0%, 100% { transform: scale(.8); opacity: .45 }
+  50% { transform: scale(1); opacity: .95 }
+}
+.v10 .desk .receipt81 .next11 { flex-wrap: wrap; row-gap: 4px; }
+.v10 .desk .next11 button:focus-visible {
+  outline: 2px solid var(--brand7);
+  outline-offset: 1px;
+}
+
+.v10 .desk .preview12 {
+  background: var(--mist10);
+  border-radius: 12px;
+  gap: 10px;
+  padding: 15px 16px 12px;
+  line-height: 1.55;
+}
+.preview12 :is(.destination12,.host12,.scope12,summary,.destination12 span) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.preview12 .destination12 { justify-content: space-between; }
+.preview12 .destination12 strong { font-size: 15px; font-weight: 600; min-width: 0; }
+.preview12 .destination12 span { flex-shrink: 0; color: var(--brand7); }
+.preview12 :is(.host12,.scope12,details) { color: var(--muted); font-size: 13px; }
+.preview12 :is(.scope12,.host12) svg { flex-shrink: 0; }
+.preview12 .scope12 { align-items: flex-start; }
+.preview12 .scope12 svg { margin-top: 3px; }
+.preview12 .items12 { display: flex; flex-wrap: wrap; gap: 4px; }
+.preview12 .items12 span {
+  background: var(--paper);
+  color: var(--brand7);
+  border-radius: 5px;
+  padding: 3px 7px;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.preview12 details summary { cursor: pointer; list-style: none; width: fit-content; padding-block: 2px; }
+.preview12 summary::-webkit-details-marker { display: none; }
+.preview12 summary svg { transition: transform 160ms ease; }
+.preview12 details[open] summary svg { transform: rotate(90deg); }
+.preview12 details[open] summary { margin-bottom: 6px; }
+.preview12 .row10 button { padding: 5px 11px; border-radius: 7px; }
+html body .v10 .desk .preview12 .row10 button.action10 {
+  background: var(--brand7); color: white; font-weight: 500; box-shadow: none;
+}
+html body .v10 .desk .preview12 .row10 button.action10:hover { filter: brightness(1.1); }
+.v10 .desk .steps71 ol { list-style: none; padding: 0 0 0 3px; margin-block: 7px 12px; }
+.v10 .desk .steps71 li[data-state] {
+  display: flex; align-items: flex-start; gap: 9px; line-height: 1.6;
+  font-size: 13px; padding: 3px 0; overflow-wrap: anywhere;
+}
+.v10 .desk .steps71 li[data-state] svg { flex: none; width: 15px; height: 15px; margin-top: 3px; }
+.steps71 li:is([data-state="read"],[data-state="done"]) svg { color: var(--brand7); }
+.steps71 li[data-state="error"] svg { color: #ae7751; }
+.steps71 li[data-state="resume"] svg { animation: spin12 680ms ease-out; }
+@keyframes spin12 { from { transform: rotate(-200deg); } }
+
+.compact12 { font-size: 13px; line-height: 1.65; color: var(--muted); }
+.compact12 > summary {
+  display: flex; align-items: center; gap: 7px;
+  cursor: pointer; list-style: none; width: fit-content; max-width: 100%;
+}
+.compact12 > summary::-webkit-details-marker { display: none; }
+.compact12 > summary::before {
+  display: inline-block; content: ""; width: 6px; height: 6px;
+  border-top: 1.5px solid; border-right: 1.5px solid;
+  transform: rotate(45deg); transition: transform .16s ease;
+}
+.compact12[open] > summary::before { transform: rotate(135deg); }
+.compact12 > summary:hover, .request12 > summary:hover { color: var(--brand7); }
+.v10 .desk .preview12 {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.preview12 > :not(.request12,.row10), .preview12 .request12[open], .preview12 .request12[open]+.row10 { grid-column: 1/-1; }
+.preview12 .request12 { min-width: 0; }
+.preview12 .request12 b { font-size: 13px; font-weight: 500; color: var(--brand7); }
+.preview12 .request12 .items12 { margin: 6px 0 10px; }
+.preview12 .request12 pre { padding: 11px; background: var(--paper); border-radius: 7px; }
+.preview12 .row10 { gap: 3px; }
+.preview12 .request12 > summary { flex-wrap: wrap; gap: 4px; }
+.preview12 .request12 > summary > svg { flex-shrink: 0; }

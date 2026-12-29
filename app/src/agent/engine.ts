@@ -32,6 +32,7 @@ export type Batch = {
   steps: Step[];
   changes: Item[];
   expected: Record<string, number>;
+  interrupted?: boolean;
   effects: Change[];
 };
 export const side = (n: string) =>

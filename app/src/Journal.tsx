@@ -66,7 +66,6 @@ export function Journal({
   const jobs = jobsFor(ws);
   return (
     <div className="scroll recycle">
-      <p className="sub">本机最近 100 组操作 · 仅撤销版本仍一致的变更</p>
       {!jobs.length && <p>暂无操作</p>}
       {jobs.map((j) => (
         <div key={j.id} className="cmdRow">

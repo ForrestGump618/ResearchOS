@@ -114,7 +114,7 @@ export function Picker({
             </button>
           ))
         ) : (
-          <p className="sub">当前范围内没有匹配的内容</p>
+          <p className="sub">暂无匹配项</p>
         )}
       </div>
     </div>

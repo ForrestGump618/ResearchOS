@@ -705,7 +705,6 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
         <section className="dl-block">
           <div className="dl-flex">
             <b>冻结记录</b>
-            <span className="dl-faint">输入与参数随每次运行保留</span>
           </div>
           {runs.map((x) => (
             <button
@@ -830,7 +829,7 @@ function LabView({ item, items, save, open,restore:recover,agent }: Props) {
                   {run.parent && <div>上次运行　{run.parent}</div>}
                   <div>
                     算法版本 {run.engine}
-                    。复算仅在本机比较汇总、图点和质控标记，未做独立环境验证。
+                     · 本机复算（汇总、图点、质控）
                   </div>
                 </>
               )}

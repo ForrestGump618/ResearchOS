@@ -184,7 +184,7 @@ export function DotsPanel({a,project,dots,close}:{a:Actions;project?:Item;dots:R
     {dots.problem&&<p role="alert">{dots.problem}</p>}
     {plan&&allowed&&<section className="plan91">
       <div className="bar91"><strong>{plan.horizon===90?"三个月":plan.horizon===30?"一个月":"两周"}计划</strong><time>{new Date(plan.at).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</time></div>
-      {stale&&<div className="changed92"><RefreshCw size={14}/>资料有更新，可以重新安排</div>}
+      {stale&&<div className="changed92"><RefreshCw size={14}/>资料已更新</div>}
       {!plan.steps.length&&<p>暂无新的跟进事项</p>}
       {plan.steps.map((step,i)=>{
         const t=available.find(t=>t.id===step.source)
@@ -211,10 +211,10 @@ export function DotsPanel({a,project,dots,close}:{a:Actions;project?:Item;dots:R
     <details><summary>记忆与自动跟进</summary>
       <label>跨会话理解<input type="checkbox" role="switch" disabled={!read(groupKey(ws,"history"),true)} checked={read(groupKey(ws,"history"),true)&&read(key("recall"),true)} onChange={e=>save(key("recall"),e.target.checked)}/></label>
       <label>自动规划 · {project?.title||"整个工作区"}<input type="checkbox" role="switch" checked={active} disabled={!active&&(!allowed||!profile())} onChange={e=>save(key("auto"),e.target.checked?modelTag():"")}/></label>
-      {active&&read(key("plan")+".failed",0)>(plan?.at||0)&&<p>上次规划未完成，稍后自动重试</p>}
-      <small>{profile()?.model||"所选模型"} 会参考标题、进度、时间、上次建议和已选偏好。每天更新，变化后至少间隔 4 小时。</small>
+      {active&&read(key("plan")+".failed",0)>(plan?.at||0)&&<p>规划未完成 · 待重试</p>}
+      <details className="compact12"><summary>{profile()?.model||"规划范围"} · 每日</summary>标题、进度、时间、上次建议与偏好。更新间隔至少 4 小时。</details>
       <label>后台提醒<input type="checkbox" role="switch" checked={dots.background} disabled={!primary()||!isTauri()} onChange={e=>save(dots.bgKey,e.target.checked)}/></label>
-      {dots.background&&<small role="status" className="clock91">{dots.error||(!dots.receipt?.enabled?"正在连接…":"关窗后在托盘运行 · "+dots.receipt.queued+" 个时刻 · 系统已接收 "+dots.receipt.system+" 个")}</small>}
+      {dots.background&&<small role="status" className="clock91">{dots.error||(!dots.receipt?.enabled?"正在连接…":"托盘运行 · 已排期 "+dots.receipt.queued+" · 系统接收 "+dots.receipt.system)}</small>}
     </details>
   </div>
 }

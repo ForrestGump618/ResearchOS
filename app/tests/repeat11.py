@@ -2,6 +2,9 @@
 from native2 import *
 model, token = "qa", "local-test"
 requests = []
+resume = "--resume" in sys.argv
+reject = "--reject" in sys.argv
+partial = "--partial" in sys.argv or reject
 class Reply(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -9,12 +12,25 @@ class Reply(http.server.BaseHTTPRequestHandler):
         req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         requests.append(req)
         i = len(requests)
-        if i <= 2:
-            f = {"name": "cohort_save", "arguments":json.dumps(params)}
+        if (partial or resume) and (i == 2 or (partial and i == 3)):
+            # No finish reason and no DONE. The broken call must never be applied.
+            self.send_response(200)
+            self.send_header("Content-Type","text/event-stream")
+            self.end_headers()
+            self.wfile.write(b'data: {"choices":[{"delta":{"content":"discard-me"}}]}\n\n')
+            return
+        if i == 1 or i == 2:
+            f = {"name": "cohort_save", "arguments":json.dumps(params if i==1 else dict(reversed(list(params.items()))))}
             delta = {"tool_calls":[{"index":0, "id":"save"+str(i), "type":"function", "function":f}]}
         else:
             delta = {"content":"有效人数 2，均值 9。"}
         obj = {"choices":[{"delta":delta, "finish_reason":"tool_calls" if i <= 2 else "stop"}]}
+        if not req["stream"]:
+            self.send_response(200)
+            self.send_header("Content-Type","application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"choices":[{"message":delta,"finish_reason":"stop"}]},indent=2).encode())
+            return
         self.send_response(200)
         self.send_header('Content-Type','text/event-stream')
         self.end_headers()
@@ -71,17 +87,41 @@ try:
             for _ in range(100):
                 p.wait_for_timeout(200)
                 if p.locator(".preview10:visible").count(): click(p, "确认发送")
-                elif p.locator(".review8:visible").count(): click(p, "全部接受")
+                elif p.locator(".review8:visible").count():
+                    if partial:
+                        assert not any(x.get("querySnapshot") for x in live(p))
+                        if reject:
+                            p.locator(".review8").get_by_role("button",name="取消",exact=True).click()
+                            break
+                        click(p,"保存已完成部分")
+                    else: click(p,"全部接受")
                 elif len(requests) >= 3 and not p.locator(".working7").count(): break
             p.wait_for_timeout(350)
             assert len(requests) == 3, len(requests)
             ack = requests[-1]["messages"][-1]["content"]
-            assert "已暂存这一份结果" in ack, ack[:350]
+            if resume or partial:
+                assert requests[1]["stream"] and not requests[2]["stream"]
+                assert requests[1]["messages"]==requests[2]["messages"]
+                assert "discard-me" not in p.locator(".desk").inner_text()
+            else:
+                assert json.loads(ack)["reuse"] and json.loads(ack)["result"]["output"]["rows"]==[[2,9,18]], ack[:350]
             saved = [t for t in live(p) if t.get("querySnapshot")]
-            assert len(saved)==1 and saved[0]["origin"]["id"]==data["id"], len(saved)
-            assert saved[0]["batchId"]==batch["id"] and saved[0]["experimentId"]==exp["id"]
-            assert saved[0]["querySnapshot"]["output"]["rows"] == [[2,9,18]]
-            print("PASS two identical streamed saves, one durable result, original dataset, batch, experiment and mean 9")
+            if reject:
+                assert not saved and len(live(p)) == 4
+                print("PASS cancelled interrupted review without any writes")
+            else:
+                if resume:
+                    p.locator(".turn .steps71 summary").last.click()
+                    p.wait_for_timeout(400)
+                    p.locator(".desk").screenshot(path=root.parent/"qa11"/"resumed-trace12.png")
+                    assert p.locator(".next11").get_by_role("button",name="查看原表").count()==1
+                    assert p.locator(".next11").get_by_role("button",name="查看批次").count()==1
+                    print("PASS source table and batch navigation on receipt")
+                assert len(saved)==1 and saved[0]["origin"]["id"]==data["id"], len(saved)
+                assert saved[0]["batchId"]==batch["id"] and saved[0]["experimentId"]==exp["id"]
+                assert saved[0]["querySnapshot"]["output"]["rows"] == [[2,9,18]]
+                label="partial reviewed" if partial else "stream resumed" if resume else "two identical streamed saves"
+                print("PASS "+label+", one durable result, original dataset, batch, experiment and mean 9")
 finally:
     server.shutdown()
     server.server_close()

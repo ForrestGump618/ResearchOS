@@ -33,6 +33,7 @@ import {
   day10,
   dayAfter,
   fallsIn,
+  contactDay, taskSortKey,
   progress10,
   bindings,
 } from "./workspace10";
@@ -267,7 +268,7 @@ export function Task10({
     exp = a.items.find((x) => x.id === (t.batchId || t.experimentId));
   const date =
     t.follow && t.status === "waiting"
-      ? dateKey(new Date(nextContact(t)))
+      ? contactDay(t)
       : t.date || t.dueOn;
   function move(i: number) {
     void a
@@ -318,7 +319,7 @@ export function Task10({
           className={date < dateKey() && t.status !== "done" ? "late10" : ""}
         >
           {date === dateKey() ? "今天" : date.slice(5)}{" "}
-          {t.status === "waiting" ? t.contactTime : t.time}
+          {t.status === "waiting" && t.follow ? (t.contactTime || "09:00") : t.time}
         </span>
       )}
       <Pop title="任务操作" cls="icon10" button={<Ellipsis />}>
@@ -390,11 +391,7 @@ export function Plan10({
       : "清单";
   const tasks = openTasks(rows)
     .filter((t) => range==="全部跟进"?group10(t)===1:fallsIn(t, range, from, to))
-    .sort((x, y) =>
-      ((x.follow || x.date || x.dueOn || "z") + (x.time || "")).localeCompare(
-        (y.follow || y.date || y.dueOn || "z") + (y.time || ""),
-      ),
-    );
+    .sort((x,y) => taskSortKey(x).localeCompare(taskSortKey(y)));
   async function add() {
     try {
       const date =

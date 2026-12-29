@@ -1,6 +1,6 @@
 import { dateKey, Item, makeItem, refOf, shift } from "./model";
 import { liveRows, setPhase, phases } from "./studio";
-import { references } from "./tasks";
+import { nextContact, references } from "./tasks";
 
 export type Section = {
   key: string;
@@ -45,21 +45,33 @@ export const dayAfter = (s: string, n: number, weekdays = false) => {
   if (weekdays) while ([0, 6].includes(t.getDay())) t.setDate(t.getDate() + 1);
   return dateKey(t);
 };
+// Keep the original appointment intact. The contact date can move to Monday
+// and repeats independently; use the same occurrence for sorting and display.
+export function contactDay(x:Item, now=Date.now()) {
+  if (!x.follow || x.status === "done") return;
+  const at=nextContact(x,now);
+  return Number.isFinite(at)?dateKey(new Date(at)):undefined;
+}
+export function taskSortKey(x:Item, now=Date.now()) {
+  const day=x.status==="waiting" && contactDay(x,now);
+  return day ? day+"T"+(x.contactTime || "09:00") : (x.date || x.dueOn || "z")+"T"+(x.time || "");
+}
 export function fallsIn(x: Item, range: string, start: string, end: string) {
   if (range === "全部") return true;
   const low = range === "自定义" ? start : day10(range === "明日" ? 1 : 0);
   const high = range === "近七天" ? day10(6) : range === "自定义" ? end : low;
+  const follow=contactDay(x);
   const dates = [
     x.date,
     x.dueOn,
-    x.follow,
+    follow,
     x.completedAt && dateKey(new Date(x.completedAt)),
   ].filter(Boolean);
   return (
     dates.some((d) => (!low || d >= low) && (!high || d <= high)) ||
     (range === "今日" &&
       x.status !== "done" &&
-      [x.dueOn, x.follow, x.date].some((d) => d && d < low))
+      [x.dueOn, follow, ...(x.status==="waiting" && follow ? [] : [x.date])].some((d) => d && d < low))
   );
 }
 export const progress10 = (x: Item, index: number): Item => ({

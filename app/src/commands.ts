@@ -236,7 +236,7 @@ export const tools = Object.entries(specs).map(
           k,
           {
             ...(name==="contact_update"&&k==="weekdays"?{enum:["是","否"]}:{}),
-            ...(name==="lab_entry"&&k==="section"?{enum:["设计","记录","结果"]}:{}),
+            ...(name==="lab_entry"&&k==="section"?{enum:["实验设计","实验记录","结果与讨论","设计","记录","结果"]}:{}),
             type: [
               "lead",
               "rev",
@@ -277,7 +277,7 @@ export function check(name: string, v: Record<string, any>) {
             : typeof v[k] !== "string")),
     )
   )
-    throw Error("工具参数无效");
+    throw Error(spec ? "工具参数无效。"+name+" 必填字段 "+(spec.inputSchema.required.join("、")||"无")+"。仅接受 "+Object.keys(spec.inputSchema.properties).join("、")+"。版本与页码用整数，省略空的可选字段。" : "工具参数无效");
   if (
     v.date !== undefined &&
     (!/^\d{4}-\d\d-\d\d$/.test(v.date) || dateKey(parseDay(v.date)) !== v.date)

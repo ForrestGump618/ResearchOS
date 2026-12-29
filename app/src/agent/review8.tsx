@@ -69,6 +69,7 @@ type Pending = {
   resolve: (v: Item[]) => void;
   reject: (e: Error) => void;
   external?: string;
+  interrupted?: boolean;
 };
 function field81(key: string, value: any, items: Item[]) {
   if (value == null || value === "") return "—";
@@ -126,7 +127,7 @@ export function useReview8(a: Actions) {
     else job?.reject(Error("已取消，未应用本次建议"));
   }
   useEffect(() => () => pending.current?.reject(Error("会话已关闭")), []);
-  function propose(rows: Item[], signal?: AbortSignal, external?: string) {
+  function propose(rows: Item[], signal?: AbortSignal, external?: string, interrupted?: boolean) {
     signal?.throwIfAborted();
     if (pending.current) throw Error("请先处理当前修改");
     return new Promise<Item[]>((resolve, reject) => {
@@ -134,7 +135,7 @@ export function useReview8(a: Actions) {
       const pieces = rows.map((x) =>
         chunks(old.find((t) => t.id === x.id)?.body || "", x.body || ""),
       );
-      const job = { rows, old, pieces, resolve, reject, external };
+      const job = { rows, old, pieces, resolve, reject, external, interrupted };
       pending.current = job;
       show(job);
       a.reveal8?.();
@@ -178,7 +179,7 @@ export function useReview8(a: Actions) {
   const remaining = pieces.length - handled;
   const title = review && (
     <div className="bar8 reviewTitle81">
-      <strong>{review.external ? "发送至外部工具" : "审阅修改"}</strong>
+      <strong>{review.external ? "发送至外部工具" : review.interrupted ? "任务中断 · 核对已完成部分" : "审阅修改"}</strong>
       {pieces.length > 0 && (
         <span aria-live="polite">
           {remaining ? "待处理 " + remaining : "已处理"}
@@ -342,7 +343,7 @@ export function useReview8(a: Actions) {
         <button className="btn primary" onClick={accept}>
           {review.external
             ? "允许本次发送"
-            : review.pieces.flat().some((p) => !p.keep)
+            : review.interrupted ? "保存已完成部分" : review.pieces.flat().some((p) => !p.keep)
               ? "应用所选"
               : "全部接受"}
         </button>

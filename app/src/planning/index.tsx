@@ -218,7 +218,7 @@ function Appointment({ r, patch }: { r: Resource; patch: (patch: Partial<Resourc
           onChange={(proof) => patch({ proof })}
         />
       </div>
-      <p>手动登记。确认后的预约固定在周历中，调整等待时长将保留该时段。</p>
+
     </>
   )
 }
@@ -968,7 +968,7 @@ export function Planning(props: Props) {
             v.id !== item.id &&
             v.projectId === item.projectId &&
             ['event', 'delivery', 'experiment', 'task', 'analysis', 'meeting', 'dataset'].includes(v.kind),
-        ) && <p>暂无其他活动。添加同项目活动后，可在此设置前置依赖。</p>}
+        ) && <p>暂无可选活动</p>}
       {!!successors.length && <p>后续活动　{successors.map((v) => v.title).join('、')}</p>}
       {issue && (
         <p role="alert" className="pl-attn">

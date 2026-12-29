@@ -1,3 +1,4 @@
+import { contactDay } from "../workspace10";
 import remarkMath from "remark-math";
 import katex from "rehype-katex";
 import "katex/dist/katex.min.css";
@@ -167,7 +168,9 @@ export function ResponseActions({
   affected.forEach(t=>visit(t,0))
   const task=affected.find(t=>t.kind==="task")
   const lab=affected.find(t=>t.exp10&&t.experimentId)||affected.find(t=>t.exp10)
-  const linkedLab=lab||visible(task?.batchId||task?.experimentId||"")
+  const analysis=affected.find(t=>t.querySnapshot)
+  const sourceTable=analysis?.origin?.id ? visible(analysis.origin.id) : undefined
+  const linkedLab=lab||visible(task?.batchId||task?.experimentId||analysis?.batchId||analysis?.experimentId||"")
   const created=job?.targets.filter(t=>t.old===0).length||0
   const summary=confirmed?(created===job?.targets.length?"已创建":created?"已保存":"已更新")+" "+(job?.targets.length||0)+" 项":job?.status||"相关记录"
   const liveDate=(x:Item)=>x.date?Number(x.date.slice(5,7))+"月"+Number(x.date.slice(8))+"日 "+(x.time||""):""
@@ -178,6 +181,8 @@ export function ResponseActions({
   const row = (x: Item,depth=0) => {
     const old = job?.targets.find((t) => t.id === x.id)?.old;
     const kind = x.kind==="experiment"&&!x.exp10?"task":x.kind;
+    const followDay=x.status==="waiting" && contactDay(x);
+    const follow=followDay?{...x,date:followDay,time:x.contactTime||"09:00"}:undefined;
     const label = x.exp10?(x.experimentId?"批次":"实验"):x.querySnapshot
       ? "分析结果"
       : x.template8
@@ -198,7 +203,7 @@ export function ResponseActions({
           </small>
           <ArrowUpRight size={14} />
         </button>
-        {x.kind==="task"&&x.date&&a.date11&&<button className="dateJump11" onClick={()=>a.date11?.(x)} title="跳转至对应日期"><CalendarCheck size={14}/>{liveDate(x)}</button>}
+        {follow && x.kind==="task" ? <button className="dateJump11" title="查看跟进安排" onClick={()=>open(x)}><CalendarCheck size={14}/>跟进 {liveDate(follow)}</button> : x.kind==="task"&&x.date&&a.date11&&<button className="dateJump11" onClick={()=>a.date11?.(x)} title="跳转至对应日期"><CalendarCheck size={14}/>{liveDate(x)}</button>}
         {x.querySnapshot && old !== undefined && x.rev === old + 1 && (
           <ReplayButton key={x.id + x.rev} note={x} items={a.items} />
         )}
@@ -225,9 +230,10 @@ export function ResponseActions({
           <div className="rows81">{ordered.map(({x,depth})=>row(x,depth))}</div>
           {confirmed&&<div className="next11">
             {task&&<button onClick={()=>open(task)}>查看任务</button>}
+            {sourceTable&&<button onClick={()=>open(sourceTable)} title={sourceTable.title}>查看原表</button>}
             {linkedLab&&<button onClick={()=>open(linkedLab)}>{linkedLab.experimentId?"查看批次":"打开实验"}</button>}
             {!task&&lab&&<button onClick={()=>a.create("dataset",{projectId:lab.projectId,experimentId:lab.experimentId||lab.id,batchId:lab.experimentId?lab.id:undefined,links10:[lab.id]})}>添加资料</button>}
-            {!linkedLab&&!task&&affected[0]&&<button onClick={()=>open(affected[0])}>查看详情</button>}
+            {!linkedLab&&!task&&!sourceTable&&affected[0]&&<button onClick={()=>open(affected[0])}>查看详情</button>}
             {!changed&&job&&a.undo8&&<button title="撤销本次操作" aria-label="撤销本次操作" disabled={undoing} onClick={async()=>{lock(true);try{await a.undo8?.(job.id)}catch(e){a.error(e)}finally{lock(false)}}}><Undo2 size={14}/>撤销</button>}
           </div>}
         </details>

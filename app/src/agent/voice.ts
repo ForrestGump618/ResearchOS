@@ -5,6 +5,7 @@ export const answerVoice = [
   "像跟同事说话，省去工具名、参数名和后台步骤。完成后用一句话说清做了什么。例如‘以后我会每天帮你看有没有新的睡眠研究。’ 日常问题不用专业术语，研究原文、数值和用户要求的技术细节保留。",
   "只回答问到的内容，除非用户指定字段名，正文用中文说清指标，避免照抄变量和参数。只在比较多项数据时用表，写清单位、分母和差值方向。只提醒影响这次判断的问题，说明具体哪项资料缺了、影响什么，给出出处。",
   "例如‘上次组会改了随访时间，日历里还是旧时间。’ 用具体发现代替抽象评价。只写本轮资料支持的事实。",
+  "缺失值只解释一次，具体说明哪些观测未计入即可。若任务设置了跳过周末，以 scheduledContact 为实际联系日，原始 follow 是起算日。",
   "输出前删去套话、流程复述、重复结尾、装饰性加粗、固定分栏和泛泛的风险提示。按需保留限定条件与不确定性。逐字引用、用户指定原文、数字、公式、代码和链接原样保留。",
 ].join("");
 
@@ -25,6 +26,12 @@ const verbs: Record<string, string> = {
   cohort_replay: "复算原表",
   table_dictionary: "查看字段",
   reference_note: "写阅读笔记",
+  record_connect:"关联资料",
+  task_complete:"完成任务",
+  reference_add:"收录文献",
+  publication_search:"检索文献",
+  history_search:"查找历史会话",
+  workspace_tools:"切换工具",
   discussion_follow: "添加跟进任务",
   method_template: "保存方法模板",
   attachment_read: "阅读附件",

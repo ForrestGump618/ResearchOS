@@ -825,12 +825,7 @@ export function Room({
               {right === "助手" ? (
                 <div className="readingActions">
                   <small>
-                    {selection.text
-                      ? "使用当前选段"
-                      : quote
-                        ? "使用本页文本" +
-                          (raw.length > 6000 ? "的前 6000 字" : "")
-                        : "本页暂无可提取文本"}
+                    {selection.text ? "选区" : quote ? (raw.length > 6000 ? "当前页 · 前 6000 字" : "当前页") : "本页无文本"}
                   </small>
                   <button
                     className="btn"
@@ -855,7 +850,7 @@ export function Room({
                   </button>
                   {embedded&&quote&&<div className="bar8">{["随手记","创建任务","论文引用"].map((s,i)=><button key={s} className="btn" onClick={()=>a.create(["idea","task","paper"][i],{title:s+" · "+x.title.slice(0,38),projectId:x.projectId,body:quote+"\\n\\n"+x.title+" · 第 "+page+" 页",origin:{id:x.id,kind:x.kind,title:x.title,rev:x.rev},quote})}>{s}</button>)}</div>}
             {lock ? (
-                    <p>当前仅使用本地工具</p>
+                    <p>仅本机</p>
                   ) : (
                     <>
                       <textarea
@@ -890,10 +885,7 @@ export function Room({
                       ))}
                     </>
                   )}
-                  <small>
-                    {needsSave ? "继续会先保存当前记录。" : ""}
-                    
-                  </small>
+                  {needsSave && <small>继续将先保存</small>}
                 </div>
               ) : (
                 <>
@@ -955,7 +947,6 @@ export function Room({
                       </div>
                     </>
                   )}
-                  <p>关闭阅读器后保存主记录，保留标记。</p>
                   {own
                     .filter(
                       (t) => (t.kind === "bookmark") === (right === "书签"),

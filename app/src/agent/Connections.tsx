@@ -731,7 +731,7 @@ export function Connections({
             }}
           />
           <small>
-            仅选择可信的独立程序。发现与调用会以当前用户权限启动，重启后需重新选择。重新发现同名服务会重置授权。
+            程序以当前用户权限运行。重启后重新选择，同名服务重置授权。
           </small>
           <div className="row">
             <button
@@ -814,7 +814,7 @@ export function Connections({
               }}
             />
           </label>
-          <small>同名导入会更新技能，执行前需确认。</small>
+          <small>同名技能将被更新</small>
         </>
       )}
       {section === sections[3] && (
@@ -828,9 +828,8 @@ export function Connections({
                 save(!memory);
               }}
             />
-            在这台设备保存最近 20 个会话
+            本机保留最近 20 个会话
           </label>
-          <small>按项目保存 · 关闭后仅本次可见</small>
           <button
             className="btn"
             onClick={() => {
@@ -857,12 +856,10 @@ export function Connections({
             />
             仅在本机处理 · 关闭外发与 MCP 连接
           </label>
-          <small>
-            受限项目始终禁止外发。模型请求、工具回传和写入分别确认。独立程序拥有本机用户权限。
-          </small>
+          <details className="compact12"><summary>访问权限</summary>受限项目禁止外发。独立程序以当前用户权限运行。</details>
           <details>
             <summary>
-              本工作区智能体工具 ·{" "}
+              工具 ·{" "}
               {Object.keys(catalog).filter((k) => !blocked.includes(k)).length}{" "}
               项启用
             </summary>
@@ -895,9 +892,7 @@ export function Connections({
               </small>
             </div>
           ))}
-          <small>
-            保留最近 200 次调用摘要。已保存的变更可在操作历史中撤销。
-          </small>
+
         </>
       )}
       {msg && <p role="status">{msg}</p>}

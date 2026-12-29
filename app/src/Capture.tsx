@@ -527,10 +527,7 @@ export function Capture({
         {sheets.length ? (
           <>
             <h3>选择工作表</h3>
-            <p>
-              读取单元格保存值。日期可能为序列号，显示格式与公式不参与计算。入库时保留原始工作簿与所选表的
-              CSV。
-            </p>
+            <details className="compact12"><summary>原工作簿 + CSV</summary>仅取已保存的值，日期可能是序列号。公式和样式不参与计算。</details>
             {sheets.map((t) => (
               <button
                 key={t.path}
@@ -667,9 +664,7 @@ export function Capture({
                 </tbody>
               </table>
             </div>
-            <p className="sub">
-              预览前 8 行 · 全表统计空白、NA、N/A、null、NaN，零值保留
-            </p>
+            <details className="compact12"><summary>前 8 行 · 全表统计</summary>空白、NA、N/A、null 和 NaN 计为缺失，保留零值。</details>
             {targets.map((t) => (
               <button
                 className="cmdRow"

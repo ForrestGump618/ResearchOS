@@ -556,7 +556,7 @@ export function Desk({
       if (
         changes.length &&
         (action === "建议" ||
-          changes.some((x) => {
+          batch.interrupted || changes.some((x) => {
             const old = lookup(x);
             return (
               !!old &&
@@ -571,7 +571,7 @@ export function Desk({
             );
           }))
       ) {
-        changes = await guard.propose(changes, signal);
+        changes = await guard.propose(changes, signal, undefined, batch.interrupted);
         signal.throwIfAborted();
       }
       for (const x of changes) {
@@ -719,7 +719,7 @@ export function Desk({
             )}
             {!batch && !form && (
               <div className="agentInput">
-                {chat.pending&&<div className="running11" role="status"><span>{chat.progress}…</span><button type="button" className="icon stop71" title="停止" aria-label="停止" disabled={saving} onClick={chat.cancel}><Square size={12} fill="currentColor"/></button></div>}
+                {chat.pending&&<div className="running11" role="status"><span className="working12"><i aria-hidden="true"/>{saving?"正在保存":chat.progress}</span><button type="button" className="icon stop71" title="停止" aria-label="停止" disabled={saving} onClick={chat.cancel}><Square size={12} fill="currentColor"/></button></div>}
                 {!chat.pending && chat.attachment}
                 {!chat.pending&&<div className="entryModes81">{ctx.bar}</div>}
                 <textarea
@@ -982,9 +982,7 @@ export function Desk({
               >
                 {t.title}
                 <small>
-                  {a.projects.find((p) => p.id === t.projectId)?.title ||
-                    "独立记录"}{" "}
-                  · v{t.rev}
+                  {a.projects.find((p) => p.id === t.projectId)?.title || "独立记录"}
                 </small>
               </button>
             ))}
@@ -1181,7 +1179,7 @@ export function Desk({
           </>
         ) : (
           <>
-            <p>只保存你主动收藏的本地指令。点击可重新编辑。</p>
+            {!memory.length && <p>暂无收藏</p>}
             {memory.map((t) => (
               <div className="row" key={t}>
                 <button

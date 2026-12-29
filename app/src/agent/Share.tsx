@@ -117,7 +117,7 @@ export function Share({ items, ws }: { items: Item[]; ws: string }) {
     >
       <summary>临时开放本机只读服务</summary>
       <small>
-        只向持有临时令牌的本机客户端开放所选项目的检索和排期等摘要。关闭此页即停止。请勿分享令牌。
+        本机凭令牌读取所选项目摘要。关闭即停，请勿分享令牌。
       </small>
       <div className="row">
         <Select

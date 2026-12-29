@@ -335,6 +335,8 @@ pub(crate) struct Request {
     input: Question,
     tools: Vec<Value>,
     follow: Option<Vec<Value>>,
+    #[serde(default)]
+    complete: bool,
 }
 #[tauri::command]
 pub(crate) async fn stream_agent(
@@ -343,12 +345,13 @@ pub(crate) async fn stream_agent(
     scope: Scope,
     request: Request,
     output: tauri::ipc::Channel<String>,
-) -> Result<()> {
+) -> Result<u32> {
     let Request {
         job,
         input,
         tools,
         follow,
+        complete,
     } = request;
     if job.len() > 80 || tools.len() > 128 {
         return Err("流式请求无效".into());
@@ -363,7 +366,7 @@ pub(crate) async fn stream_agent(
     }
     let proto = input.protocol.as_str();
     if proto != "Gemini" {
-        body["stream"] = json!(true);
+        body["stream"] = json!(!(complete && proto == "Chat"));
     }
     let mut functions = Vec::new();
     for tool in &tools {
@@ -441,6 +444,7 @@ pub(crate) async fn stream_agent(
         }
         map.insert(job.clone(), stop.clone());
     }
+    let mut delivered = 0u32;
     let res = until_stopped(&stop, async {
         // Repeat just this model request on a transient server status.
         // No streamed data has been delivered and no local steps are replayed.
@@ -481,12 +485,14 @@ pub(crate) async fn stream_agent(
                 let part = String::from_utf8(buffer.drain(..=end).collect())
                     .map_err(|_| "响应编码错误")?;
                 output.send(part).map_err(|_| "会话已结束")?;
+                delivered += 1;
             }
         }
         if !buffer.is_empty() {
             output
                 .send(String::from_utf8(buffer).map_err(|_| "编码错误")?)
                 .map_err(|_| "会话已结束")?;
+            delivered += 1;
         }
         preflight(&state, workspace_id, &scope).await
     })
@@ -494,7 +500,7 @@ pub(crate) async fn stream_agent(
     if let Ok(mut map) = RUNNING.lock() {
         map.remove(&job);
     }
-    res
+    res.map(|_| delivered)
 }
 
 fn search_url(query: &str) -> Result<Url> {

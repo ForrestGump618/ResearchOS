@@ -120,7 +120,6 @@ export function Preferences({
             ← 本机自动化
           </button>
           {message && <small role="status">{message}</small>}
-          <p>本地预检 · 写入前确认</p>
           {jobs.map((t) => {
             const project = group.find((p) => p.id === t.scope);
             const review = () => {
@@ -333,10 +332,7 @@ export function Preferences({
               添加规则
             </button>
           </div>
-          <small>
-            每条最多 30
-            次。应用关闭时暂停，重新打开按当前状态核对。结果仅保存在此设备。
-          </small>
+          <small>每条最多 30 次 · 退出时暂停</small>
         </>
       )}
     </div>

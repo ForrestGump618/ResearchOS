@@ -261,7 +261,7 @@ function ExportDialog({ item, a, close }: Base & Close) {
         ) : (
           <>
             <pre className="ev-copy">{result.text}</pre>
-            <p>请逐行核对正文中的个人信息、私密内容和共享范围。操作仅写入本地文件。</p>
+            <p>本机导出 · 请核对隐私与共享范围</p>
           </>
         )}
         {error && <p role="alert">{error}</p>}
@@ -329,7 +329,7 @@ function FreezeDialog({ item, a, close }: Base & Close) {
         <p>
           {panels(item).length} 个图版　{links(item).length} 条引用
         </p>
-        <p>保存只读正文、图注、来源版本和文件清单。原件仍在本工作区，冻结不会向期刊提交。</p>
+        <p>本地只读副本 · 正文、图注、来源与文件清单</p>
         <ManifestFiles files={attachments(item)} />
         {!!notes.length && (
           <div className="ev-notes">
@@ -693,7 +693,7 @@ export function Evidence(props: Props) {
           />
           {!!matches.length && <p className="ev-warn">相同标识　{matches.map((x) => x.title).join('、')}</p>}
           {['retracted', 'correction'].includes(item.publication) && (
-            <p className="ev-warn">文献状态已变，引用此来源的记录将提示复核。</p>
+            <p className="ev-warn">文献状态变更 · 引用待复核</p>
           )}
         </section>
       )}
@@ -757,7 +757,7 @@ export function Evidence(props: Props) {
                 导出稿件
               </button>
             </div>
-            {!saved && <p>保存后重新打开，即可冻结或导出当前版本。</p>}
+            {!saved && <p>保存后可冻结或导出</p>}
             {papers.length > 0 && (
               <details>
                 <summary>所有冻结稿 · {papers.length}</summary>

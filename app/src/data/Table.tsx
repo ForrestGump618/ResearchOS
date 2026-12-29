@@ -309,7 +309,7 @@ export function MatchPanel({
       <div className="dl-flex">
         <b>匹配检查</b>
         <span className="dl-faint">
-          按单位 ID 原文精确比对，重复 ID 只计一次
+          ID 精确匹配 · 已去重
         </span>
         <span className="dl-space" />
         <button
@@ -385,7 +385,7 @@ export function MatchPanel({
                   </tbody>
                 </table>
                 {targets.length > 500 && (
-                  <span>仅显示前 500 行，汇总包含全部。</span>
+                  <span>前 500 行 · 全表汇总</span>
                 )}
               </div>
               {extra.length > 0 && (

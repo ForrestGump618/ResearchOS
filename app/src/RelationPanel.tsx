@@ -382,7 +382,7 @@ export function Relations({ ws, x, patch, items, navigate, fail }: Props) {
                   if (t) patch(connectRecord(x, t));
                 }}
               >
-                <option value="">选择同项目任务、数据集或其他资料</option>
+                <option value="">选择项目资料</option>
                 {available.map((t) => (
                   <option key={t.id} value={t.id}>
                     {labels[t.kind]} · {t.title}

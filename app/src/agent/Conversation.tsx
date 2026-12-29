@@ -19,7 +19,7 @@ import {
 } from "./migration";
 import { levels, settings as modelSettings, effortLabels } from "./dsh";
 import { collect, dropped, manifest, type Incoming } from "./intake";
-import { FolderOpen, ChevronRight } from "lucide-react";
+import { FolderOpen, ChevronRight, Layers3, Database, ArrowUpRight, RefreshCw, CircleAlert, BookOpen, Check, Dot } from "lucide-react";
 import { Answer, ResponseActions, Exchange, Starters } from "./Answer";
 import { needsDeepSeekSetup } from "./address";
 import { key6, read6, remember as keepMemo, Memo } from "./pulse";
@@ -92,7 +92,10 @@ function RunPlan({ plan, trace = [] }: { plan?: string; trace?: string[] }) {
       {trace.length > 0 && (
         <ol>
           {trace.map((s, i) => (
-            <li key={i}>{s}</li>
+            <li key={i} data-state={s.startsWith("本步未完成")||s.includes("核对已完成")?"error":s.includes("续接")?"resume":s.startsWith("读取 · ")?"read":s.startsWith("已")?"done":"step"}>
+              {s.startsWith("本步未完成")||s.includes("核对已完成")?<CircleAlert/>:s.includes("续接")?<RefreshCw/>:s.startsWith("读取 · ")?<BookOpen/>:s.startsWith("已")?<Check/>:<Dot/>}
+              <span>{s}</span>
+            </li>
           ))}
         </ol>
       )}
@@ -102,6 +105,8 @@ function RunPlan({ plan, trace = [] }: { plan?: string; trace?: string[] }) {
 function friendlyStep(name?: string) {
   if (!name) return "连接模型";
   if (name.startsWith("第 ")) return name.split(" · ")[1] || "整理结果";
+  if (name.includes("续接")) return "重新连接，保留当前进度";
+  if (name.includes("核对已完成")) return "等待你核对修改";
   if (name.includes("SQL")) return "分析数据";
   if (name.includes("文献")) return "查阅文献";
   if (name.includes("表格")) return "核对字段";
@@ -300,7 +305,7 @@ export function useConversation(
     ) {
       const summary = directoryMap(entries);
       attach([catalogFile(summary)]);
-      fail("已生成目录索引。连接本地目录可按需读取原件。");
+      fail("目录已索引");
       return;
     }
     try {
@@ -708,7 +713,7 @@ export function useConversation(
                 if (valid()) type(buffer);
               });
           };
-          const { result, merged, finish } = await researchGraph({
+          const { result, merged, finish, partial } = await researchGraph({
             input,
             inbox: inbox.current,
             project,
@@ -738,7 +743,7 @@ export function useConversation(
             log: (s) => {
               if (valid()) {
                 if (!s.startsWith("第 ") && trace.current.at(-1)!==s) trace.current.push(s);
-                log((t) => [...t, s]);
+                log((t) => t.at(-1)===s?t:[...t, s]);
               }
             },
           }).finally(() => cancelAnimationFrame(frame));
@@ -747,6 +752,7 @@ export function useConversation(
             throw Error("补充已保留在输入框，请继续执行");
           text = result.text;
           const applyFollowups = () => {
+            if(partial) return;
             try {
               finish();
             } catch (e) {
@@ -754,10 +760,12 @@ export function useConversation(
             }
           };
           if (merged.changes.length || merged.effects.length) {
+            if(partial) merged.interrupted=true;
             const receipt = await execute(merged, controller.signal);
             if (merged.changes.length) receipt8.current = merged.id;
             if (valid()) {
               applyFollowups();
+              if (merged.changes.length) trace.current.push("已写入并核对 "+merged.changes.length+" 项");
               append(
                 q,
                 text.trim() || receipt,
@@ -906,12 +914,19 @@ export function useConversation(
           </div>
         );
       })}
-      {preview10&&<div className="preview10" role="region" aria-label="发送预览"><strong>{preview10.modelName}</strong>
-       <div>{preview10.address.split("/").slice(0,3).join("/")} · {current?.protocol} · {ctx.plain?"仅本条消息":ctx.only?"仅引用":project?"当前项目":"工作区"}</div>
-       <div>{preview10.provider} · API 连接</div>
-       <div>{preview10.included?.join("、")}</div>
-       {!ctx.plain&&!current?.textOnly&&<div>可按需读取 {ctx.visible.length} 条记录{directory&&!ctx.only?"及已连接目录":""}，工具结果会发给模型</div>}
-       <details><summary>查看首条请求</summary><div>通过已配置的 API 发送，未登录 ChatGPT 或调用 Codex 额度。</div><pre>{preview10.text}</pre></details>
+      {preview10&&<div className="preview10 preview12" role="region" aria-label="发送预览">
+       <div className="destination12">
+         <strong>{preview10.modelName}</strong>
+         <span><Layers3 size={14}/>{ctx.plain?"仅消息":ctx.only?"仅引用":project?"当前项目":"工作区"}</span>
+       </div>
+       <div className="host12"><ArrowUpRight size={14}/><span>{preview10.address.split("/").slice(0,3).join("/")}</span></div>
+       {!ctx.plain&&!current?.textOnly&&<div className="scope12"><Database size={14}/><span>可读 {ctx.visible.length} 条{directory&&!ctx.only?" · 本地目录":""} · 工具结果发送至模型</span></div>}
+       <details className="request12"><summary><ChevronRight size={14}/>发送内容{!!preview10.included?.length&&<b>{preview10.included.length}</b>}</summary>
+       {!!preview10.included?.length&&<div className="items12">
+         {preview10.included.map((v,i)=><span key={i} title={v}>{v}</span>)}
+       </div>}
+       <div>{preview10.provider} · {current?.protocol} API</div>
+       <pre>{preview10.text}</pre></details>
        <div className="row10"><button onClick={()=>review10(undefined)}>取消</button>
        <button className="action10" onClick={()=>{const t=preview10;review10(undefined);change("");ask(t);void send(ctx.plain,t)}}>确认发送</button></div></div>}
       {request && (
@@ -1028,7 +1043,7 @@ export function useConversation(
                   <FolderOpen size={16} />
                   <span className="crop">{directory.name}</span>
                   <small>
-                    {directory.rows.length.toLocaleString()} 份 · 本地
+                    {directory.rows.length.toLocaleString()} 份
                   </small>
                   <button
                     className="icon"
@@ -1060,8 +1075,7 @@ export function useConversation(
                         title={r.path}
                         onClick={() => change(q + " " + r.id + " ")}
                       >
-                        <small>{r.id}</small>
-                        <span className="crop">{r.path}</span>
+                        <span className="crop" title={r.id}>{r.path}</span>
                       </button>
                     ))}
                 </div>

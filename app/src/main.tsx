@@ -1,3 +1,4 @@
+import { version as appVersion } from "../package.json";
 import {Side10,Create10,Top10} from "./Shell10"
 import {Studio10,views10} from "./Studio10"
 import {opened10,owner10,personal10} from "./workspace10"
@@ -938,7 +939,7 @@ function App() {
               if (!pending) close();
             }}
           >
-            <small>Research OS　0.9.1</small>
+            <small title="Research OS">{appVersion}</small>
           </Head>
           <div className="settingsGrid71">
             <nav aria-label="设置分类" className="settingsNav71">
@@ -1076,7 +1077,7 @@ function App() {
                     </button>
                   </div>
                   <p className="sub">
-                    备份包含记录、历史和附件。恢复时请选择空目录。
+                    恢复需选择空目录
                   </p>
                 </>
               ) : (

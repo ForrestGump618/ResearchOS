@@ -2,6 +2,7 @@ import { Item, frozen, refOf, dateKey, parseDay } from "../model";
 import { connectRecord } from "../relations";
 import { link10, bindings, attached10 } from "../workspace10";
 import { setPhase } from "../studio";
+import { contactDay } from "../workspace10";
 
 export const describe11 = (t: Item) => ({
   ...refOf(t),
@@ -20,6 +21,7 @@ export const describe11 = (t: Item) => ({
   contactTime: t.contactTime,
   status: t.status,
   follow: t.follow,
+  scheduledContact: t.status==="waiting" ? contactDay(t) : undefined,
   expected: t.dueOn,
   waitingFor: t.waitingFor,
   doi: t.doi,
@@ -80,7 +82,7 @@ export function editExperiment(x: Item, section: string, text: string) {
   if (!x.exp10 || frozen(x) || !text.trim())
     throw Error("请选择允许编辑的实验或批次并填写内容");
   const key = (
-    { 设计: "design10", 记录: "body", 结果: "results10" } as Record<
+    { 设计: "design10", 实验设计:"design10", 记录: "body", 实验记录:"body", 结果: "results10", 结果与讨论:"results10" } as Record<
       string,
       string
     >

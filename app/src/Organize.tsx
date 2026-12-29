@@ -84,9 +84,7 @@ export function Organize({
           />
         )}
       </div>
-      <p className="sub">
-        仅列出可调整归属的普通记录。每次最多处理 100 条，提交后可整组撤销。
-      </p>
+
       <div className="scroll recycle">
         {allowed.map((x) => (
           <label className="cmdRow" key={x.id}>
@@ -115,7 +113,7 @@ export function Organize({
             </small>
           </label>
         ))}
-        {!allowed.length && <p>当前筛选下没有可整理的普通记录</p>}
+        {!allowed.length && <p>暂无匹配记录</p>}
       </div>
       {fail && <p className="notice">{fail}</p>}
       <footer className="row">

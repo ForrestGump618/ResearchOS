@@ -112,7 +112,7 @@ export class Stream {
       if (!line || line.startsWith(":") || line.startsWith("event:")) continue;
       line = line.replace(/^data:\s*/, "");
       if (line === "[DONE]") {
-        if (!this.dialect) this.done = true;
+        if (!this.dialect && !this.block) this.done = true;
         continue;
       }
       const obj = JSON.parse(line);
@@ -141,6 +141,7 @@ export class Stream {
         choice?.finish_reason === "tool_calls"
       )
         this.done = true;
+      if (choice?.finish_reason === "content_filter") this.block = true;
       if (choice?.finish_reason === "length")
         throw Error("输出被截断，请缩小任务");
     }
@@ -262,31 +263,73 @@ export function transmit(
   follow: unknown[],
   onText: (s: string) => void,
   offered:unknown[]=defs,
+  onRetry?: () => void,
 ) {
-  const job = crypto.randomUUID(),
-    channel = new Channel<string>(),
-    decoder = new Stream();
-  let failed: unknown;
-  channel.onmessage = (data) => {
-    if (!failed)
-      try {
-        decoder.push(data);
-        onText(decoder.text);
-      } catch (e) {
-        failed = e;
+  let stopped = false;
+  let cancel = () => {};
+  async function attempt(recovering: boolean) {
+    const job = crypto.randomUUID(), channel = new Channel<string>(), decoder = new Stream();
+    let received = 0, expected = -1, active = true;
+    let failed: unknown;
+    let drained!: () => void;
+    const complete = new Promise<void>(resolve => { drained = resolve; });
+    const buffered = recovering && input.protocol === "Chat";
+    let raw = "";
+    channel.onmessage = (part) => {
+      if (!active || stopped) return;
+      received++;
+      if (!failed) {
+        try {
+          if (buffered) raw += part;
+          else {
+            decoder.push(part);
+            onText(decoder.text);
+          }
+        } catch (e) { failed = e; }
       }
-  };
-  const promise = call("stream_agent", {
-    request: { job, input, tools: offered, follow },
-    scope,
-    output: channel,
-  }).then(async () => {
-    await new Promise((r) => setTimeout(r, 50));
-    if (failed) throw failed;
-    return decoder.finish(false); // The graph validates each batch and feeds errors back before execution.
+      if (received >= expected && expected >= 0) drained();
+    };
+    cancel = () => {
+      drained();
+      void call("cancel_agent", {job}).catch(() => {});
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      expected = await call<number>("stream_agent", {
+        request: {job, input, tools: offered, follow, complete: buffered},
+        scope, output: channel,
+      });
+      // The invocation result and the channel are delivered on different IPC paths.
+      if (received < expected && !stopped) {
+        timer = setTimeout(drained, 5000);
+        await complete;
+      }
+      if (stopped) throw Error("已停止");
+      if (received !== expected) throw Error("响应中断");
+      if (failed) throw failed;
+      if (buffered) {
+        // Accept both JSON and compatible servers that ignore stream=false.
+        const data = raw.trim();
+        decoder.push((data.startsWith("{") ? JSON.stringify(JSON.parse(data)) : data) + "\n");
+      }
+      return decoder.finish(false);
+    } finally {
+      active = false;
+      clearTimeout(timer);
+    }
+  }
+  const promise = attempt(false).catch(async e => {
+    if (stopped || !canResume(e)) throw e;
+    onRetry?.();
+    onText("");
+    if (stopped) throw Error("已停止");
+    // Retry one generation with exactly its prior tool receipts, never the graph.
+    return attempt(true);
   });
-  return {
-    promise,
-    cancel: () => void call("cancel_agent", { job }).catch(() => {}),
-  };
+  return {promise, cancel: () => { stopped = true; cancel(); }};
+}
+
+export function canResume(e: unknown) {
+  return e instanceof SyntaxError ||
+    /响应中断|响应超时|没有返回可用内容|连接失败，请检查服务与网络|响应编码错误/.test(String(e));
 }
