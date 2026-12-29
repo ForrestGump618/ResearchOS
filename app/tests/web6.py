@@ -43,7 +43,7 @@ with sync_playwright() as pw:
    p.locator(".signals6 button",has_text="资讯").click()
    assert p.locator('.result6').count()==2
    p.keyboard.press("Escape")
-   click('知微');click('记忆');check("companion6");p.keyboard.press("Escape")
+   click('Milo');click('记忆');check("companion6");p.keyboard.press("Escape")
    click('智能工作台');p.get_by_label('任务描述').fill('这周的随访资料还有哪些需要确认？');click('发送')
    p.locator(".send6").wait_for()
    visible=p.locator(".send6").inner_text()

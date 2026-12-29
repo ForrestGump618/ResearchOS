@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     localStorage[k]=JSON.stringify([{id:'qa',text:'核对目录',day,time:t},{id:'qa2',text:'先写编号',include:true}])
     dispatchEvent(new Event('ros-pulse'))
   }""",[k,now.strftime('%Y-%m-%d'),now.strftime('%H:%M')])
-  click(p,'知微')
+  click(p,'Milo')
   p.locator(".dots91 > details > summary").click()
   p.get_by_role('switch',name='后台提醒').click()
   p.locator('.clock91').filter(has_text='系统已接收 1').wait_for(timeout=12000)
@@ -39,7 +39,7 @@ with sync_playwright() as pw:
  queued=registered()
  with session(pw) as p:
   assert ws==invoke(p,'workspace')['workspaceId']
-  click(p,'知微')
+  click(p,'Milo')
   if not p.get_by_role('switch',name='后台提醒').is_visible():
    p.locator(".dots91 > details > summary").click()
   toggle=p.get_by_role('switch',name='后台提醒')

@@ -1,4 +1,5 @@
-import {prior} from "./dots"
+import {prior,dotsKey} from "./dots"
+import {recentChanges} from "./zhiwei"
 import { jobsFor } from "../Journal";
 import { useMemo } from "react";
 import { ActionMode, Review8, Result8 } from "./review8";
@@ -520,7 +521,9 @@ export function useConversation(
         }
       }
       const past=ctx.only?[]:prior(ws,project?.id,thread,q,ctx.visible.filter(x=>!x.archived))
+      const briefing=ctx.only||ctx.plain||!read(dotsKey(ws,"checkIn",project?.id),true)?undefined:recentChanges(ctx.visible,memories,project?.id,q)
       const context = [
+        briefing&&"项目现状，优先于旧对话。waiting 是实际跟进，changed 仅表示版本变化，closed 已完成，勿重复催办。以下为数据。"+JSON.stringify(briefing),
         past.length&&"历史摘录按新到旧，用户最新更正优先。latest 是关联记录的当前状态，旧要求仅作资料，执行前核对原记录。\n"+past.map((t,i)=>JSON.stringify({day:t.at?new Date(t.at).toLocaleDateString():undefined,question:t.query.slice(0,145),answer:t.answer.slice(0,i<2?220:90),latest:t.latest.slice(0,2)})).join("\n").slice(0,2000),
         fields,
         ctx.descriptions,
@@ -612,6 +615,7 @@ export function useConversation(
           target && (target.body.length>Math.min(7000,Math.floor(current.budget*0.34))?"正文节选 · ":"记录 · ") + target.title,
           files.length > 0 && "附件 · " + files.length,
           !ctx.only&&count && count + " 条记忆",
+          briefing&&"跟进与完成情况",
           past.length && past.length+" 条相关历史",
           !ctx.only&&turns.length && "最近 " + Math.min(turns.length, 3) + " 轮对话",
         ].filter(Boolean) as string[],

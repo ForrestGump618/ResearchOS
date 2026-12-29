@@ -1,7 +1,8 @@
 import {describe,it,expect,vi,afterEach} from "vitest"
 import {makeItem,Item} from "../src/model"
-import {review,scheduleTimes,packet,applyStep,quietUntil,recall,prior,dotsKey} from "../src/agent/dots"
-import {chronicle,checkIn,recap,recurringTopics} from "../src/agent/zhiwei"
+import {contactFromRequest} from "../src/agent/workspace11"
+import {parsePlan,preferenceStamp,planningPrefs,roadmap,planStamp,review,scheduleTimes,packet,applyStep,quietUntil,recall,prior,dotsKey} from "../src/agent/dots"
+import {recentChanges,changesSince,chronicle,checkIn,recap,recurringTopics} from "../src/agent/zhiwei"
 import {key6,read6,Memo,brief} from "../src/agent/pulse"
 import {groupKey} from "../src/agent/runtime"
 import {services} from "../src/agent/services"
@@ -24,7 +25,7 @@ function setup(){
  return put
 }
 afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers()})
-describe("知微 · 项目足迹",()=>{
+describe("Milo · 项目足迹",()=>{
  it("最近七个本地日，区分修订及完成，跨月仅在长视图出现",()=>{
    const done=item("task","已结题",{status:"done",completedAt:"2026-12-16T11:00"})
    const lines=chronicle([...rows,done],threads,"p",7,now)
@@ -95,7 +96,7 @@ describe("知微 · 项目足迹",()=>{
    expect(modeAllowed("询问","project_chronicle")).toBe(true)
  })
 })
-describe("知微 · 时间与关联",()=>{
+describe("Milo · 时间与关联",()=>{
  it("同一父任务的同时间投影去重，冲突识别直接排时的任务",()=>{
    const a=item("task","准备",{date:day,time:"09:00",endTime:"10:00"})
    const b=item("event","准备",{date:day,time:"09:00",endTime:"10:00",parentId:a.id})
@@ -134,4 +135,67 @@ describe("知微 · 时间与关联",()=>{
    expect(created).toHaveLength(2)
    for(const x of created)expect(x).toMatchObject({projectId:"p",experimentId:e.id,batchId:b.id})
  })
+})
+
+describe("Milo · 跨会话跟进",()=>{
+ const memory:Memo[]=[{id:"focus",project:"p",text:"评分表",target:task.id,rev:1},
+   {id:"old",project:"p",text:"周五",include:true,at:1},
+   {id:"current",project:"p",text:"下周",include:true,at:2,pinned:true},
+   {id:"personal",project:"other",text:"SECRET",include:true,at:3},
+   {id:"hidden",project:"p",text:"HIDDEN",include:false,at:4}]
+ it("按项目回看已关注的版本，不混入受限或其他项目",()=>{
+   expect(changesSince(rows,memory,"p")[0]).toMatchObject({from:1,to:2})
+   expect(changesSince(rows,memory,"other")).toEqual([])
+   expect(changesSince([project,{...task,restricted:true}],memory,"p")).toEqual([])
+   expect(changesSince(rows,[{...memory[0],rev:2}],"p")).toEqual([])
+ })
+ it("只有相关问题才带入现状，关闭跟进后不再显示等待",()=>{
+   expect(recentChanges(rows,memory,"p","润色这一段",now)).toBeUndefined()
+   const facts=recentChanges(rows,memory,"p","还有谁要联系？",now)!
+   expect(facts.waiting[0]).toMatchObject({person:"小林",next:day,time:"10:30"})
+   expect(JSON.stringify(facts)).not.toMatch(/SECRET|HIDDEN/)
+   const done=recentChanges([project,{...task,status:"done",completedAt:now.toISOString()}],memory,"p","最新进展",now)!
+   expect(done.waiting).toEqual([])
+   expect(done.closed).toEqual(["核对评分"])
+ })
+ it("更正偏好后旧计划失效，未共享偏好不污染规划",()=>{
+   const old=preferenceStamp(memory,"p")
+   expect(planningPrefs(memory,"p").map(m=>m.id)).toEqual(["current","old"])
+   expect(preferenceStamp(memory.map(m=>m.id==="old"?{...m,at:10}:m),"p")).not.toBe(old)
+   expect(preferenceStamp(memory.slice(1,3),"p")).toBe(old)
+   expect(planStamp([],[],"p",memory)).not.toContain("周五")
+ })
+ it("略过的建议不出现在计划查询中，且不可执行",()=>{
+   const step={source:task.id,rev:2,date:day,title:"复核",reason:"",skipped:true}
+   const plan={at:+now,stamp:"",steps:[step],model:"test"}
+   expect(roadmap(plan,rows,"p",day)).toEqual([])
+   expect(()=>applyStep(step,rows,false,now)).toThrow()
+   const done:Item[]=[project,{...task,status:"done"}]
+   expect(roadmap({...plan,steps:[{...step,skipped:false}]},done,"p",day)[0].state).toBe("已完成")
+ })
+ it("会话里有很多近似提问时，仍保留跨会话依据",()=>{
+   const many=Array.from({length:8},(_,i)=>({q:"评分编号复核",text:"前因 "+i,at92:i+50}))
+   const old={id:"prev",turns:[{q:"评分编号",text:"评分编号来源",at92:1}]}
+   const result=recall([{id:"new",turns:many},old],"current","评分编号复核",rows)
+   expect(result).toHaveLength(5)
+   expect(result.some(t=>t.answer==="评分编号来源")).toBe(true)
+ })
+})
+
+it("从明确称呼补足联系人，普通指代不当作姓名",()=>{
+ expect(contactFromRequest("收齐字典这件事在等小岑回复。")).toBe("小岑")
+ expect(contactFromRequest("还在等对方回复")).toBeUndefined()
+ expect(contactFromRequest("小岑说过两天给我")).toBeUndefined()
+})
+it("跟进的时刻取实际约定，去掉无依据的相对日期和已经排好的同名日程",()=>{
+ const p=packet(rows,"p",day)
+ const source=p.find(r=>r.item.id===task.id)!.key
+ const sample={date:"2026-12-30",title:"确认字典",source,reason:"明天就到期了",time:"12:00",endTime:"12:30"}
+ const s=parsePlan(JSON.stringify([sample]),p,day)
+ expect(s[0].date).toBe(day)
+ expect(s[0].reason).toContain("10:30")
+ expect(s[0].time).toBeUndefined()
+ const meeting=item("task","组会",{date:day,time:"15:00"})
+ const list=packet([project,meeting],"p",day)
+ expect(()=>parsePlan(JSON.stringify([{...sample,source:list.find(t=>t.item.id===meeting.id)!.key,title:"组会",date:day}]),list,day)).toThrow()
 })

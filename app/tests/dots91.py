@@ -25,7 +25,7 @@ from datetime import datetime
 def main(p):
  p.set_default_timeout(10000)
  ws=invoke(p,'workspace')['workspaceId']
- click(p,'知微')
+ click(p,'Milo')
  p.locator(".dots91 > details > summary").click()
  toggle=p.get_by_role('switch',name='后台提醒')
  toggle.click()

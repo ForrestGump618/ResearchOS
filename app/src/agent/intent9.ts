@@ -6,7 +6,7 @@ export function isReadRequest(prompt: string) {
 }
 
 export function requestedService(name: string, prompt: string) {
-  if (name==="memory_update")return /(?:更正|更新|调整|修改|改成|改为|换成).{0,15}(?:偏好|记忆|习惯)|(?:偏好|记忆|习惯).{0,18}(?:更正|更新|调整|修改|改成|改为|换成)|memory_update|update my preference/i.test(prompt)&&!/(?:不要|不用|别|禁止|无需).{0,8}(?:改|调整|更新|更正|换)/.test(prompt)
+  if (name==="memory_update")return /(?:以后|今后|从现在起).{0,16}(?:改成|改到|改为|换成).{0,24}(?:整理|写作|摘要|汇报|复盘|组会|开会|记住)|(?:更正|更新|调整|修改|改成|改为|换成).{0,15}(?:偏好|记忆|习惯)|(?:偏好|记忆|习惯).{0,18}(?:更正|更新|调整|修改|改成|改为|换成)|memory_update|update my preference/i.test(prompt)&&!/(?:不要|不用|别|禁止|无需).{0,8}(?:改|调整|更新|更正|换)/.test(prompt)
   if (name==="memory_forget")return /忘记|删除记忆|移除记忆|取消关注|停止关注|forget|memory_forget/i.test(prompt)&&!/不要忘记|不要删除/.test(prompt)
   if(name==="follow_record")return /跟进|关注|追踪|跟踪|follow_record/.test(prompt)&&!/取消关注|停止关注|不用跟进/.test(prompt)
   if (name === "memory_save") {

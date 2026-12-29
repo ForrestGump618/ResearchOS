@@ -739,3 +739,31 @@ html body .v10 .desk .preview12 .row10 button.action10:hover { filter: brightnes
 body .panel6 .weaveTabs>button:focus-visible {outline:2px solid var(--brand7);outline-offset:2px}
 .weaveTopics .bar91>button:first-child {flex:1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;padding:7px 0}
 .weaveTopics .bar91>time:last-child {width:72px;text-align:center}
+
+.dots91 .miloToolbar {gap:12px;margin-top:6px}
+.dots91 .miloToolbar h3 {flex:1 0 auto}
+.dots91 .miloToolbar .btn {min-height:32px}
+.dots91 .miloUpdates {padding:6px 0 4px;min-width:0}
+.dots91 .miloUpdates h3 {font-size:15px;margin-bottom:6px}
+.miloUpdates .bar91>button:first-child {flex:1;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:34px}
+.miloUpdates button:hover {color:var(--brand7)}
+.miloUpdates time,.miloStep>time {font-variant-numeric:tabular-nums}
+.miloStep {display:grid;grid-template-columns:82px minmax(0,1fr);align-items:start;gap:12px}
+.miloStep>time {font-size:13px;color:var(--brand7);padding-top:5px;white-space:nowrap}
+.miloStep>time b {font-weight:450;display:block;margin-top:6px}
+.miloStep .bar91>strong {font-size:15px;line-height:1.55}
+.miloStep .bar91>.btn {min-height:28px;font-size:13px;padding-inline:8px}
+.miloStep>.bar91,.miloStep>div {min-width:0}
+.miloStep p {margin:2px 0 6px}
+.miloStep.skipped strong {font-weight:450;color:var(--muted)}
+.miloStep .bar91>span {display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:13px}
+.miloToday {justify-self:start}
+@media(max-width:540px){.miloStep {grid-template-columns:minmax(0,1fr);gap:2px}.miloStep>time b{display:inline;margin-left:8px}}
+
+.miloStep .bar91>strong {font-weight:550}
+.miloStep .bar91>strong + .btn {color:var(--muted);opacity:.55;transition:opacity .16s}
+.miloStep:hover .bar91>strong + .btn,.miloStep .bar91>strong + .btn:focus-visible {opacity:1}
+.miloStep .source91 {color:var(--muted)}
+.miloStep .source91:hover {color:var(--brand7)}
+.miloStep time,.miloUpdates time {letter-spacing:.01em}
+.miloStep .bar91>strong+.btn:hover {background:var(--weak)}

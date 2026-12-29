@@ -43,7 +43,7 @@ export const extra: Schema = {
   ...labTools,
   lab_inspect:["查看实验或批次的设计、记录、结果、关联任务、数据及文献",id,[]],
   lab_entry:["追加到实验或批次的一个栏目。结果与讨论是同一个栏目，合并结果和讨论为一段 body，section 传 结果与讨论，只调用一次。实验记录和实验设计是其他独立栏目",id.concat(["section","body"]),[]],
-  contact_update:["记录跟进。decision 选等待、已联系、收到回复或已收到。body 为沟通原话，title 联系人，date 下次联系日，time 提醒时分，expected 承诺日期，every 间隔天数字符串，weekdays 是或否。已收到即完成",id.concat(["decision","body"]),["date","time","title","expected","every","weekdays"]],
+  contact_update:["记录跟进。decision 选等待、已联系、收到回复或已收到。用户提到联系人时 title 必填且只写姓名或称呼，勿写任务名。body 保留沟通原话，date 下次联系日，time 提醒时分，expected 承诺日期，every 间隔天数字符串，weekdays 是或否。已收到即完成",id.concat(["decision","body"]),["date","time","title","expected","every","weekdays"]],
   document_read:["分页读取 Markdown 正文，每页 3600 字",id,["page"]],
   document_revise:["生成全文修订提案，body 为完整 Markdown 正文，保留未修改内容",id.concat("body"),[]],
   document_version:["读取指定历史版本的正文，sourceRev 为历史版本",id.concat("sourceRev"),["page"]],

@@ -340,8 +340,11 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
     ids.push(...due.map(t=>"due:"+t.id+":"+now))
     const shown = key6(a.ws, "shown." + (project?.id || "all"));
     if (ids.some((id) => !read6<string>(shown).includes(id)) && !open && (!dots.silent||active.some(m=>m.day))) {
-      toast([active.length?active.length+" 条关注有更新":"",due.length?due.length+" 项任务已到期":""].filter(Boolean).join(" · "), {
-        action: { label: "查看", onClick: () => display(active.length?"记忆":"近况") },
+      const contact=due.find(t=>t.status==="waiting"&&t.follow)
+      const summary=active.length?active.some(m=>m.day)?"有一条提醒到时间了":"关注的资料有更新":
+        contact?.waitingFor?"该联系"+contact.waitingFor+"了":due.length===1?"今天要留意「"+due[0].title.slice(0,32)+"」":due.length+" 件事需要看一下"
+      toast(summary, {
+        action: { label: "查看", onClick: () => display(active.some(m=>m.day)?"记忆":"近况") },
       });
     }
     if(!dots.silent||open)localStorage.setItem(shown, JSON.stringify(ids))
@@ -382,7 +385,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
   return (
     <>
       <IconBtn
-        title="知微"
+        title="Milo"
         className="agentLaunch pulse6"
         onClick={() => display()}
       >
@@ -391,12 +394,12 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
       </IconBtn>
       {open && (
         <Modal
-          label="知微"
+          label="Milo"
           cls="panel6 column leafAgent"
           onClose={() => set(false)}
         >
-          <Head title="知微" onClose={() => set(false)} />
-          <div className="weaveTabs" role="group" aria-label="知微视图">
+          <Head title="Milo" onClose={() => set(false)} />
+          <div className="weaveTabs" role="group" aria-label="Milo视图">
             {(["近况","足迹","记忆"] as const).map(name=><button key={name} aria-current={tab===name?"page":undefined} onClick={()=>page(name)}>{name}{name==="记忆"&&pending>0?<i>{pending}</i>:null}</button>)}
             <span>{project?.title||"工作区"}</span>
           </div>
@@ -406,7 +409,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
 
             <div className="box6 memo91">
               <input
-                placeholder="想记住什么？"
+                placeholder="有什么想让我记住的？"
                 aria-label="记忆内容"
                 value={q}
                 maxLength={600}

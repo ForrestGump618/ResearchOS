@@ -92,6 +92,11 @@ export function editExperiment(x: Item, section: string, text: string) {
   if ((x[key] || "").split("\n\n").includes(text.trim())) return x;
   return { ...x, [key]: [x[key], text.trim()].filter(Boolean).join("\n\n") };
 }
+// Only fill an omitted name from an explicit attribution in the user's message.
+export function contactFromRequest(text:string){
+  const m=text.match(/(?:在等|等着|等候|等待|等到|等)([\p{Script=Han}A-Za-z·]{2,8}?)(?:的)?(?:回复|回应|答复|回信)/u)
+  return m&&!/^(对方|同事|他们|你们|大家|某人|相关人员|其他人)$/.test(m[1])?m[1]:undefined
+}
 export function changeContact(x: Item, v: Record<string, any>) {
   if (
     x.kind !== "task" ||

@@ -8,8 +8,8 @@ import {restricted} from "../evidence/record"
 export const dotsKey=(ws:string|undefined,id:string,pid?:string)=>key6(ws,"dots."+id+"."+(pid||"all"))
 export type Thread={id:string;name?:string;turns:Exchange[];at?:number;pinned?:boolean}
 export type Follow={key:string;label:string;title:string;source:Item;rank:number}
-export type Step={source:string;rev:number;title:string;reason:string;date:string;time?:string;endTime?:string;done?:string}
-export type Plan={horizon?:number;stamp:string;at:number;steps:Step[];model:string}
+export type Step={source:string;rev:number;title:string;reason:string;date:string;time?:string;endTime?:string;done?:string;skipped?:boolean}
+export type Plan={horizon?:number;stamp:string;at:number;steps:Step[];model:string;preferences?:string}
 
 export function live(items:Item[],pid?:string){
   const projects=new Set(items.filter(t=>t.kind==="project"&&!t.deleted&&!t.archived&&!t.inactive).map(t=>t.id))
@@ -76,22 +76,29 @@ export function packet(items:Item[],pid?:string,today=dateKey()){
 }
 export type Packet=ReturnType<typeof packet>
 export const stamp=(rows:Packet)=>rows.map(r=>r.item.id+":"+r.item.rev).join("|")
-export function planStamp(rows:Packet,watches:Watch[],pid?:string){
-  return stamp(rows)+"#"+watches.filter(w=>w.project===pid&&w.unseen).map(w=>w.id+":"+unreadStamp(w)).sort().join(";")
+export function planningPrefs(memory:Memo[],pid?:string){
+  return memory.filter(m=>m.project===pid&&m.include&&!m.target&&!m.day)
+    .sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||(b.at||0)-(a.at||0)).slice(0,5)
+}
+export function preferenceStamp(memory:Memo[],pid?:string){
+  return planningPrefs(memory,pid).map(m=>[m.id,m.at,!!m.pinned].join(":")).join("|")
+}
+export function planStamp(rows:Packet,watches:Watch[],pid?:string,memory:Memo[]=[]){
+  return stamp(rows)+"#"+watches.filter(w=>w.project===pid&&w.unseen).map(w=>w.id+":"+unreadStamp(w)).sort().join(";")+"#"+preferenceStamp(memory,pid)
 }
 export function roadmap(plan:Plan|undefined,items:Item[],pid?:string,today=dateKey()){
   if(!plan)return []
   const sources=new Map(live(items,pid).filter(x=>!restricted(x,items)).map(x=>[x.id,x]))
   return plan.steps.flatMap(s=>{
     const original=sources.get(s.source)
-    if(!original)return []
+    if(!original||s.skipped)return []
     const applied=s.done?sources.get(s.done):undefined
     const changed=original.rev!==s.rev||original.status==="done"||s.date<today
     if(s.done&&!applied)return []
     return [{
       title:applied?.title||s.title,source:original.title,
       date:applied?applied.date:s.date,time:applied?applied.time:s.time,
-      state:applied?(applied.status==="done"?"已完成":"已安排"):changed?"待调整":"建议",
+      state:!applied&&original.status==="done"?"已完成":applied?(applied.status==="done"?"已完成":"已安排"):changed?"待调整":"建议",
     }]
   })
 }
@@ -111,10 +118,20 @@ export function parsePlan(text:string,rows:Packet,today=dateKey(),horizon=14):St
     if(typeof s.date!=="string"||!/^\d{4}-\d\d-\d\d$/.test(s.date)||s.date<today||s.date>dateKey(shift(first,horizon))||dateKey(parseDay(s.date))!==s.date)continue
     const clarify=(v:string)=>v.replace(/\bR\d+\b\s*(?:的\s*)?/g,id=>rows.find(r=>r.key===id.match(/R\d+/)?.[0])?.item.title||"").trim()
     const title=clarify(s.title).slice(0,100)
-    if(!title||steps.some(t=>t.source===x.id&&t.title===title))continue
+    // A scheduled task is already on the calendar. Keep preparation, not duplicates.
+    if((x.kind==="task"||x.kind==="event")&&x.date&&title===x.title&&x.date===s.date)continue
+    if(!title||steps.some(t=>t.title===title&&(t.source===x.id||t.date===s.date)))continue
     if((x.kind==="task"||x.kind==="event")&&x.status==="done")continue
-    const timed=time.test(s.time)&&time.test(s.endTime)&&s.time<s.endTime&&!steps.some(t=>t.date===s.date&&t.time&&t.endTime&&t.time<s.endTime&&t.endTime>s.time)&&!rows.some(({item:t})=>(t.kind==="event"||t.kind==="task")&&t.status!=="done"&&t.date===s.date&&t.time&&t.time<s.endTime&&(t.endTime?t.endTime>s.time:t.time>=s.time))
-    steps.push({source:x.id,rev:x.rev,title,reason:clarify(s.reason).slice(0,240),date:s.date,...(timed?{time:s.time,endTime:s.endTime}:{})})
+    const timed=!(s.date===dateKey()&&today===dateKey()&&s.time<=new Date().toTimeString().slice(0,5))&&time.test(s.time)&&time.test(s.endTime)&&s.time<s.endTime&&!steps.some(t=>t.date===s.date&&t.time&&t.endTime&&t.time<s.endTime&&t.endTime>s.time)&&!rows.some(({item:t})=>(t.kind==="event"||t.kind==="task")&&t.status!=="done"&&t.date===s.date&&t.time&&t.time<s.endTime&&(t.endTime?t.endTime>s.time:t.time>=s.time))
+    // Reasons are shown over several days. Never save relative dates from a generated explanation.
+    const reason=clarify(s.reason).slice(0,160)
+    const relative=/今天|今日|明天|明日|后天|昨天|昨日|本周|下周|这周|上周|月底|下月/
+    const wait=x.kind==="task"&&x.status==="waiting"&&!!x.follow
+    const date=wait&&Number.isFinite(nextContact(x,+first))?dateKey(new Date(nextContact(x,+first))):undefined
+    if(wait&&(!date||date<today||date>dateKey(shift(first,horizon))||steps.some(t=>t.source===x.id)))continue
+    const basis=wait?[x.contactTime||"09:00",x.dueOn?"约定 "+x.dueOn.slice(5).replace("-"," 月 ")+" 日回复":""].filter(Boolean).join(" · "):
+      relative.test(reason)?(x.dueOn?"截止 "+x.dueOn:""):reason
+    steps.push({source:x.id,rev:x.rev,title:wait?"跟进「"+x.title+"」":title,reason:basis,date:date||s.date,...(!wait&&timed?{time:s.time,endTime:s.endTime}:{})})
     if(steps.length===(horizon>14?8:4))break
   }
   if(list.length&&!steps.length)throw Error("计划的来源或日期有误，请重新规划")
@@ -122,7 +139,7 @@ export function parsePlan(text:string,rows:Packet,today=dateKey(),horizon=14):St
 }
 export function applyStep(step:Step,items:Item[],withTime:boolean,now=new Date()){
   const x=live(items).find(t=>t.id===step.source)
-  if(!x||x.rev!==step.rev||restricted(x,items)||step.date<dateKey(now)||step.done)throw Error("资料或日期已变化，请重新规划")
+  if(!x||x.rev!==step.rev||restricted(x,items)||step.date<dateKey(now)||step.done||step.skipped)throw Error("资料或日期已变化，请重新规划")
   if((x.kind==="task"||x.kind==="event")&&x.status==="done")throw Error("这件事已经完成")
   if(x.plan?.needs?.some((n:{id:string})=>!items.some(t=>t.id===n.id&&t.status==="done"&&!t.deleted)))throw Error("先完成前置任务，再安排这一步")
   const pid=x.kind==="project"?x.id:x.projectId
@@ -152,7 +169,7 @@ export function recall(threads:Thread[],current:string,q:string,visible:Item[]){
   const ids=new Map(visible.filter(x=>!blocked.has(x.id)&&!blocked.has(x.projectId||"")).map(x=>[x.id,x]))
   const terms=(s:string)=>new Set([...(s.toLowerCase().match(/[a-z0-9]+/g)||[]),...Array.from(s.matchAll(/(?=([\u3400-\u9fff]{2}))/g),m=>m[1])])
   const keys=terms(q)
-  const resume=/上次|上回|之前|此前|继续|接着|上个会话|昨天|前面|刚才|那份|前次|resume|previous/i.test(q)
+  const resume=/我回来了|上次|上回|之前|此前|继续|接着|上个会话|昨天|前面|刚才|那份|前次|resume|previous/i.test(q)
   const matches=threads.filter(t=>t.id!==current).flatMap(t=>t.turns.map((v,i)=>{
     const refs=turnRefs(v)
     if(refs.some(id=>!ids.has(id)))return
@@ -166,13 +183,15 @@ export function recall(threads:Thread[],current:string,q:string,visible:Item[]){
     })
     const at=v.at92||t.at||0
     const correction=/更正|改为|改成|调整为|推迟到|作废|取消|以此为准/.test(query)
-    return {matchesQuery,correction,latest,session:t.name||t.turns[0]?.q.slice(0,48),query:query.slice(0,300),answer:v.text.slice(0,480),refs,score:Math.min(matched,12)+(correction&&matched>=2?2:0),at,i}
+    return {matchesQuery,correction,thread:t.id,latest,session:t.name||t.turns[0]?.q.slice(0,48),query:query.slice(0,300),answer:v.text.slice(0,480),refs,score:Math.min(matched,12)+(correction&&matched>=2?2:0),at,i}
   })).filter((x):x is NonNullable<typeof x>=>!!x)
   // A short correction may share no words with the original query. Resolve by record.
   const recent=(a:typeof matches[number],b:typeof matches[number])=>b.at-a.at||b.i-a.i
-  const best=matches.filter(m=>m.matchesQuery).sort((a,b)=>b.score-a.score||recent(a,b)).slice(0,5)
+  const sorted=matches.filter(m=>m.matchesQuery).sort((a,b)=>b.score-a.score||recent(a,b))
+  // A short exchange must not drown out other relevant sessions.
+  const best=[...new Set([...sorted.filter((x,i)=>sorted.findIndex(y=>y.thread===x.thread)===i).slice(0,3),...sorted])].slice(0,5)
   const updates=matches.filter(m=>m.correction&&!best.includes(m)&&best.some(hit=>m.at>hit.at&&hit.refs.some(id=>m.refs.includes(id))))
-  return [...best,...updates].sort(recent).slice(0,5).map(({matchesQuery,correction,...entry})=>entry)
+  return [...best,...updates].sort(recent).slice(0,5).map(({matchesQuery,correction,thread,...entry})=>entry)
 }
 export function prior(ws:string|undefined,pid:string|undefined,current:string,q:string,visible:Item[]){
   return recall(savedThreads(ws,pid),current,q,visible)

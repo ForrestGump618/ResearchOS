@@ -1,11 +1,11 @@
 <div align="center">
   <img src="app/icon.svg" alt="Research OS" width="76">
   <h1>Research OS</h1>
-<p><a href="docs/zhiwei-0.11.2.md"><strong>0.11.2 正式版 · 知微，接着上次的工作</strong></a></p>
+<p><a href="docs/milo-0.11.3.md"><strong>0.11.3 正式版 · Milo 记得上次的约定</strong></a></p>
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>
-    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.11.2"><strong>下载 0.11.2</strong></a> ·
+    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v0.11.3"><strong>下载 0.11.3</strong></a> ·
     <a href="docs/quick-start.md">跟做示例</a> ·
     <a href="使用与升级.md">使用手册</a> ·
     <a href="app/README.md">开发指南</a> ·
@@ -13,7 +13,7 @@
   </p>
 </div>
 
-![知微 · 将项目进展与相关对话放在一起回顾](docs/images/chronicle-0.11.2.png)
+![Milo · 将项目进展与相关对话放在一起回顾](docs/images/chronicle-0.11.3.png)
 
 打开课题，先看上次更新了什么、哪些结果需要复核、今天有什么安排。选中一条结果，可以继续查看对应的分析运行、数据集和来源记录。文献、笔记和任务也可以从同一课题中打开。
 
@@ -21,23 +21,24 @@
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/Research-OS-0.11.2-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
-| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/Research-OS-0.11.2-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
-| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/Research-OS-0.11.2-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
+| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.3/Research-OS-0.11.3-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
+| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.3/Research-OS-0.11.3-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
+| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.3/Research-OS-0.11.3-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
 
-Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/SHA256SUMS.txt)
+Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.3/SHA256SUMS.txt)
 
 第一次使用，建议先在 **设置 → 工作区** 新建一个空工作区，再用 [四行虚构数据](TNBC_QA.csv) 跑一遍[随访研究示例](docs/quick-start.md)。创建课题、整理资料和安排任务都可以直接在界面中完成。
 
-## 用知微接着上次的工作
+## 用 Milo 接着上次的工作
 
-点顶部的铃铛或雷达图标，打开 **知微**。从「近况」看看有哪些事需要跟进，再从「足迹」找回上次谈过的资料。偏好变了，可以在「记忆」里更正，也可以直接告诉助手。
+点顶部的铃铛或雷达图标，打开 **Milo**。从「近况」看看有哪些事需要跟进，再从「足迹」找回上次谈过的资料。偏好变了，可以在「记忆」里更正，也可以直接告诉助手。
 
+- 等同事交资料时，分别记下约定交付和下次联系的时间。延期沿用原任务，资料收齐就结束跟进。
 - 同一份资料在不同会话里反复出现时，可以直接关注它的版本更新。
 - 计划支持两周、一个月、三个月。从批次安排任务，会保留实验和批次的关联。
 - 开启后台提醒后，关闭窗口保留托盘应用。完全退出后，只有已交给系统的定时提醒继续生效。
 
-[使用知微与功能对照](docs/zhiwei-0.11.2.md) · [下载测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.2/Research-OS-0.11.2-QA.zip)
+[使用 Milo 与功能对照](docs/milo-0.11.3.md) · [下载测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v0.11.3/Research-OS-0.11.3-QA.zip)
 
 ## 交给研究助手
 
@@ -92,6 +93,7 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 
 ## 文档
 
+- [0.11.3 Milo](docs/milo-0.11.3.md) · 项目记忆、阶段计划与持续跟进
 - [0.11.2 知微](docs/zhiwei-0.11.2.md) · 近况、足迹和长期记忆
 - [0.11.1 助手联调](docs/workspace-0.11.1.md) · 七轮场景、断流与重复调用
 - [0.11.0 工作台](docs/workspace-0.11.0.md) · 项目导航、会议与助手回执
