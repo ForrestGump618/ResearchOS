@@ -18,12 +18,16 @@ export const flatten = (s: string) => s.replace(/\s+/gu, "").toLowerCase();
 export async function openDocument(
   file: Attachment,
   read: (hash: string) => Promise<Uint8Array>,
+  signal?: AbortSignal,
 ) {
+  signal?.throwIfAborted();
   if (file.size > 32 * 1024 * 1024) throw Error("阅读器支持 32 MiB 以内的 PDF");
   const lib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  signal?.throwIfAborted();
   const local=file as Attachment&{grant?:string;path?:string}
   const data = local.grant&&local.path?
     Uint8Array.from(atob(await (await import("./bridge")).call<string>("view_link",{token:local.grant,path:local.path,hash:file.hash,mode:"pdf"})),c=>c.charCodeAt(0)):await read(file.hash);
+  signal?.throwIfAborted();
   lib.GlobalWorkerOptions.workerSrc = worker;
   return lib.getDocument({
     data,

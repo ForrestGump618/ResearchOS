@@ -95,7 +95,7 @@ function Providers({ ws }: { ws: string }) {
     try {
       const address = modelAddress(p.endpoint, p.protocol);
       const auth =
-        key.trim().replace(/^Bearer\\s+/i, "") ||
+        key.trim().replace(/^Bearer\s+/i, "") ||
         (selected?.endpoint === address ? credential(p) : "");
       const info = await call<Profile["capabilities"]>("ollama_model", {
         address,

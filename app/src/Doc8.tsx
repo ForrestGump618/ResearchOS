@@ -1,3 +1,4 @@
+import { methodUses } from "./methodHistory110";
 import {Follow10,Contacts10} from "./Plan10"
 import {Binding10} from "./Shell10"
 import {progress10} from "./workspace10"
@@ -130,6 +131,7 @@ export function Doc8({
   columns,
   focus,
   stages = phases,
+  review88=false,
 }: {
   a: Actions;
   item: Item;
@@ -141,7 +143,9 @@ export function Doc8({
   columns?: boolean;
   focus?: boolean;
   stages?: string[];
+  review88?:boolean;
 }) {
+  const [split88,splitView]=useState(false)
   const { x, state, patch, after, flush, epoch, restart } = useInline(a, item);
   const [mode, set] = useState(""),
     [search, query] = useState(""),
@@ -153,7 +157,7 @@ export function Doc8({
     [at, hour] = useState(""),
     [name, label] = useState("");
   const pdf = (x.sourceLocal?.grant&&/\.pdf$/i.test(x.sourceLocal.name)?x.sourceLocal:x.files?.find((t) => /\.pdf$/i.test(t.name))),
-    [reading, read] = useState(!!pdf && x.kind === "reference");
+    [reading, read] = useState(!!pdf && !review88&&x.kind === "reference");
   const [marked, select] = useState(""),
     [dropping, drop] = useState(false);
   const insert = useRef<((v: string, replace: boolean) => void) | undefined>(
@@ -165,6 +169,31 @@ export function Doc8({
     timed = task || x.kind === "event" || x.kind === "meeting",
     writing = x.kind === "paper",
     locked = !!x.locked8 || x.kind === "snapshot";
+  const [fetching89, setFetching89]=useState(false);
+  const query89=useRef<AbortController | undefined>(undefined)
+  const latest89=useRef(x)
+  latest89.current=x
+  useEffect(()=>()=>query89.current?.abort(),[item.id])
+  const complete89=async()=>{
+    if(fetching89 || locked || restricted(x,a.items))return
+    const request=new AbortController()
+    query89.current=request
+    setFetching89(true)
+    try{
+      const {completeCitations}=await import("./completeCitations")
+      const {citationPatch}=await import("./citation89")
+      const hits=await completeCitations([{title:x.title,doi:x.doi,pmid:x.pmid}],a.projects.find(p=>p.id===x.projectId),request.signal)
+      const fresh=latest89.current
+      if(request.signal.aborted || fresh.id!==x.id || fresh.locked8)return
+      if(hits.length!==1 || !hits[0].via89)throw Error(hits[0]?.notice89||"请核对 DOI 或 PMID")
+      const delta=citationPatch(fresh,hits[0])
+      if(!Object.keys(delta).length){toast("题录已齐全，暂无新增信息");return}
+      patch(delta)
+      await flush()
+      toast("已从 "+hits[0].via89+" 补全题录")
+    }catch(e){if(!request.signal.aborted)a.error(e)}
+    finally{if(!request.signal.aborted)setFetching89(false)}
+  }
   const refs = related(
     x,
     a.items.filter((t) => !t.deleted && !t.archived),
@@ -312,8 +341,8 @@ export function Doc8({
         {x.template8?"模板":category(x) || labels[x.kind]}
       </span>
       {parent&&parent.id!==x.id&&<span className="crop">{parent.title}</span>}
-      <Pop title="排版" cls="icon10" button="Aa">{close=><div className="menu10">{["紧凑","标准","舒适"].map(d=><button key={d} aria-pressed={density10===d} onClick={()=>{density(d);localStorage.setItem("ros.density10",d);close()}}>{d}</button>)}
-      {!locked&&<><button aria-pressed={!!x.headings10} onClick={()=>patch({headings10:!x.headings10})}>标题编号</button><button aria-pressed={!!x.outline10} onClick={()=>patch({outline10:!x.outline10})}>多级列表编号</button></>}</div>}</Pop>
+      {x.kind!=="reference"&&<Pop title="排版" cls="icon10" button="Aa">{close=><div className="menu10">{["紧凑","标准","舒适"].map(d=><button key={d} aria-pressed={density10===d} onClick={()=>{density(d);localStorage.setItem("ros.density10",d);close()}}>{d}</button>)}
+      {!locked&&<><button aria-pressed={!!x.headings10} onClick={()=>patch({headings10:!x.headings10})}>标题编号</button><button aria-pressed={!!x.outline10} onClick={()=>patch({outline10:!x.outline10})}>多级列表编号</button></>}</div>}</Pop>}
       <span className="spacer" />
       {state && (
         <button
@@ -340,14 +369,9 @@ export function Doc8({
            }catch(e){a.error(e)}
          }}>关联 PDF</button>}
       </>}
-      {pdf && (
-        <IconBtn
-          title={reading ? "阅读笔记" : "阅读 PDF"}
-          onClick={() => read(!reading)}
-        >
-          <BookOpen />
-        </IconBtn>
-      )}
+      {pdf&&<Select aria-label="阅读模式" value={!reading?"笔记":split88?"并排":"原文"} onChange={e=>{read(e.target.value!=="笔记");splitView(e.target.value==="并排")}}>
+        {["原文","笔记","并排"].map(mode=><option key={mode}>{mode}</option>)}
+      </Select>}
       <IconBtn
         title="询问当前记录"
         onClick={() => ask(marked ? "请解释选段" : "")}
@@ -365,6 +389,9 @@ export function Doc8({
       <Pop title="更多操作" cls="icon" button={<MoreHorizontal />}>
         {(hide) => (
           <div className="menu8">
+            {x.kind==="reference"&&!locked&&(x.pmid||x.doi)&&!restricted(x,a.items)&&localStorage.getItem("research.localOnly")!=="1"&&
+              <button disabled={fetching89} onClick={()=>{hide();void complete89()}}>{fetching89?"正在匹配…":"补全题录"}</button>}
+            {x.kind==="reference"&&["紧凑","标准","舒适"].map(v=><button key={v} aria-pressed={v===density10} onClick={()=>{density(v);localStorage.setItem("ros.density10",v);hide()}}>排版 · {v}</button>)}
             <button
               onClick={() => {
                 hide();
@@ -543,10 +570,11 @@ export function Doc8({
           e.target.value = "";
         }}
       />
-      {reading && pdf ? (
+      <div className={reading&&pdf&&split88?"readerSplit88":"readerBody88"}>
+      {reading && pdf && (
         <Room
           key={pdf.hash}
-          embedded
+          embedded split88={split88}
           x={x}
           file={pdf}
           a={a}
@@ -556,7 +584,8 @@ export function Doc8({
           close={() => read(false)}
           handoff={(q, pdf) => after((t) => a.agent?.(q, t, pdf))}
         />
-      ) : (
+      )}
+      {(!reading || !pdf || split88) && (
         <div className="scroll8 docScroll8">
           <div className="sheet8">
             {locked ? (
@@ -614,19 +643,22 @@ export function Doc8({
                     }}
                   />
                 </div>
+                {x.kind==="reference"&&[x.authors,x.journal,x.year,x.doi,x.pmid].some(Boolean)&&<div className="refMeta8 citation88">{[x.authors,x.journal,x.year,x.doi,x.pmid&&"PMID "+x.pmid].filter(Boolean).join(" · ")}</div>}
                 <div className="bar8 docMeta8">
                   {timed&&<Pop cls="action10" title="修改实验关联" button={x.experimentId?"更换":"关联实验"}>{()=> <div className="menu10"><Binding10 a={a} x={x} change={v=>patch({experimentId:v.experimentId,batchId:v.batchId,origin:v.origin})}/>{!a.items.some(t=>t.exp10&&t.projectId===x.projectId)&&<button onClick={()=>a.create("experiment",{projectId:x.projectId})}>新建实验</button>}</div>}</Pop>}
                   {a.items.filter(t=>t.id===x.experimentId||t.id===x.batchId||t.id===x.discussionId).map(t=><button className="action10" key={t.id} onClick={()=>after(()=>a.open(t))}>{t.number10} {t.title}</button>)}
                   {task&&<button className="action10" aria-pressed={!!x.milestone10} onClick={()=>patch({milestone10:!x.milestone10})}>里程碑</button>}
                   {x.template8&&<input aria-label="模板分类" placeholder="模板分类" value={x.templateGroup10||""} onChange={e=>patch({templateGroup10:e.target.value})}/>}
                   {writing&&<>
-                    <Select aria-label="文稿类型" value={x.writingType||"论文"} onChange={e=>patch({writingType:e.target.value})}>{["论文","报告","基金申请","学位论文","综述","其他"].map(k=><option key={k}>{k}</option>)}</Select>
+                    <Select aria-label="稿件类型" value={x.writingType||"论文"} onChange={e=>patch({writingType:e.target.value})}>{["论文","报告","基金申请","学位论文","综述","其他"].map(k=><option key={k}>{k}</option>)}</Select>
                     <Select aria-label="写作阶段" value={x.writingStage||"起草"} onChange={e=>patch({writingStage:e.target.value})}>{["起草","内部审阅","已投稿","返修","录用","已发表"].map(k=><option key={k}>{k}</option>)}</Select>
                     {x.writingStage==="返修"&&<button className="action10" onClick={()=>after(t=>a.create("task",{projectId:t.projectId,origin:refOf(t),title:"返修 · "+t.title,date:dateKey()}))}>安排返修</button>}
                   </>}
                   {x.querySnapshot && (
                     <ReplayButton note={x} items={a.items} key={x.id + x.rev} />
                   )}
+                  {x.kind==="task"&&<label className="estimate88">预计
+                    <input aria-label="预计分钟" type="number" min="1" max="1440" value={x.minutes88||""} placeholder="分钟" onChange={e=>patch({minutes88:Math.min(1440,Math.max(0,Math.round(Number(e.target.value))))||undefined})}/>分</label>}
                   {timed && (
                     <>
                       <DateInput
@@ -784,6 +816,7 @@ export function Doc8({
                         </button>
                       </div>
                     )}
+                    {mode==="标签"&&<div className="rules88">{Array.from(new Set<string>(a.items.filter(t=>t.projectId===x.projectId&&t.kind===x.kind).flatMap(t=>t.tags||[]))).filter(t=>!x.tags?.includes(t)&&t.toLowerCase().includes(tag.toLowerCase())).sort((a,b)=>Number((x.title+x.body).includes(b))-Number((x.title+x.body).includes(a))).slice(0,10).map(t=><button key={t} onClick={()=>tagText(t)}>#{t}</button>)}</div>}
                     {mode === "删除" && (
                       <button
                         className="btn"
@@ -999,6 +1032,11 @@ export function Doc8({
                       ))}
                   </div>
                 )}
+                {x.kind==="method" && methodUses(a.items,x.id).map(({rev,uses})=>
+                  <details key={rev} className="versionUses110">
+                    <summary>引用于 {uses.length} 条记录 · v{rev}</summary>
+                    {uses.map(t=><button className="action10" key={t.id} onClick={()=>after(()=>a.open(t))}>{t.title}</button>)}
+                  </details>)}
                 {x.methodVersion && (
                   <details>
                     <summary>
@@ -1008,14 +1046,9 @@ export function Doc8({
                     <Answer text={x.methodBody || ""} />
                   </details>
                 )}
-                {x.kind === "reference" && (
+                {x.kind === "reference" && review88 && (
                   <>
-                    <div className="refMeta8">
-                      {[x.authors, x.journal, x.year, x.doi, x.pmid]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </div>
-                    <details>
+                    <details open>
                       <summary>系统综述筛选</summary>
                       <div className="bar8">
                         <Select
@@ -1039,6 +1072,8 @@ export function Doc8({
                 )}
                 {task&&(x.status==="waiting"?<Follow10 x={x} a={a} patch={patch}/>:<Contacts10 x={x}/>)}
                 {task&&x.completedAt&&<span className="meta8">完成于 {new Date(x.completedAt).toLocaleString()}</span>}
+                {fetching89&&<span className="meta8" role="status">正在匹配题录…</span>}
+                {x.kind==="reference"&&x.abstract&&x.body!==x.abstract&&<details className="abstract88" open><summary>摘要</summary><p>{x.abstract}</p></details>}
                 <RichBody
                   key={epoch}
                   ready8={ready8}
@@ -1102,6 +1137,7 @@ export function Doc8({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

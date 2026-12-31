@@ -107,7 +107,7 @@ export function WindowButtons() {
         .catch((e) => toast.error(String(e)));
   }
   return (
-    <div className="windowButtons">
+    <div className={"windowButtons"+(typeof navigator!=="undefined"&&navigator.platform?.startsWith("Mac")?" macControls88":"")}>
       <IconBtn title="最小化" onClick={() => action("minimize")}>
         <Minus size={16} />
       </IconBtn>

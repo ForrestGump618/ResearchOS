@@ -2,7 +2,8 @@ import {dateKey,shift} from "../model"
 // A user can explicitly limit a request even when the composer contains other references.
 export function isReadRequest(prompt: string) {
   return /(?:^|[。！？，,、；;\n])\s*(?:请|这次|本轮)?\s*(?:只读|仅查询|仅查看|仅回答|只回答|仅分析|只给建议|仅给建议|read[- ]only\b)/i.test(prompt)
-    || /(?:不要|无需|禁止|别|勿|不用)(?:再|直接|实际|做任何)?(?:修改|写入|更改|保存|新增记录|创建记录|执行操作|提交|落盘)/.test(prompt)
+    || /(?:不要|无需|禁止|别|勿|不用|先不|暂不)(?:再|直接|实际|做任何)?(?:修改|写入|更改|保存|新增记录|创建记录|执行操作|提交|落盘)/.test(prompt)
+    || /(?:^|[。！？；，,\s])不(?:写入|执行|保存|修改|提交|落盘)(?:任何内容|任何记录|数据|原文)?(?:$|[。！？；，,\s])/.test(prompt)
     || /(?:撤销|撤回|取消|放弃)(?:本轮|本次|这次|刚才|之前|所有|全部)?(?:的)?(?:修改|更改|写入|保存|操作|变更|暂存)|\b(?:do not|don't)\s+(?:save|write|modify)\b/i.test(prompt)
 }
 

@@ -1,3 +1,4 @@
+import {TaskViews,Planning} from "./Planning88"
 import { useState, ReactNode } from "react";
 import {
   CalendarDays,
@@ -291,7 +292,7 @@ export function Task10({
       >
         {t.status === "done" && <Check />}
       </button>
-      <button className="taskTitle10" onClick={() => a.open(t)}>
+      <button className="taskTitle10" title={t.title} onClick={() => a.open(t)}>
         <strong>{t.title}</strong>
         <span>
           {[
@@ -383,7 +384,7 @@ export function Plan10({
   const [pending, create] = useState<Item>(() =>
     makeItem("task", "", owner10(a.scope10)),
   );
-  const views = ["清单", "看板", "日历", "时间线"];
+  const views = ["清单", "看板", "日历", "时间线","计划"];
   const view = entry.includes("看板")
     ? "看板"
     : views.includes(entry)
@@ -421,7 +422,7 @@ export function Plan10({
         (view === "日历" || view === "时间线" ? "dates10" : "")
       }
     >
-      <div className="toolbar10">
+      {view!=="日历"&&<div className="toolbar10">
         {view === "清单" || view === "看板" ? (
           <Select
             aria-label="日期范围"
@@ -435,21 +436,10 @@ export function Plan10({
         ) : (
           <h2>{view}</h2>
         )}
-        <div className="tabs10 segment11">
-          {[List, Columns3, CalendarDays, ChartGantt].map((Icon, i) => (
-            <button
-              key={i}
-              title={views[i]}
-              className={view === views[i] ? "sel10" : ""}
-              onClick={() => a.route10?.("tasks", views[i], a.scope10)}
-            >
-              <Icon />
-              {views[i]}
-            </button>
-          ))}
-        </div>
-      </div>
-      {view === "日历" ? (
+        <TaskViews a={a} current={view}/>
+      </div>}
+      {view==="计划"?<Planning a={a} rows={rows}/>:
+      view === "日历" ? (
         calendar
       ) : view === "时间线" ? (
         <TimeMap

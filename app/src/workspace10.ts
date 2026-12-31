@@ -80,22 +80,41 @@ export const progress10 = (x: Item, index: number): Item => ({
   follow: index === 1 ? x.follow || day10(1) : undefined,
   waitingSince: index === 1 ? x.waitingSince || day10(0) : undefined,
 });
-export function sequence10(rows: Item[], pid?: string, parent?: string) {
-  const n =
-    rows.reduce(
-      (m, x) =>
-        x.kind === "experiment" &&
-        x.projectId === pid &&
-        x.experimentId === parent
-          ? Math.max(m, Number(x.serial10) || 0)
-          : m,
-      0,
-    ) + 1;
-  return {
-    exp10: true,
-    serial10: n,
-    number10: (parent ? "B-" : "EXP-") + String(n).padStart(3, "0"),
-  };
+export const defaultCodes={experiment:"EXP-",method:"MT",template:"TP",batch:"B-"}
+export type CodeKind=keyof typeof defaultCodes
+export function series(rows:Item[],pid?:string,parent?:string,category:CodeKind=parent?"batch":"experiment"){
+  const rules=rows.find(x=>x.kind==="project"&&x.id===pid)?.numberRules||{}
+  const base=(category==="batch"&&rules.byParent&&parent?rows.find(x=>x.id===parent)?.number10:undefined)
+  const prefix=base?base+"-":rules[category]||defaultCodes[category]
+  let max=0
+  const used=new Set<string>()
+  for(const t of rows) {
+    if(t.projectId!==pid)continue
+    const family:CodeKind|undefined=t.kind==="experiment"?(t.experimentId?"batch":"experiment"):t.kind==="method"?(t.template8?"template":"method"):undefined
+    if(!family)continue
+    const code=String(t.number10||"")
+    if((t.experimentId||undefined)===(parent||undefined))used.add(code.toUpperCase())
+    if(family!==category||(category==="batch"&&parent!==t.experimentId))continue
+    const n=Number(t.serial10||code.match(/\d+$/)?.[0])
+    if(Number.isSafeInteger(n)&&n>0&&n<1e9)max=Math.max(n,max)
+  }
+  let number10=""
+  do{number10=prefix+String(++max).padStart(base?2:3,"0")}while(used.has(number10.toUpperCase()))
+  return {number10,serial10:max}
+}
+export function sequence10(rows: Item[], pid?:string,parent?:string) {
+  return {exp10:true,...series(rows,pid,parent)}
+}
+// Use the full snapshot, including the recycle bin. A batch may contain several new records.
+export function allocateNumbers(changes:Item[],snapshot:Item[]){
+  const all=[...snapshot]
+  return changes.map(x=>{
+    if(x.rev||x.deleted||!["experiment","method"].includes(x.kind))return x
+    const codes=x.kind==="experiment"?sequence10(all,x.projectId,x.experimentId):series(all,x.projectId,undefined,x.template8?"template":"method")
+    const next={...x,...codes}
+    all.push(next)
+    return next
+  })
 }
 export function bindings(x: Item) {
   return {

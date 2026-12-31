@@ -629,6 +629,26 @@ pub(crate) async fn radar_search(
     preflight(&state, workspace_id.clone(), &scope).await?;
     let http = client()?;
     let result = match provider.as_str() {
+        "Crossref DOI" => {
+            let doi = query.trim();
+            if !doi.starts_with("10.") || !doi.contains('/') || doi.chars().any(char::is_whitespace) {
+                return Err("请核对 DOI".into());
+            }
+            let mut url = Url::parse("https://api.crossref.org/works").map_err(|_| "Crossref 地址异常")?;
+            url.query_pairs_mut().append_pair("filter", &format!("doi:{doi}"))
+                .append_pair("rows", "1").append_pair("select","DOI,title,published,container-title,type,URL,author");
+            let data = request_json(http.get(url).header("user-agent","ResearchOS/1.1.0")).await?;
+            let mut rows = crossref_rows(&data)?;
+            rows.retain(|r| r["doi"].as_str().is_some_and(|v| v.eq_ignore_ascii_case(doi)));
+            if let Some(row) = rows.first_mut() {
+                row["authors"] = json!(data["message"]["items"][0]["author"].as_array()
+                    .into_iter().flatten().filter_map(|a| {
+                        let family = a["family"].as_str().or_else(|| a["name"].as_str())?;
+                        Some(format!("{} {}", family,a["given"].as_str().unwrap_or("")).trim().to_owned())
+                    }).collect::<Vec<_>>().join(", "));
+            }
+            json!({"rows":rows})
+        }
         "Crossref" => {
             let mut url =
                 Url::parse("https://api.crossref.org/works").map_err(|_| "Crossref 地址异常")?;

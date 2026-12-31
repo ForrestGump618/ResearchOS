@@ -23,6 +23,7 @@ export const describe11 = (t: Item) => ({
   follow: t.follow,
   scheduledContact: t.status==="waiting" ? contactDay(t) : undefined,
   expected: t.dueOn,
+  estimatedMinutes:t.minutes88,
   waitingFor: t.waitingFor,
   doi: t.doi,
   pmid: t.pmid,

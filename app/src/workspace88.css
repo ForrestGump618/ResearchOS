@@ -1,0 +1,1148 @@
+/* Local workbench: one quiet surface, narrow controls and explicit keyboard focus. */
+html body .shell.v10 .side10 {
+  gap: 12px;
+  padding: 10px 11px 12px;
+}
+html body .shell.v10 .shortcuts88 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1px;
+  margin: 6px 0;
+}
+.shell.v10 .shortcuts88 button,
+.shell.v10 .search88,
+.shell.v10 .collect88,
+.shell.v10 .path88 button,
+.shell.v10 .path88 strong,
+.shell.v10 .capture88 button,
+.shell.v10 .addHere88 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 7px;
+  color: var(--text10);
+  font-size: 13px;
+  height: 32px;
+  padding: 0 8px;
+  font-weight: 500;
+}
+html body .shell.v10 .shortcuts88 button {
+  flex: 1;
+  justify-content: center;
+  height: 34px;
+  padding: 0;
+}
+.shell.v10 .shortcuts88 svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.65;
+}
+html body .shell.v10 .side10 .sideScroll10 > button:is(.search88, .collect88) {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 10px;
+  gap: 10px;
+  border-radius: 8px;
+  min-height: 33px;
+}
+html body .shell.v10 .side10 button.search88 {
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  color: var(--muted);
+}
+.shell.v10 .search88 kbd {
+  margin-left: auto;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+}
+html body .shell.v10 .side10 .shortcuts88 button[aria-current="page"],
+html body .shell.v10 .side10 button.collect88:hover {
+  background: var(--paper);
+  color: var(--brand7);
+  box-shadow: 0 1px 5px #19304412;
+}
+html body .shell.v10 .side10 .shortcuts88 button:hover,
+.shell.v10 .path88 button:hover,
+.shell.v10 .capture88 button:hover {
+  background: color-mix(in srgb, var(--brand7) 10%, transparent);
+  color: var(--brand7);
+}
+html body .v10 .sideRow10 .addHere88 {
+  margin-left: auto;
+  flex: 0 0 25px;
+  height: 25px;
+  justify-content: center;
+  opacity: 0;
+  padding: 0;
+}
+html body .v10 .sideRow10:is(:hover, :focus-within) .addHere88 {
+  opacity: 1;
+}
+.v10 .path88 {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+}
+.v10 .path88 > svg {
+  width: 13px;
+  flex: none;
+  color: var(--muted);
+}
+html body .v10 .path88 button,
+.v10 .path88 strong {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 20ch;
+  padding: 0 6px;
+  line-height: 32px;
+}
+.v10 .path88 :last-child {
+  font-weight: 600;
+  color: var(--brand7);
+}
+.v10 .capture88 {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  padding: 10px 11px 10px 15px;
+  border-radius: 12px;
+  background: var(--mist10);
+  margin-block: 6px 16px;
+}
+.v10 .capture88 > div:first-of-type,
+.v10 .capture88 .pick88 {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.v10 .capture88 .pick88 {
+  position: absolute;
+  inset: auto 0 0;
+  transform: translateY(100%);
+  background: var(--paper);
+  flex-wrap: wrap;
+  padding: 6px;
+  box-shadow: 0 5px 16px #14233712;
+  z-index: 4;
+  border-radius: 10px;
+}
+.v10 .pick88 [aria-pressed="true"] {
+  background: var(--mist10);
+}
+html body .shell.v10 .capture88 textarea {
+  border: none;
+  outline: none;
+  box-shadow: none !important;
+  resize: none;
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 24px;
+  padding: 4px;
+  min-height: 32px;
+}
+html body .shell.v10 .capture88 .send88 {
+  width: 32px;
+  justify-content: center;
+  background: var(--brand7);
+  color: white;
+  border-radius: 9px;
+}
+.v10 .capture88 svg {
+  width: 16px;
+  height: 16px;
+}
+.v10 .capture88 .chip88 svg {
+  width: 12px;
+}
+.v10 .localText88 {
+  max-height: 44vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px 14px;
+  background: var(--mist10);
+  border-radius: 8px;
+  line-height: 1.65;
+  font-size: 14px;
+}
+.v10 .localMeta88 {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.v10 .localMeta88 span {
+  text-align: right;
+  min-width: 4.5em;
+}
+.v10 .number88 {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 12px;
+  display: inline-block;
+  width: 3em;
+}
+.v10 .fileTools100 button[title="来源与关联"] {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.v10 .data10 .fileName10 small:empty {
+  display: none;
+}
+.v10 .fileList10 .fileName10 {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+}
+.v10 .fileList10 .fileName10 strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v10
+  .data10
+  .fileList10
+  .file10:not(:hover, :focus-within)
+  .fileTools100
+  > button:is([title="打开原件"], [title="所在目录"], [title="导出副本"]) {
+  visibility: hidden;
+}
+html body .shell.v10.fold88:not(.fullAI8) {
+  --side10: 0px !important;
+}
+html body .shell.v10.fold88:not(.fullAI8) > main {
+  grid-column: 2;
+}
+html body .shell.v10.fold88:not(.fullAI8) > .side10 {
+  width: 224px;
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 110;
+  transform: translateX(calc(-100% + 6px));
+  background-color: var(--paper);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+html body .shell.v10.fold88:not(.fullAI8) > .side10:is(:hover:not([data-closing]), :has(:focus-visible)) {
+  transform: none;
+  box-shadow: 4px 0 18px #1f395e0e;
+}
+html body .shell.v10.focus88 .path88 > :not(:last-child),
+html body .shell.v10.focus88 .side10 {
+  display: none !important;
+}
+@media (max-width: 1060px) {
+  .v10.showDock8 .path88 > :not(:last-child) {
+    display: none !important;
+  }
+}
+@container (max-width:650px) {
+  .v10 .localMeta88 time {
+    display: none;
+  }
+}
+.v10 .plan88 {
+  padding: 12px clamp(14px, 3vw, 42px) 40px;
+  max-width: 1160px;
+  width: 100%;
+  margin: auto;
+  overflow: auto;
+}
+.v10 .plan88 > .row10:not(.unslot88) {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 10px;
+  padding-block: 6px;
+}
+.v10 .plan88 h3,
+.v10 .book88 h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 auto 0 0;
+}
+.v10 .goal88,
+.v10 .review88 {
+  display: grid;
+  grid-template-columns: minmax(108px, 1fr) minmax(150px, 3fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  padding: 9px 4px;
+}
+.v10 .review88 {
+  grid-template-columns: minmax(130px, 1fr) 104px 104px minmax(115px, auto);
+  font-variant-numeric: tabular-nums;
+}
+.v10 .plan88 :is(.review88, .unslot88, .goal88) {
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 14%, transparent);
+  border-radius: 0;
+}
+.v10 .unslot88,
+.v10 .plan88 section .row10 {
+  padding: 8px 4px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.v10 .plan88 section {
+  background: var(--mist10);
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin-top: 18px;
+}
+.v10 .plan88 :is(.unslot88, section) :is(strong, .grow) {
+  margin-right: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.v10 .plan88 :is(span, small),
+.v10 .book88 nav button,
+.v10 .citation88 {
+  color: var(--muted);
+  font-size: 13px;
+}
+.v10 .pending88 {
+  max-height: 36%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: var(--paper);
+  border-radius: 10px;
+}
+.v10 .pending88 h3 {
+  margin: 2px 0 10px;
+}
+.v10 .pending88 button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  padding: 7px 9px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: grab;
+}
+.v10 .dropping88 {
+  min-height: 80px;
+  outline: 1px dashed var(--brand7);
+  outline-offset: -4px;
+}
+.v10 .estimate88,
+.v10 .rules88,
+.v10 .rules88 span,
+.v10 .rules88 button,
+.tagEditor88 button,
+.v10 .bookTools88 :is(button, label),
+.v10 .resources88 button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.v10 .estimate88 input {
+  width: 62px;
+}
+.v10 .rules88 {
+  margin: 0 18px 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v10 .rules88 svg,
+.tagEditor88 svg {
+  width: 14px;
+  height: 14px;
+}
+.v10 .rules88 button,
+.tagEditor88 button,
+.v10 .bookTools88 :is(button, label),
+.v10 .resources88 button,
+.v10 .book88 nav button {
+  border-radius: 7px;
+  font-size: 13px;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+.v10 .rules88 span button:last-child {
+  opacity: 0.52;
+  padding-inline: 3px;
+}
+.v10 .rules88 span,
+.v10 .rules88 button:hover,
+.tagEditor88 button:hover,
+.v10 .plan88 .review88:hover,
+.v10 .pending88 button:hover,
+.v10 .book88 button:hover,
+.v10 .bookTools88 label:hover,
+.v10 .bookTools88 [aria-pressed="true"] {
+  background: var(--mist10);
+  border-radius: 7px;
+}
+.tagEditor88 button[aria-pressed="true"],
+.v10 .rules88 button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--brand7) 12%, transparent);
+  color: var(--brand7);
+}
+.tagEditor88,
+.codeForm88 {
+  display: grid;
+  width: min(306px, 80vw);
+  padding: 12px;
+  gap: 11px;
+}
+.tagEditor88 input,
+.codeForm88 input {
+  width: 100%;
+  min-width: 0;
+}
+.codeForm88 label,
+.tagEditor88 form,
+.tagEditor88 > .row10,
+.tagOptions88 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.codeForm88 label input:not([type="checkbox"]) {
+  width: 65%;
+}
+.codeForm88 label:has([type="checkbox"]) {
+  justify-content: flex-start;
+}
+.codeForm88 input[type="checkbox"] {
+  width: 16px;
+}
+.tagOptions88 {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  max-height: 32vh;
+  overflow: auto;
+}
+.v10 .citation88 {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin: 5px 0 10px;
+}
+.v10 .readerSplit88 {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(270px, 2fr);
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+.v10 .readerSplit88 > * {
+  min-width: 0;
+  min-height: 0;
+}
+.v10 .readerSplit88 .sheet8 {
+  padding-inline: 14px;
+}
+.v10 .book88 {
+  display: flex;
+  gap: clamp(14px, 2.2vw, 32px);
+  align-items: flex-start;
+  padding-block: 8px 52px;
+  max-width: 1110px;
+  margin-inline: auto;
+}
+.v10 .book88 article {
+  flex: 1;
+  min-width: 0;
+}
+.v10 .book88 nav {
+  position: sticky;
+  top: 10px;
+  width: clamp(105px, 19%, 165px);
+  max-height: 55vh;
+  overflow: auto;
+  display: grid;
+  gap: 3px;
+}
+.v10 .book88 nav button {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.v10 .book88 nav .nested88 {
+  padding-left: 19px;
+  font-size: 12px;
+}
+.v10 .book88 article section,
+.v10 .book88 .resources88 {
+  scroll-margin-top: 55px;
+  margin: 18px 0 2px;
+}
+.v10 .book88 article textarea {
+  field-sizing: content;
+  resize: none;
+  display: block;
+  min-height: 46px;
+  height: auto;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px 0;
+  background: transparent;
+  line-height: 1.8;
+}
+.v10 .book88 .rich6 .ProseMirror {
+  min-height: 135px;
+  padding: 12px 0;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.v10 .book88 .rich6.floating8 {
+  min-height: 0;
+  overflow: visible;
+}
+.v10 .book88 .bookTools88 {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  min-height: 35px;
+}
+.v10 .book88 .bookTools88 svg,
+.v10 .resources88 svg {
+  width: 16px;
+  height: 16px;
+}
+.v10 .book88 pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.v10 .book88 .lookup88 {
+  display: grid;
+  gap: 3px;
+  max-height: 210px;
+  overflow: auto;
+  background: var(--mist10);
+  padding: 12px;
+  border-radius: 10px;
+}
+.v10 .book88 .lookup88 button {
+  text-align: left;
+  padding: 5px;
+}
+.v10 .book88 label input[hidden] {
+  display: none;
+}
+.v10 .detail10 .tabs10:empty,
+.v10 .summary10:empty {
+  display: none;
+}
+.v10 .center8 {
+  container-name: workarea88;
+  container-type: inline-size;
+}
+@container workarea88 (max-width:720px) {
+  .v10 .book88 {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .v10 .book88 article {
+    width: 100%;
+  }
+  .v10 .book88 nav {
+    display: flex;
+    width: 100%;
+    position: static;
+    overflow: auto;
+  }
+  .v10 .book88 nav button {
+    flex: none;
+  }
+  .v10 .goal88,
+  .v10 .review88 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .v10 .goal88 input[name="text"],
+  .v10 .review88 span:first-child {
+    grid-column: 1/-1;
+  }
+  .v10 .review88 span:nth-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .v10 .readerSplit88 {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+.readerBody88 {
+  display: contents;
+}
+
+.shell.v10 .agentContainer {
+  position: relative;
+}
+.shell.v10 .agentContainer[hidden] {
+  display: none !important;
+}
+html body .v10 .agentContainer > .embedded88 {
+  position: absolute;
+  inset: 52px 0 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  padding: 8px 12px 12px;
+  background: var(--paper);
+  border: none;
+  box-shadow: none;
+  overflow: hidden;
+}
+.v10 .embedded88 .back88 {
+  align-self: flex-start;
+  color: var(--muted);
+  padding: 8px;
+}
+.v10 .embedded88 .weaveTabs {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.v10 .embedded88 .inner6 {
+  min-height: 0;
+  overflow: auto;
+}
+.v10 .embedded88 input {
+  min-width: 0;
+}
+
+html body .shell.v10 .detail10 .book88 {
+  width: 100%;
+  align-self: stretch;
+  flex: none;
+  margin: 0 auto;
+  max-width: 1120px;
+}
+html body .shell.v10 .detail10 .book88 article {
+  display: block;
+  width: 100%;
+  flex: 1 1 0;
+}
+html body .shell.v10 .book88 article textarea {
+  font-size: 14px;
+  min-height: 40px;
+  line-height: 1.75;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body .shell.v10 .book88 section {
+  margin-top: 13px;
+}
+html body .shell.v10 .book88 nav {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid #a2b0bd35;
+  padding-right: 12px;
+  flex: none;
+}
+html body .shell.v10 .book88 nav button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  font-weight: 450;
+  justify-content: flex-start;
+}
+html body .shell.v10 .book88 .rich6 .ProseMirror {
+  min-height: 135px;
+  padding: 9px 1px;
+  line-height: 1.8;
+}
+html body .shell.v10 .book88 .bookTools88 {
+  justify-content: flex-start;
+}
+html body .shell.v10 .plan88 .unslot88 button.grow,
+html body .shell.v10 .plan88 .goal88 button {
+  justify-content: flex-start;
+  text-align: left;
+}
+html body .shell.v10 .fileList10 .fileIntro100 .fileName10 {
+  display: flex !important;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: nowrap !important;
+}
+html body .shell.v10 .fileList10 .fileIntro100 .fileName10 strong {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  display: block;
+}
+html body .shell.v10 .fileList10 .fileIntro100 .fileName10 small:empty {
+  display: none;
+}
+html body .shell.v10 .weekHead.today strong,
+html body .shell.v10 .monthGrid button.today {
+  background: var(--brand7);
+  color: white;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+html body .shell.v10 .weekHead.sel,
+html body .shell.v10 .monthGrid .sel {
+  background: color-mix(in srgb, var(--brand7) 8%, var(--paper));
+}
+html body .shell.v10 .calendar .sideDay {
+  background: var(--paper);
+  isolation: isolate;
+}
+html
+  body
+  .shell.v10
+  .calendar
+  :is(.timeRow, .allRow, .monthGrid)
+  > *:not(button) {
+  border-color: rgba(122, 144, 165, 0.13);
+}
+html body .shell.v10 .calendar .pending88 {
+  width: 100%;
+  max-height: 32%;
+  padding: 10px 15px;
+  overflow: auto;
+}
+html body .shell.v10 .calendar .pending88 button {
+  display: block;
+  text-align: left;
+}
+@media (max-width: 959px) {
+  html body .v10 .side10 .shortcuts88 {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  html body .v10 .side10 .shortcuts88 > button {
+    min-width: 32px;
+    flex: none;
+    display: flex;
+    justify-content: center;
+  }
+  html body .v10.fold88 .side10 .shortcuts88 {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  html body .v10.fold88 .side10 .search88 span,
+  html body .v10.fold88 .side10 .sideRow10 button span {
+    display: block;
+  }
+}
+@container workarea88 (max-width:720px) {
+  html body .shell.v10 .detail10 .book88 article {
+    flex: auto;
+  }
+  html body .shell.v10 .book88 nav {
+    flex-direction: row;
+    border: none;
+  }
+  html body .shell.v10 .book88 nav button {
+    width: auto;
+  }
+}
+
+html body .import88 {
+  width: min(650px, 94vw);
+  height: auto;
+  max-height: 85vh;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--paper);
+}
+.import88 .citationPanel88 {
+  padding: 12px 22px 20px;
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+}
+.import88 .citationPanel88 textarea {
+  resize: none;
+  width: 100%;
+  min-height: 94px;
+  line-height: 1.65;
+  border-radius: 9px;
+  padding: 12px 14px;
+  background: var(--mist10, #f6f8fa);
+  field-sizing: content;
+}
+.import88 .citationPanel88 .row10 {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.import88 .citationList88 {
+  overflow: auto;
+  max-height: 39vh;
+}
+.import88 .citationList88 > div {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 13px 3px;
+  border-bottom: 1px solid #a2b0bd32;
+}
+.import88 .citationList88 > div button {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  gap: 4px;
+  white-space: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.import88 .citationList88 span,
+.abstract88 p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.import88 input[hidden] {
+  display: none !important;
+}
+.import88 [role="alert"] {
+  color: var(--muted);
+  margin: 0;
+}
+
+.v10 .documentTabs88 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: auto;
+  scrollbar-width: none;
+  flex: none;
+  padding: 5px var(--pad10, 20px);
+  border-bottom: 1px solid #839aae23;
+}
+.v10.focus88 .documentTabs88 {
+  display: none;
+}
+.v10 .documentTabs88 > div {
+  display: flex;
+  align-items: center;
+  flex: none;
+  border-radius: 7px;
+  max-width: 190px;
+  color: var(--muted);
+  gap: 2px;
+}
+.v10 .documentTabs88 > div[aria-current],
+.v10 .documentTabs88 > div:hover {
+  background: var(--mist10);
+  color: var(--brand7);
+}
+html body .v10 .documentTabs88 button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 25px;
+  padding: 3px;
+  border-radius: 6px;
+}
+html body .v10 .documentTabs88 .tabText88 {
+  flex: 1;
+  display: block;
+  max-width: 138px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.v10 .documentTabs88 button:hover {
+  background: #8b98a71a;
+}
+.v10 .documentTabs88 svg {
+  width: 14px;
+  height: 14px;
+}
+.v10 .documentTabs88 > div:not(:hover, :focus-within) button:last-child {
+  opacity: 0.35;
+}
+.v10 .documentTabs88 .pin88[aria-pressed="true"] {
+  color: var(--brand7);
+}
+.shortPrefs88 {
+  min-width: 270px;
+}
+.shortPrefs88 > .row10 {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.shortPrefs88 > .row10 button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+}
+.shortPrefs88 > .row10 button:not(:first-child) {
+  width: 30px;
+}
+html
+  body
+  .shell.v10
+  .calendar
+  .timeRow.dateHeader
+  button.weekHead.today
+  strong {
+  height: 25px !important;
+  width: 25px !important;
+  border-radius: 50% !important;
+  background: var(--brand7) !important;
+  color: #fff !important;
+}
+@media (max-width: 1280px) {
+  html body .v10.showDock8:not(.fold88) .side10 .shortcuts88 {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  html body .v10.showDock8:not(.fold88) .side10 .shortcuts88 > button {
+    min-width: 32px;
+    flex: none;
+    display: flex;
+    justify-content: center;
+  }
+}
+@media (max-width: 990px) {
+  html
+    body
+    .shell.v10.fold88
+    .side10
+    .sideScroll10
+    :is(.sideRow10, .search88, .collect88)
+    button
+    span,
+  html
+    body
+    .shell.v10.fold88
+    .side10
+    .sideScroll10
+    :is(.search88, .collect88)
+    > span,
+  html body .shell.v10.fold88 .side10 .sideTop10 strong {
+    display: block !important;
+  }
+  html body .shell.v10.fold88 .side10 :is(.bottom10, .sideTop10) {
+    flex-direction: row !important;
+  }
+  html body .v10:not(.fold88) .side10 .shortcuts88 {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+html body .shell.v10 .calendar .timeRow .clockTile > b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 100%;
+}
+html body .shell.v10.fold88 > .side10 {
+  opacity: 0;
+}
+html body .shell.v10.fold88 > .side10:is(:hover:not([data-closing]), :has(:focus-visible)) {
+  opacity: 1;
+}
+html body .shell.v10.fold88 > .side10:not(:hover, :has(:focus-visible)) .sideScroll10 {
+  pointer-events: none;
+}
+
+html body .import88 .citationList88 > div button {
+  justify-content: stretch;
+  justify-items: start;
+  align-items: start;
+  text-align: left;
+  padding: 6px 9px;
+}
+html body .import88 .citationPanel88 > button {
+  text-align: left;
+  justify-content: flex-start;
+  padding-left: 10px;
+}
+html body .shell.v10 .readerSplit88 .embedded8 {
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+  max-height: none;
+  border-right: 1px solid #91a1b22c;
+  background: var(--paper);
+}
+html body .shell.v10 .readerSplit88 .docScroll8 {
+  container-name: notes88;
+  container-type: inline-size;
+}
+html body .shell.v10 .readerSplit88 .sheet8 {
+  padding: 14px;
+}
+
+#outlineSwitch88:empty,
+#outlineHost88:empty {
+  display: none;
+}
+#outlineSwitch88 {
+  display: flex;
+  opacity: 0.45;
+}
+.sideTop10:is(:hover, :focus-within) #outlineSwitch88 {
+  opacity: 1;
+}
+.side10 #outlineHost88:not(:empty) + .sideScroll10 {
+  display: none !important;
+}
+#outlineHost88 {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.sideNav88 nav {
+  margin-top: 9px;
+  display: grid;
+  gap: 4px;
+}
+.sideNav88 nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+}
+.sideNav88 nav .nested88 {
+  padding-left: 20px;
+}
+.sideNav88 nav button:hover,
+.sideNav88 [aria-current="location"],
+.book88 nav [aria-current="location"] {
+  background: var(--mist10);
+  color: var(--brand7);
+}
+
+.v10 .miloPlan88 {
+  padding-block: 10px;
+}
+.v10 .miloPlan88 .miloToolbar {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.v10 .contextSuggestion88 {
+  align-self: flex-start;
+  margin: 4px 0 7px 4px;
+}
+.projects10 .row10:not(:hover, :focus-within) .projectAdd88 {
+  opacity: 0;
+}
+html body .shell.v10 .windowButtons.macControls88 {
+  position: fixed;
+  left: 10px;
+  top: 11px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  height: 22px;
+  z-index: 201;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+}
+html body .shell.v10 .windowButtons.macControls88 button {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  background: #bac1c6;
+  border-radius: 50%;
+  color: #34383e;
+}
+.macControls88 button:last-child {
+  order: -1;
+}
+html body .shell.v10 .windowButtons.macControls88 svg {
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+}
+html
+  body
+  .shell.v10
+  .windowButtons.macControls88:is(:hover, :focus-within)
+  svg {
+  opacity: 0.92;
+}
+html
+  body
+  .shell.v10
+  .windowButtons.macControls88:is(:hover, :focus-within)
+  button:nth-child(1) {
+  background: #f1c662;
+}
+html
+  body
+  .shell.v10
+  .windowButtons.macControls88:is(:hover, :focus-within)
+  button:nth-child(2) {
+  background: #84caa1;
+}
+html
+  body
+  .shell.v10
+  .windowButtons.macControls88:is(:hover, :focus-within)
+  button:last-child {
+  background: #ef8f8d;
+}
+html body .shell.v10:has(.macControls88) .side10 {
+  padding-top: 39px;
+}
+html body .shell.v10.fold88:has(.macControls88) .topbar {
+  padding-left: 88px;
+}
+html body .shell.v10.fullAI8:has(.macControls88) .aiTop8 {
+  padding-left: 88px;
+}

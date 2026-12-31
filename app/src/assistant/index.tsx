@@ -63,7 +63,7 @@ export function Assistant({
                 <button onClick={()=>{dismiss();settings()}}><Settings2/>模型与设置</button>
                 <button onClick={()=>{dismiss();a.switchOpen()}}><PanelRightClose/>工作区管理</button>
                 <button onClick={()=>{dismiss();window.dispatchEvent(new CustomEvent("ros:prompts11"))}}><BookMarked/>常用提示</button>
-                <button onClick={()=>{dismiss();a.detach8?.(target?.id,true)}}><ArrowUpRight/>在新窗口打开助手</button>
+                <button onClick={()=>{dismiss();a.detach8?.(target && (!current || target.id===current.id || target.projectId===current.id) ? target.id : current?.id,true)}}><ArrowUpRight/>在新窗口打开助手</button>
                 <button onClick={()=>{dismiss();toggle()}}>{expanded?<Minimize2/>:<Maximize2/>}{expanded?"返回分栏":"全屏"}</button>
               </div>}</Pop>
               <IconBtn title="关闭助手" onClick={close}><X/></IconBtn>

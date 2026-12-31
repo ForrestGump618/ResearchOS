@@ -1,3 +1,5 @@
+import {ImportPapers} from "./Import88"
+import {LibraryFilters,WritingFilters,clearTags,matchesTags} from "./Filters88"
 import {DateInput} from "./DateInput"
 import {Binding10,Sections10} from "./Shell10"
 import {sequence10} from "./workspace10"
@@ -76,7 +78,7 @@ const groups: Record<string, string[]> = {
   tasks: ["任务清单", "任务看板","时间线", "方法", "模板"],
   calendar: ["日历", "时间线"],
   assets: ["数据与分析", "文件", "全部资产", "分析结果"],
-  writing: ["全部文稿", "论文", "报告", "投稿与修订"],
+  writing: ["稿件"],
 };
 export function Resize8({
   name,
@@ -195,7 +197,7 @@ function New8({
     >
       <div className="bar8">
         <h3>
-          {idea ? "随手记" : "新建" + (x.template8 ? "模板" : x.kind==="experiment"&&x.experimentId?"批次":labels[x.kind])}
+          {idea ? "随手记" : "新建" + (x.template8 ? "模板" : x.kind==="experiment"&&x.experimentId?"批次":x.kind==="paper"?"稿件":labels[x.kind])}
         </h3>
         <span className="spacer" />
         <IconBtn title="取消新建" onClick={cancel}>
@@ -213,7 +215,7 @@ function New8({
         <input
           autoFocus
           aria-label="名称"
-          placeholder={(x.template8?"模板":labels[x.kind])+"名称"}
+          placeholder={(x.template8?"模板":x.kind==="paper"?"稿件":labels[x.kind])+"名称"}
           value={x.title}
           onChange={(e) => change({ ...x, title: e.target.value })}
         />
@@ -340,7 +342,7 @@ export function Workbench({
 }: Props) {
   const area = p ? "project" : page === "explore" ? "papers" : page === "experiments"?"tasks":page;
   const tabs = groups[area] || groups.today;
-  const tab =
+  const tab = area==="writing"?"稿件":
     page === "explore"
       ? "检索与发现"
       : entry === "看板" || entry==="实验看板" ? "任务看板" : entry==="全部实验"?"任务清单"
@@ -365,6 +367,8 @@ export function Workbench({
   const live = liveRows(a.items),
     projects = live.filter((x) => x.kind === "project"),
     scope = live.filter((x) => !pid || x.projectId === pid || x.shared10?.includes(pid));
+  const [manuscript,setManuscript]=useState(["",""]),[rules,changeRules]=useState(clearTags)
+  useEffect(()=>{setManuscript(["",""]);changeRules(clearTags)},[page,pid])
   const parallel = live.find((x) => x.id === other && x.id !== doc?.id);
   useEffect(() => {
     filter("");
@@ -444,16 +448,11 @@ export function Workbench({
               (x.reading10 || x.quote ||
                 x.origin?.kind === "reference" ||
                 readingNotes.has(x.id))
-          : x.kind === "reference" &&
+          : x.kind === "reference" && matchesTags(x,rules) &&
               (!["未读","在读","已读"].includes(tab)||(x.read11||"未读")===tab)&&
-              (tab !== "已标注" || x.annotations?.length || x.body) &&
-              (tab !== "系统综述" || x.screening);
+              (tab !== "已标注" || x.annotations?.length || x.body);
 
-      if (kind === "paper")
-        return (
-          x.kind === "paper" &&
-          (tab === "全部文稿" || tab === "投稿与修订" && (["已投稿","返修","录用","已发表"].includes(x.writingStage)||x.submission||x.reviewers?.length) || category(x) === tab)
-        );
+      if (kind === "paper")return x.kind==="paper"&&(!manuscript[0]||(x.writingType||"论文")===manuscript[0])&&(!manuscript[1]||(x.writingStage||"起草")===manuscript[1])
       if (kind === "method")
         return x.kind === "method" && (tab !== "模板" || x.template8);
       return x.kind === kind;
@@ -480,11 +479,14 @@ export function Workbench({
     else if (p && link[t]) go(link[t][0] || page, link[t][1], pid);
     else go(page === "explore" ? "papers" : page, t, pid);
   }
+  const [importFiles,doImport]=useState<File[]>()
+  useEffect(()=>{doImport(undefined)},[pid,page])
   function create() {
+    if(kind==="reference"){doImport([]);return}
     a.create(kind, {
       projectId: kind === "project" || tab === "收件箱" ? undefined : pid,
       ...(kind === "paper"
-        ? { writingType: tab === "报告" ? "报告" : "论文",writingStage:tab==="投稿与修订"?"已投稿":"起草" }
+        ? { writingType: manuscript[0]||"论文",writingStage:manuscript[1]||"起草" }
         : {}),
       ...(tab === "模板" ? { template8: true } : tab==="阅读笔记"?{reading10:true}:{}),
     });
@@ -568,7 +570,7 @@ export function Workbench({
       key={x.id}
       item={x}
       a={a}
-      stages={stages}
+      stages={stages} review88={area==="papers"&&tab==="系统综述"}
       close={() => (second ? pair("") : close())}
       open={a.open}
       expanded={focus}
@@ -588,20 +590,21 @@ export function Workbench({
   };
   const registerResult = () => window.dispatchEvent(new CustomEvent("ros:studio", { detail: { mode: "register", pid } }));
   const head = (
-    <div className="bar8 head8">
+    <div className={"bar8 head8"+(kind==="reference"?" libraryBar89":"")}>
       {area==="papers"&&["全部文献","未读","在读","已读"].includes(tab)?
         <Select aria-label="按阅读进度筛选" value={tab} onChange={e=>choose(e.target.value)}>
           {["全部文献","未读","在读","已读"].map(s=><option key={s}>{s}</option>)}
-        </Select>:<h2 className="crop">{tab}</h2>}
+        </Select>:<h2 className="crop">{all?"项目资源":tab}</h2>}
+      {kind==="reference"&&<LibraryFilters key={pid} id={a.ws+"."+pid} scope={scope} rule={rules} change={changeRules}/>}
       <span className="spacer" />
-      <label className="find8">
+      {(scope.some(t=>t.kind===kind)||!!query||resultPage||rec||data)&&<label className="find8">
         <Search />
         <input
-          placeholder={resultPage ? "筛选运行" : "筛选"+(tab==="所有项目"?"项目":labels[kind])}
+          placeholder={all ? "搜索项目资源" : kind==="paper"?"搜索稿件":resultPage ? "筛选运行" : "筛选"+(tab==="所有项目"?"项目":labels[kind])}
           value={query}
           onChange={(e) => filter(e.target.value)}
         />
-      </label>
+      </label>}
       {(data || rec) && (
         <IconBtn title={grid ? "列表" : "缩略图"} onClick={() => tiles(!grid)}>
           {grid ? <LayoutList /> : <LayoutGrid />}
@@ -615,9 +618,9 @@ export function Workbench({
       {resultPage ? <>
         <button className="btn" onClick={registerResult}>接收外部结果</button>
         <button className="btn primary" onClick={newAnalysis}><Plus />委托新分析</button>
-      </> : <button className="btn primary localAdd92" onClick={create} title={"新建"+(tab==="模板"?"模板":labels[kind])}>
+      </> : <button className="btn primary localAdd92" onClick={create} title={kind==="reference"?"添加文献":"新建"+(tab==="模板"?"模板":kind==="paper"?"稿件":labels[kind])}>
         <Plus />
-        <span>{tab === "模板" ? "模板" : labels[kind]}</span>
+        <span>{tab === "模板" ? "模板" : kind==="paper"?"新建稿件":kind==="reference"?"添加文献":labels[kind]}</span>
       </button>}
     </div>
   );
@@ -795,9 +798,10 @@ export function Workbench({
         <div
           className="center8 stack8"
           onDragOver={(e) => {
-            if (data) e.preventDefault();
+            if (data||kind==="reference") e.preventDefault();
           }}
           onDrop={(e) => {
+            if(kind==="reference"&&e.dataTransfer.files.length){e.preventDefault();e.stopPropagation();doImport(Array.from(e.dataTransfer.files));return}
             if (data && e.dataTransfer.files.length) {
               e.preventDefault();
               e.stopPropagation();
@@ -805,7 +809,7 @@ export function Workbench({
             }
           }}
         >
-          <Sections10 a={a} page={page} entry={entry}/>
+          {!start&&<Sections10 a={a} page={page} entry={entry}/>}
           {children ||
             (timeline ? (
               <TimeMap a={a} rows={scope} p={p} />
@@ -816,6 +820,7 @@ export function Workbench({
             ) : (
               <>
                 {head}
+                {kind==="paper"&&scope.some(t=>t.kind==="paper")&&<WritingFilters value={manuscript} set={setManuscript}/>}
                 {kind === "task" && (
                   <form
                     className="bar8 fast8"
@@ -867,7 +872,7 @@ export function Workbench({
                     ) : (
                       <div className={grid ? "grid8" : ""}>{list.map(row)}</div>
                     )}
-                    {!list.length && !query && (
+                    {!list.length && !query && !["paper","reference"].includes(kind) && (
                       <button className="blank8" onClick={create}>
                         <FilePlus />
                         新建{labels[kind]}
@@ -879,6 +884,7 @@ export function Workbench({
             ))}
         </div>
       )}
+      {importFiles&&<ImportPapers a={a} pid={pid} initial={importFiles} close={()=>doImport(undefined)}/>}
       {start ? <New8 key={start.id} a={a} row={start} cancel={cancel} /> : null}
       {doc && (
         <div className="details8 stack8">

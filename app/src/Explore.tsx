@@ -21,14 +21,15 @@ export function pubmed(xml:string){
  if(doc.querySelector("parsererror"))throw Error("文献格式异常，请重试")
  return [...doc.querySelectorAll("PubmedArticle,PubmedBookArticle")].map(e=>{
   const get=(k:string)=>e.querySelector(k)?.textContent?.trim()||""
-  const pmid=get("PMID")
-  return {title:get("ArticleTitle")||get("BookTitle"),pmid,doi:get('ArticleId[IdType="doi"]'),year:get("PubDate Year")||get("ArticleDate Year"),journal:get("Journal Title"),url:"https://pubmed.ncbi.nlm.nih.gov/"+pmid+"/",authors:[...e.querySelectorAll("AuthorList Author")].map(n=>[n.querySelector("LastName")?.textContent||n.querySelector("CollectiveName")?.textContent,n.querySelector("Initials")?.textContent].filter(Boolean).join(" ")).join(", "),abstract:[...e.querySelectorAll("Abstract AbstractText")].map(n=>[n.getAttribute("Label"),n.textContent].filter(Boolean).join("　")).join("\n"),type:get("PublicationType")}
+  const pmid=get("MedlineCitation > PMID, BookDocument > PMID")||get("PMID")
+  return {title:get("ArticleTitle")||get("BookTitle"),pmid,doi:get('PubmedData > ArticleIdList > ArticleId[IdType="doi"],PubmedBookData > ArticleIdList > ArticleId[IdType="doi"]')||get('Article > ELocationID[EIdType="doi"]'),year:get("PubDate Year")||get("ArticleDate Year")||get("PubDate MedlineDate").slice(0,4),journal:get("Journal Title"),url:"https://pubmed.ncbi.nlm.nih.gov/"+pmid+"/",authors:[...e.querySelectorAll("AuthorList Author")].map(n=>[n.querySelector("LastName")?.textContent||n.querySelector("CollectiveName")?.textContent,n.querySelector("Initials")?.textContent].filter(Boolean).join(" ")).join(", "),abstract:[...e.querySelectorAll("Abstract AbstractText")].map(n=>[n.getAttribute("Label"),n.textContent].filter(Boolean).join("　")).join("\n"),type:get("PublicationType")}
  }).filter(x=>x.title)
 }
 export type Paper=ReturnType<typeof pubmed>[number]
 export async function searchPapers(provider:string,query:string,page:number,sort:string,p?:Item){
  if(p?.restricted||localStorage.getItem("research.localOnly")==="1")throw Error("此范围已关闭外部检索")
  const v=await call<any>("explore",{scope:scope(p),provider,query,page,sort})
+ if(provider==="PubMed"&&Number(v.total)>0&&page*20<Number(v.total)&&!/<Pubmed(?:Article|BookArticle)[ >]/.test(v.xml||""))throw Error("检索服务繁忙，请稍后重试")
  const rows:Paper[]=provider==="PubMed"?pubmed(v.xml):v.rows.map((x:any)=>({title:x.title||x.title_zh,abstract:[x.title_zh,x.summary_zh,x.abstract].filter(Boolean).join("\n\n"),journal:x.venue||x.organization||x.source_name,year:x.published_at?.slice(0,10),pmid:String(x.pmid||""),doi:x.doi||"",authors:Array.isArray(x.authors)?x.authors.join(", "):x.authors||"",type:x.item_type,url:x.url||(provider==="临床证据"&&x.id?"https://forrestgump618.github.io/clinical-evidence-radar/#/item/"+encodeURIComponent(x.id):"")}))
  return {rows,total:Number(v.total),translation:v.translation as string}
 }

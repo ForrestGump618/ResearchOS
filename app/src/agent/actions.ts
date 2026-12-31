@@ -1,3 +1,5 @@
+import {periodReview} from "./periodReview110";
+import {projectForecast, validEstimate89} from "../forecast89";
 import {attachRecord11,describe11,inspectExperiment,editExperiment,changeContact} from "./workspace11"
 import {setPhase} from "../studio"
 import {nextRun,taskOnly} from "../results";
@@ -41,6 +43,9 @@ type Schema = Record<string, [string, string[], string[]]>;
 const id = ["id", "rev"];
 export const extra: Schema = {
   ...labTools,
+  project_review:["按起止日期复盘当前范围。date 和 through 为 YYYY-MM-DD，均省略时取本周。一次返回目标、任务、依赖、日期、里程碑和成果更新，inPeriod=false 属于其他待办。只读。",[],["date","through"]],
+  project_forecast:["试算当前项目工期与瓶颈。project 传项目 ID，当前项目可省略。dailyMinutes 每工作日可用分钟 1–480。只读，日期仅为预测",[],["project","dailyMinutes"]],
+  task_estimate:["设置单项未完成任务的预计剩余用时。minutes 填整数分钟，1–60000。保留原排期和依赖",id.concat("minutes"),[]],
   lab_inspect:["查看实验或批次的设计、记录、结果、关联任务、数据及文献",id,[]],
   lab_entry:["追加到实验或批次的一个栏目。结果与讨论是同一个栏目，合并结果和讨论为一段 body，section 传 结果与讨论，只调用一次。实验记录和实验设计是其他独立栏目",id.concat(["section","body"]),[]],
   contact_update:["记录跟进。decision 选等待、已联系、收到回复或已收到。用户提到联系人时 title 必填且只写姓名或称呼，勿写任务名。body 保留沟通原话，date 下次联系日，time 提醒时分，expected 承诺日期，every 间隔天数字符串，weekdays 是或否。已收到即完成",id.concat(["decision","body"]),["date","time","title","expected","every","weekdays"]],
@@ -145,6 +150,8 @@ export const extra: Schema = {
   asset_list: ["检索附件", [], ["query"]],
 };
 export const reads = new Set([
+  "project_review",
+  "project_forecast",
   ...labReads,"lab_inspect","document_read","document_version","research_index","publication_search",
   "tag_list",
   "gantt_list",
@@ -258,6 +265,27 @@ export async function extended(
           .filter((a) => a[1]),
       ),
     );
+  if(n==="project_review") return data(periodReview(items,project,v.date,v.through));
+  if(n==="project_forecast"){
+    const choices=items.filter(t=>t.kind==="project"&&!t.deleted&&!t.archived);
+    const pid=v.project||project||(choices.length===1?choices[0].id:undefined);
+    const selected=choices.find(t=>t.id===pid);
+    if(!selected||project&&project!==pid)throw Error("请先选择一个可见的在研项目");
+    const opts=v.dailyMinutes==null?{}:{daily:v.dailyMinutes};
+    const now=new Date();
+    const {lines,...info}=projectForecast(selected,items,now,opts);
+    return data({
+      project:selected.title,scope:project?"当前项目可见日程":"工作区可见日程",
+      basis:"工作日 09–12、13–18，已排时间优先，等待按承诺日结束，工期试算不修改日程。未定项存在时不报完整工期。",
+      ...info, count:lines.length,
+      moreEffortFinish:info.completion?projectForecast(selected,items,now,opts,1.2).completion:undefined,
+      scenario:"moreEffortFinish 仅把可调整任务的剩余工时增加 20%",
+      tasks:(lines.length<=25?lines:[...lines.slice(0,12),...lines.slice(-13)]).map(l=>({
+        ...l,depends:l.depends.map(id=>items.find(t=>t.id===id)?.title)
+      })),
+      omitted:Math.max(0,lines.length-25)
+    })
+  }
   if (n === "task_list")
     return list(
       items.filter(
@@ -657,6 +685,11 @@ export async function extended(
   }
   if (frozen(x)) throw Error("冻结版本只读");
   if (same("task") && !x.inactive) {
+    if(n==="task_estimate"){
+      if(x.status==="done"||x.status==="waiting"||x.locked8)throw Error("请选择可编辑的待办任务");
+      if(!validEstimate89(v.minutes))throw Error("预计用时应为 1 到 60000 分钟");
+      return rows({...x,minutes88:v.minutes});
+    }
     if (n === "task_start") return rows({ ...x, status: "doing" });
     if (n === "task_wait" && v.body.trim())
       return rows({

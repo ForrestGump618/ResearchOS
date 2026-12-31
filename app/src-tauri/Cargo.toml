@@ -1,6 +1,6 @@
 [package]
 name = "research-os"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 rust-version = "1.90.0"
 description = "Research OS"
@@ -38,7 +38,7 @@ debug = 0
 
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62.2", features = ["Data_Xml_Dom", "UI_Notifications"] }
+windows = { version = "0.62.2", features = ["Data_Xml_Dom", "UI_Notifications", "Graphics_Imaging", "Media_Ocr", "Storage_Streams", "Globalization"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-foundation = {version="0.3.2", default-features=false, features= ["std", "NSArray", "NSDate", "NSString", "NSUserNotification", "NSEnumerator"] }

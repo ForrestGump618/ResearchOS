@@ -72,6 +72,8 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   const enabled = visible.filter((o) => !o.disabled);
   const focused = enabled.find((o) => o.index === active) || enabled[0];
   const searchable = choices.length > 7 || wideSearch;
+  const widest = choices.reduce((n, o) => Math.max(n, [...o.label].length), 0);
+  const menuMin = searchable ? 196 : widest <= 2 ? 104 : widest <= 4 ? 126 : 156;
   const value =
     choices
       .filter((o) => o.selected)
@@ -94,7 +96,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
           const width = Math.max(1, Math.floor(availableWidth));
           Object.assign(elements.floating.style, {
             minWidth:
-              Math.min(width, Math.max(rects.reference.width, 175)) + "px",
+              Math.min(width, Math.max(rects.reference.width, menuMin)) + "px",
             maxWidth:
               Math.min(width, Math.max(390, rects.reference.width)) + "px",
             maxHeight:

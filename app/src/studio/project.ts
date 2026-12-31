@@ -33,7 +33,7 @@ const destination: Record<Role, string> = {
   other: "assets",
   archive: "archive",
 };
-export const textFile = (f: Source) =>
+export const textFile = (f: Pick<Source,"name"|"size">) =>
   f.size <= 2097152 &&
   /\.(txt|md|mdx|csv|tsv|js|sh|r|rs|html|xml|json|ya?ml|toml|css|tsx?|py|ipynb|sql|tex|log)$/i.test(
     f.name,

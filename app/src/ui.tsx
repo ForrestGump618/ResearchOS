@@ -222,6 +222,7 @@ export function Pop({
         className={cls}
         title={title}
         aria-label={title}
+        aria-expanded={open}
         {...getReferenceProps()}
       >
         {button}

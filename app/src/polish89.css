@@ -1,0 +1,1189 @@
+/* Controls share the same box and baseline regardless of the fallback CJK font. */
+html body .shell.os8.v10 button.view89,
+html body .shell.os8.v10 .calendarTools .scope89 {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 0;
+  max-width: none;
+  height: 31px;
+  min-height: 31px;
+  padding: 0 9px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  box-shadow: none;
+  color: var(--ink);
+  transition:
+    background-color 135ms,
+    color 135ms;
+}
+html body .shell.os8.v10 button.view89:not(.span89) {
+  background: color-mix(in srgb, var(--brand7) 6%, transparent);
+  color: var(--brand7);
+}
+html
+  body
+  .shell.os8.v10
+  :is(button.view89, button.scope89):is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--brand7) 11%, transparent);
+  color: var(--brand7);
+}
+html body .shell.os8.v10 .view89 span {
+  color: inherit;
+  line-height: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+html body .shell.os8.v10 .view89 svg {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.65;
+}
+html body .shell.os8.v10 .view89 svg.arrow89,
+html body .ros-trigger > svg.lucide-chevron-down {
+  width: 13px !important;
+  height: 13px !important;
+  stroke-width: 1.85;
+  opacity: 0.76;
+  transition: transform 160ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.view89[aria-expanded="true"] .arrow89 {
+  transform: rotate(180deg);
+}
+html body .popover .switchMenu89 {
+  min-width: 146px;
+  display: grid;
+  gap: 2px;
+  padding: 3px;
+}
+html body .popover .switchMenu89 button {
+  display: grid;
+  grid-template-columns: 17px 1fr 15px;
+  align-items: center;
+  text-align: left;
+  height: 33px;
+  min-width: 0;
+  gap: 10px;
+  padding: 0 10px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+html body .popover .switchMenu89 button[aria-pressed="true"] {
+  color: var(--brand7);
+  background: var(--mist10);
+}
+html body .popover .switchMenu89 button svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.65;
+}
+html body .shell.os8.v10 .topbar .path88 button,
+html body .shell.os8.v10 .path88 strong {
+  display: block;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+html body .shell.os8.v10 .path88 > :last-child {
+  max-width: 30ch;
+  flex-shrink: 1;
+}
+html body .shell.os8.v10 .path88 button:not(:last-child) {
+  flex-shrink: 2;
+}
+html body .shell.os8.v10 .path88 svg {
+  flex: none;
+}
+html body .shell.os8.v10 .calendar {
+  container: calendar89 / inline-size;
+}
+html body .shell.os8.v10 .plan10 .calendar .calendarTools {
+  min-width: 0;
+  flex-wrap: nowrap;
+  min-height: 50px;
+  height: 54px;
+  align-items: center;
+  gap: 6px;
+  padding: 8px clamp(12px, 2cqw, 24px);
+  flex: none;
+}
+html
+  body
+  .shell.os8.v10
+  .calendarTools
+  :is(h2, .arrows, .arrows button, button.btn:not(.scope89)) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+html body .shell.os8.v10 .calendarTools h2 {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0;
+  font-weight: 600;
+  margin-right: 6px;
+}
+html body .shell.os8.v10 .calendar .calendarTools .scope89 .projFilter {
+  display: block;
+  min-width: 0;
+  max-width: clamp(76px, 15cqw, 164px);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+html body .shell.os8.v10 .calendar .sideDay .dayTitle89 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  white-space: nowrap;
+  margin: 0;
+}
+html body .shell.os8.v10 .calendar .dayTitle89 small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 450;
+}
+html body .shell.os8.v10 .calendar .pending88 h3 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+html body .shell.os8.v10 .calendar .calendarLayout .calendarPane {
+  container: grid89 / inline-size;
+  min-width: 0;
+}
+html body .shell.os8.v10 .calendar .timeRow .weekHead {
+  min-width: 0;
+  padding-inline: 2px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+html body .shell.os8.v10 .calendar .timeRow .weekHead strong {
+  min-width: 24px;
+  line-height: 24px;
+  flex: none;
+  font-size: 14px;
+}
+html body .shell.os8.v10 .calendar .allRow .tile.mini {
+  display: block;
+  height: 23px;
+  min-height: 23px;
+  line-height: 21px;
+  padding: 0 5px;
+  font-size: 12px;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html body .shell.os8.v10 .calendar .timeRow .clockTile {
+  text-align: left;
+  padding-inline: 5px;
+  container: slot89 / inline-size;
+}
+html body .shell.os8.v10 .calendar .timeRow .clockTile :is(b, small) {
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body .shell.os8.v10 .calendar .timeRow .clockTile b {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+@container slot89 (max-width:64px) {
+  .calendar .timeRow .clockTile small {
+    display: none !important;
+  }
+}
+@container slot89 (max-width:26px) {
+  .calendar .timeRow .clockTile b {
+    display: none !important;
+  }
+}
+@container grid89 (max-width:600px) {
+  html body .shell.os8.v10 .calendar .timeRow.dateHeader {
+    min-height: 58px;
+    height: 58px;
+  }
+  html body .shell.os8.v10 .calendar .timeRow button.weekHead {
+    flex-direction: column;
+    gap: 2px;
+    height: 50px;
+    line-height: 16px;
+    padding: 2px 0;
+  }
+  html body .shell.os8.v10 .calendar .timeRow button.weekHead span {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  html body .shell.os8.v10 .calendar .timeRow .clockTile {
+    padding-inline: 2px;
+  }
+}
+@container calendar89 (max-width:909px) {
+  html body .shell.os8.v10 .calendar .calendarTools .scope89 .projFilter {
+    display: none !important;
+  }
+  html body .shell.os8.v10 .calendar .calendarLayout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    isolation: isolate;
+  }
+  html body .shell.os8.v10 .calendar .calendarLayout > .sideDay {
+    display: flex;
+    position: absolute;
+    z-index: 18;
+    inset: 0 0 0 auto;
+    width: min(308px, 87%);
+    max-width: none;
+    border-left: 1px solid #e2e7ec;
+    border-radius: 0;
+    box-shadow: -10px 0 28px #273f5412;
+    overflow: auto;
+  }
+  html body .shell.os8.v10 .calendar .calendarLayout > .drawerMask {
+    display: block;
+    position: absolute;
+    z-index: 17;
+    inset: 0;
+    border-radius: 0;
+    width: 100%;
+    height: 100%;
+    background: #2738490b;
+  }
+  html
+    body
+    .shell.os8.v10
+    .calendar
+    .calendarLayout[data-dragging="true"]
+    .drawerMask {
+    pointer-events: none;
+  }
+}
+@container calendar89 (max-width:580px) {
+  html body .shell.os8.v10 .plan10 .calendar .calendarTools {
+    gap: 3px;
+    padding-inline: 9px;
+  }
+  html body .shell.os8.v10 .calendar .calendarTools :is(.view89, .scope89) {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  html body .shell.os8.v10 .calendarTools h2 {
+    font-size: 15px;
+    margin-right: 0;
+  }
+  html body .shell.os8.v10 .calendar .calendarTools .span89 > svg:first-child {
+    display: none;
+  }
+}
+@container calendar89 (max-width:445px) {
+  html body .shell.os8.v10 .plan10 .calendar .calendarTools {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  html body .shell.os8.v10 .calendar .calendarTools .spacer {
+    flex-basis: 100%;
+    height: 0;
+  }
+}
+html body .shell.os8.v10 .plan88 {
+  container: plan89 / inline-size;
+  padding: 5px clamp(12px, 2vw, 28px) 35px;
+  margin: 0 auto;
+}
+html body .shell.os8.v10 .plan88 :is(.goal88, .review88) {
+  display: grid;
+  width: 100%;
+  height: auto;
+  min-height: 39px;
+  justify-items: stretch;
+  justify-content: initial;
+  white-space: normal;
+  padding-block: 8px;
+}
+html body .shell.os8.v10 .plan88 .goal88 {
+  grid-template-columns: minmax(96px, 1fr) minmax(120px, 2fr) auto auto auto;
+}
+html body .shell.os8.v10 .plan88 .review88 {
+  grid-template-columns: minmax(0, 1fr) 98px 98px minmax(100px, auto);
+}
+html body .shell.os8.v10 .plan88 .review88 > span {
+  display: block;
+  grid-column: auto;
+  min-width: 0;
+}
+html
+  body
+  .shell.os8.v10
+  .plan88
+  :is(
+    .goal88 button:first-child,
+    .review88 span:first-child,
+    .unslot88 button.grow
+  ) {
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  text-align: left;
+  font-size: 14px;
+}
+html body .shell.os8.v10 .plan88 .unslot88 button.grow {
+  flex: 1 1 120px;
+}
+html
+  body
+  .shell.os8.v10
+  .plan88
+  :is(.goal88 input, .row10 .ros-select, .row10 span) {
+  min-width: 0;
+  max-width: 100%;
+}
+html body .shell.os8.v10 .plan88 .goal88 input[name="text"] {
+  grid-column: auto;
+}
+html body .shell.os8.v10 .plan88 .review88 > small,
+html body .shell.os8.v10 .plan88 .review88 span:not(:first-child) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@container plan89 (max-width:680px) {
+  html body .shell.os8.v10 .plan88 .goal88 {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  html body .shell.os8.v10 .plan88 .goal88 input[name="text"] {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  html body .shell.os8.v10 .plan88 .goal88 button[type="submit"] {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  html body .shell.os8.v10 .plan88 .review88 {
+    grid-template-columns: minmax(0, 1fr) 96px minmax(90px, auto);
+  }
+  html body .shell.os8.v10 .plan88 .review88 span:nth-child(2) {
+    display: none;
+  }
+}
+@container plan89 (max-width:394px) {
+  html body .shell.os8.v10 .plan88 .review88 {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html body .shell.os8.v10 .plan88 .review88 span:nth-child(3) {
+    display: none;
+  }
+}
+html body .shell.os8.v10 .fileList10 .fileIntro100 .fileName10 {
+  display: flex !important;
+  flex-direction: row;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  overflow: hidden;
+}
+html body .shell.os8.v10 .fileList10 .fileIntro100 .fileName10 strong {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  max-width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body .shell.os8.v10 .fileTools100 button[aria-label^="来源与关联"],
+html body .shell.os8.v10 .line8 :is(strong, small) {
+  display: block;
+  text-align: left;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html body .shell.os8.v10 .fileTools100 button[aria-label^="来源与关联"] {
+  max-width: 112px;
+}
+html body .shell.os8.v10 .line8 {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  text-align: left;
+}
+html body .shell.os8.v10 .topbar :is(.path88, .path88 button) {
+  min-width: 0;
+}
+html
+  body
+  .shell.os8.v10
+  :is(.doc8, .book88, .chatThread)
+  :is(blockquote, p, li) {
+  overflow-wrap: anywhere;
+}
+html body .shell.os8.v10 .chatThread :is(.answer7, .turn) {
+  min-width: 0;
+  max-width: 100%;
+}
+html body .shell.os8.v10 .chatThread .answer7 :is(h1, h2, h3) {
+  font-size: clamp(15px, 1em, 17px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+html body .shell.os8.v10 .chatThread .answer7 :is(table, pre) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 1280px) {
+  html
+    body
+    .shell.os8.v10.showDock8:not(.fold88)
+    .side10
+    :is(
+      .search88,
+      .collect88,
+      .sideRow10 button,
+      .bottom10 button,
+      .project10
+    ) {
+    padding-inline: 0 !important;
+    gap: 0;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  html
+    body
+    .shell.os8.v10.showDock8:not(.fold88)
+    .side10
+    :is(
+      .search88 kbd,
+      .search88 span,
+      .collect88 span,
+      .sideRow10 button span,
+      .sideRow10 .addHere88,
+      .project10 strong,
+      .project10 > svg:last-child
+    ) {
+    display: none !important;
+  }
+  html
+    body
+    .shell.os8.v10.showDock8:not(.fold88)
+    .side10
+    .sideRow10
+    > button:first-child {
+    width: 32px;
+    flex: 0 0 32px;
+    display: flex;
+    padding: 0;
+  }
+  html body .shell.os8.v10.showDock8:not(.fold88) .side10 .sideRow10 {
+    justify-content: center;
+    display: flex;
+    padding: 0 !important;
+  }
+}
+
+html body .calendar .clockTile .tiny89 {
+  display: none;
+}
+@container slot89 (max-width:26px) {
+  html body .shell.os8.v10 .calendar .timeRow .clockTile .tiny89 {
+    display: block;
+    line-height: 16px;
+    font-size: 12px;
+    text-align: center;
+    padding: 0;
+  }
+}
+html body [data-floating-ui-portal] .popover:has(.switchMenu89),
+html body .popover:has(.switchMenu89) {
+  width: 146px !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 16px);
+  padding: 4px !important;
+  border-radius: 10px !important;
+}
+html body .popover .switchMenu89.menu10 {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+}
+html body .popover .switchMenu89.menu10 button {
+  display: grid !important;
+  grid-template-columns: 17px minmax(0, 1fr) 15px !important;
+  justify-content: stretch !important;
+  justify-items: start;
+  gap: 9px !important;
+  padding: 0 10px !important;
+  width: 100%;
+  height: 32px !important;
+  min-height: 0 !important;
+}
+html body .popover .switchMenu89.menu10 button span {
+  min-width: 0;
+  text-align: left;
+}
+html body .import88 .citationList88 > div button strong {
+  font-weight: 550;
+  font-size: 14px;
+  text-wrap: pretty;
+}
+html body .import88 .citationList88 > div button span {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+html body .popover:has(.switchMenu89.spanMenu89) {
+  width: 114px !important;
+}
+html body .popover .switchMenu89.menu10 button svg:last-child {
+  justify-self: end;
+  width: 14px;
+  height: 14px;
+}
+html body .popover .switchMenu89.menu10 button span {
+  font-size: 13px;
+  white-space: nowrap;
+  color: inherit;
+}
+html
+  body
+  .popover
+  .switchMenu89.menu10
+  button:not([aria-pressed="true"]):hover {
+  background: color-mix(in srgb, var(--brand7) 6%, transparent);
+}
+html body .ros-menu {
+  border-radius: 10px;
+  padding: 5px;
+}
+html body .ros-menu .ros-option {
+  font-size: 13px;
+  min-height: 32px;
+  padding: 6px 9px;
+  line-height: 18px;
+  border-radius: 6px;
+}
+html body .shell.os8.v10 .toolbar10.sectionTools89 {
+  justify-content: flex-start;
+  gap: 7px;
+}
+html body .shell.os8.v10 .toolbar10.sectionTools89 h2 {
+  margin-right: auto;
+}
+html body .shell.os8.v10 .overview10 {
+  container: overview89 / inline-size;
+}
+html body .shell.os8.v10 .overview10 > .toolbar10 {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+html body .shell.os8.v10 .overview10 > .toolbar10 .row10 {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+html body .shell.os8.v10 .overview10 > .toolbar10 h1,
+html body .shell.os8.v10 .overview10 .taskTitle10 strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-align: left;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.45;
+}
+html body .shell.os8.v10 .overview10 > .toolbar10 h1 {
+  font-size: clamp(18px, 3.3cqw, 22px);
+  font-weight: 600;
+  margin: 0;
+}
+@container overview89 (max-width:840px) {
+  html body .shell.os8.v10 .overview10 .overviewGrid10 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  html body .shell.os8.v10 .overview10 .overviewGrid10 > div {
+    padding-inline: 0;
+    border: 0;
+    min-width: 0;
+  }
+}
+@container plan89 (max-width:740px) {
+  html body .shell.os8.v10 .plan88 .arrange89 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  html body .shell.os8.v10 .plan88 .arrange89 h3 {
+    order: -2;
+    margin-right: auto;
+  }
+  html body .shell.os8.v10 .plan88 .arrange89 button {
+    order: -1;
+  }
+  html body .shell.os8.v10 .plan88 .arrange89:before {
+    content: "";
+    flex: 0 0 100%;
+    height: 0;
+  }
+}
+
+html body .shell.os8.v10 .plan88 .forecast89 {
+  width: 100%;
+  min-width: 0;
+  margin: 12px 0 18px;
+  border-bottom: 1px solid var(--line);
+  container: forecast89 / inline-size;
+  font-size: 13px;
+  line-height: 1.5;
+}
+html body .shell.os8.v10 .plan88 .forecastHead89 {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 9px;
+  padding: 8px 10px;
+  height: auto;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--brand7) 5%, transparent);
+}
+html body .shell.os8.v10 .plan88 .forecastHead89:hover {
+  background: color-mix(in srgb, var(--brand7) 9%, transparent);
+}
+.forecast89 .forecastHead89 > svg:last-child {
+  width: 14px;
+  transition: transform 0.16s;
+}
+.forecast89 .forecastHead89[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.forecast89 .forecastHead89 strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.forecast89 .forecastHead89 > :not(.caption89) {
+  flex: none;
+}
+.forecast89 .caption89,
+.forecast89 small,
+.forecast89 .basis89 {
+  color: var(--muted);
+  font-size: 12px;
+}
+.forecast89 .eta89 {
+  margin-left: auto;
+  color: var(--brand7);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.forecast89 [data-warn="true"] {
+  color: #996134;
+}
+.forecast89 .basis89 {
+  display: flex;
+  gap: 5px 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+html body .shell.os8.v10 .forecast89 .rules89 {
+  margin-top: 12px;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+html body .shell.os8.v10 .rules89 .ros-trigger {
+  max-width: min(230px, 100%);
+  min-width: 0;
+}
+html body .shell.os8.v10 .forecast89 .off89 {
+  background: var(--mist10);
+  gap: 6px;
+  padding: 3px 6px;
+}
+.forecast89 .forecastLine89 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px minmax(120px, 25%);
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+html body .shell.os8.v10 .plan88 .lineLabel89 {
+  display: block;
+  height: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.5;
+  font-size: 14px;
+  padding: 4px 6px;
+}
+.forecast89 .lineLabel89 :is(span, small),
+.forecast89 .caption89 {
+  display: block;
+  text-align: left;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.forecast89 .lineLabel89 svg {
+  width: 14px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.forecast89 .lineDate89 {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.forecast89 .effort89 {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  justify-content: flex-start;
+}
+html body .shell.os8.v10 .plan88 .effort89 input {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 55px;
+  height: 29px;
+  text-align: right;
+  padding: 4px 6px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.effort89 input::-webkit-inner-spin-button {
+  appearance: none;
+}
+html body .shell.os8.v10 .plan88 .effort89 button {
+  padding: 0;
+  height: 26px;
+  width: 26px;
+  min-width: 26px;
+  opacity: 0.42;
+}
+html body .shell.os8.v10 .plan88 .effort89:is(:hover, :focus-within) button {
+  opacity: 1;
+  color: var(--brand7);
+  background: var(--mist10);
+}
+@container forecast89 (max-width:475px) {
+  .forecast89 .caption89 {
+    display: none;
+  }
+  .forecast89 .forecastLine89 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 6px;
+  }
+  .forecast89 .lineDate89 {
+    grid-column: 1/-1;
+    text-align: left;
+    padding-left: 6px;
+  }
+}
+html body .shell.os8.v10 .overview10 > .toolbar10 h1 {
+  text-wrap: balance;
+}
+@container overview89 (max-width:730px) {
+  html body .shell.os8.v10 .overview10 > .toolbar10 h1 {
+    font-size: 19px;
+  }
+}
+
+html body .shell.os8.v10 .libraryBar89 {
+  flex-wrap: wrap;
+  gap: 8px;
+  height: auto;
+  min-width: 0;
+}
+html body .shell.os8.v10 .libraryBar89 .rules88 {
+  display: flex;
+  flex-flow: row nowrap;
+  flex: 0 1 auto;
+  max-width: 42%;
+  padding: 0;
+  gap: 5px;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+html body .shell.os8.v10 .libraryBar89 .rules88 > * {
+  flex: none;
+  max-width: 175px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body .shell.os8.v10 .libraryBar89 .rules88 > :first-child {
+  height: 32px;
+  border-radius: 7px;
+}
+html body .shell.os8.v10 .libraryBar89 .find8 {
+  margin-left: auto;
+}
+html body .shell.os8.v10 .calendar .timeRow .clockTile .tiny89 {
+  font-variant-numeric: tabular-nums;
+  white-space: pre-line;
+  line-height: 14px;
+}
+
+html body .shell.os8.v10 .plan88 section.forecast89 {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+html body .shell.os8.v10 .forecast89 .forecastHead89 strong {
+  margin: 0;
+}
+html body .shell.os8.v10 .forecast89 .rules89 .datePair89 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+html body .shell.os8.v10 .rules89 .datePair89 > .ros-date-field {
+  width: 148px;
+  max-width: 100%;
+  flex: none;
+  min-width: 0;
+}
+html body .shell.os8.v10 .rules89 .datePair89 input {
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+  height: 32px;
+}
+html body .shell.os8.v10 .forecast89 .rules89 .datePair89 > span:first-child {
+  flex: none;
+}
+html body .shell.os8.v10 .forecast89 .lineLabel89 span {
+  font-size: 14px;
+  color: var(--ink);
+}
+html body .shell.os8.v10 .forecast89 .effort89 {
+  flex-wrap: nowrap;
+  gap: 3px;
+  padding: 0;
+}
+html body .shell.os8.v10 .forecast89 [data-warn="true"] {
+  color: #906037;
+}
+html body .shell.os8.v10 .forecast89 .basis89 span {
+  font-size: 12px;
+}
+html body .shell.os8.v10 .plan88 .forecast89 .forecastLine89 {
+  border-top: 1px solid color-mix(in srgb, var(--brand7) 12%, transparent);
+}
+@container forecast89 (max-width:560px) {
+  html body .shell.os8.v10 .rules89 .datePair89 > .ros-date-field {
+    width: 130px;
+  }
+  html body .shell.os8.v10 .forecast89 .rules89 {
+    gap: 6px;
+  }
+}
+html body .shell.os8.v10 .calendar .monthGrid {
+  grid-template-rows: 28px repeat(6, minmax(86px, 1fr));
+  padding: 10px 12px;
+}
+html body .shell.os8.v10 .calendar .monthGrid > div {
+  padding: 5px;
+  min-width: 0;
+  overflow: hidden;
+  outline: none;
+}
+html body .shell.os8.v10 .calendar .monthGrid > div.sel {
+  border-radius: 6px;
+  box-shadow: none;
+  outline: 0;
+  border: 1px solid color-mix(in srgb, var(--brand7) 17%, transparent);
+  background: color-mix(in srgb, var(--brand7) 7%, transparent);
+}
+html body .shell.os8.v10 .calendar .monthGrid > div > :is(.mini, .moreDay89) {
+  display: block;
+  line-height: 20px;
+  height: 21px;
+  min-height: 0;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  text-align: left;
+  margin: 2px 0 0;
+  padding: 0 4px;
+}
+html body .shell.os8.v10 .calendar .monthGrid .moreDay89 {
+  color: var(--brand7);
+  border-radius: 5px;
+}
+html body .shell.os8.v10 .calendar .calendarPane .yearGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: minmax(210px, 1fr);
+  gap: 16px 22px;
+  padding: 16px 24px 24px;
+  overflow-y: auto;
+}
+html body .shell.os8.v10 .calendar .yearGrid section {
+  padding: 0;
+  border: 0;
+  overflow: visible;
+}
+html body .shell.os8.v10 .calendar .yearGrid .monthLink89 {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 6px;
+  gap: 5px;
+  height: 29px;
+  font-size: 15px;
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+html body .shell.os8.v10 .calendar .yearGrid .monthLink89 small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.dates89 {
+  display: grid;
+  gap: 1px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+html body .shell.os8.v10 .calendar .yearGrid .dates89 span {
+  font-size: 12px;
+  line-height: 22px;
+  color: var(--muted);
+  font-weight: 400;
+}
+html body .shell.os8.v10 .calendar .yearGrid .dates89 button.miniDay89 {
+  font-size: 12.5px;
+  line-height: 22px;
+  justify-self: center;
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+  min-width: 0;
+  width: min(26px, 100%);
+  height: 23px;
+  min-height: 0;
+  position: relative;
+  border-radius: 6px;
+  color: var(--ink);
+}
+html
+  body
+  .shell.os8.v10
+  .calendar
+  .yearGrid
+  .dates89
+  button.miniDay89:is(:hover, [data-selected="true"], [data-busy="true"]) {
+  background: color-mix(in srgb, var(--brand7) 10%, transparent);
+  color: var(--brand7);
+  font-weight: 600;
+}
+html
+  body
+  .shell.os8.v10
+  .calendar
+  .yearGrid
+  .dates89
+  button.miniDay89[data-busy="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: currentColor;
+}
+html
+  body
+  .shell.os8.v10
+  .calendar
+  .yearGrid
+  .dates89
+  button.miniDay89[aria-current="date"] {
+  background: var(--brand7);
+  color: white;
+}
+@container grid89 (max-width:865px) {
+  html body .shell.os8.v10 .calendar .calendarPane .yearGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 14px 16px;
+    gap: 14px;
+  }
+}
+@container grid89 (max-width:630px) {
+  html body .shell.os8.v10 .calendar .calendarPane .yearGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container grid89 (max-width:395px) {
+  html body .shell.os8.v10 .calendar .calendarPane .yearGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html body .popover .tagEditor88 {
+  width: min(280px, 82vw);
+  padding: 9px;
+  gap: 9px;
+}
+html body .popover .tagEditor88 :is(form, .row10) {
+  display: flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  justify-content: flex-start;
+}
+html body .popover .tagEditor88 form input {
+  width: 0;
+  flex: 1 1 0;
+}
+html body .popover .tagEditor88 form button {
+  flex: none;
+}
+html body .popover .tagEditor88 .row10 button {
+  flex: 1 0 auto;
+  padding: 4px 6px;
+  justify-content: center;
+}
+html body .popover .tagEditor88 .tagOptions88 {
+  justify-content: flex-start;
+}
+html body .popover .tagEditor88 .tagOptions88 button {
+  display: block;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html
+  body
+  .popover:has(> .menu10:not([class*=" "]) > button):not(
+    :has(.menu10 > :not(button))
+  ) {
+  padding: 4px;
+  width: fit-content;
+  min-width: 0;
+}
+html
+  body
+  .popover
+  > .menu10:not([class*=" "]):has(> button):not(:has(> :not(button))) {
+  width: max-content;
+  min-width: 128px;
+  max-width: min(232px, 85vw);
+  padding: 0;
+  gap: 2px;
+}
+html
+  body
+  .popover
+  > .menu10:not([class*=" "]):not(:has(> :not(button)))
+  > button {
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 13px;
+  min-height: 32px;
+  gap: 8px;
+  padding: 5px 10px;
+}
+
+@media (min-width: 760px) and (max-width: 900px) {
+  html body .shell.os8.v10.showDock8:not(.fullAI8) {
+    grid-template-columns: var(--side10) minmax(0, 1fr) clamp(
+        350px,
+        43vw,
+        388px
+      ) !important;
+  }
+  html
+    body
+    .shell.os8.v10.showDock8:not(.fullAI8)
+    > .agentContainer:not([hidden]) {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    box-shadow: none;
+    z-index: 6;
+  }
+}
+@media (max-width: 759px) {
+  html
+    body
+    .shell.os8.v10.showDock8:not(.fullAI8)
+    > .agentContainer:not([hidden]) {
+    width: 100%;
+    box-shadow: none;
+    inset: 0;
+  }
+  html body .shell.os8.v10.showDock8:not(.fullAI8) > :is(main, .side10) {
+    visibility: hidden;
+  }
+}
+html body .popover .tagEditor88 form button {
+  width: auto;
+  min-width: 60px;
+  flex: none;
+}
+html body .shell.os8.v10 .plan88 .forecast89 .effort89 input[type="number"] {
+  height: 30px !important;
+  padding: 4px 6px !important;
+  min-height: 26px;
+  border-radius: 7px;
+}

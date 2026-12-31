@@ -18,7 +18,7 @@ export type Actions = {
   edit: (x: Item) => void;
   file?: (f: File) => void;
   capture?: (x?: Partial<Item>) => void;
-  create: (kind: string, init?: Partial<Item>) => void;
+  create: (kind: string, init?: Partial<Item>, section?: string) => void;
   ws?: string;
   view?: (v: string, d?: string) => void;
   verify?: (items: Item[]) => Item[];

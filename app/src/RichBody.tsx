@@ -1,3 +1,4 @@
+import {activeEditors} from "./editorPositions110";
 import { Editor } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { TaskList, TaskItem } from "@tiptap/extension-list";
@@ -100,6 +101,7 @@ export default function RichBody(props: Props) {
         handlePaste(view, e) {
           const f = Array.from(e.clipboardData?.files || []);
           if (f.length) {
+            e.stopPropagation();
             latest.current.files(f);
             return true;
           }
@@ -108,6 +110,7 @@ export default function RichBody(props: Props) {
         handleDrop(view, e) {
           const f = Array.from(e.dataTransfer?.files || []);
           if (f.length) {
+            e.stopPropagation();
             latest.current.files(f);
             return true;
           }
@@ -138,6 +141,8 @@ export default function RichBody(props: Props) {
       },
     });
     instance.current = ed;
+    const surface = ed.view.dom;
+    activeEditors.set(surface,ed);
     props.ready8?.(ed);
     props.insert.current = (v, replace) => {
       const { from } = ed.state.selection;
@@ -160,6 +165,7 @@ export default function RichBody(props: Props) {
       props.ready8?.(null);
       props.insert.current = undefined;
       instance.current = null;
+      activeEditors.delete(surface);
       ed.destroy();
     };
   }, []);

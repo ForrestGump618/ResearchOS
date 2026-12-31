@@ -243,6 +243,8 @@ export const tools = Object.entries(specs).map(
               "count",
               "sourceRev",
               "projectRev",
+              "minutes",
+              "dailyMinutes",
               "page",
             ].includes(k)
               ? "integer"
@@ -270,7 +272,7 @@ export function check(name: string, v: Record<string, any>) {
       (k) =>
         !Object.hasOwn(spec.inputSchema.properties, k) ||
         (v[k] !== undefined &&
-          (["lead", "rev", "count", "sourceRev", "projectRev", "page"].includes(
+          (["lead", "rev", "count", "sourceRev", "projectRev", "page", "minutes", "dailyMinutes"].includes(
             k,
           )
             ? !Number.isSafeInteger(v[k])
@@ -436,7 +438,7 @@ export function localServer(h: Host) {
         return ok({
           protocolVersion: "2025-03-26",
           capabilities: { tools: {}, resources: {} },
-          serverInfo: { name: "ResearchOS", version: "0.9.1" },
+          serverInfo: { name: "ResearchOS", version: "1.1.0" },
         });
       }
       if (!ready) return err(-32002, "尚未初始化");

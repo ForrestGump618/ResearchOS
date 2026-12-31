@@ -236,10 +236,14 @@ pub async fn view_link(
             .unwrap_or_default()
             .to_string_lossy()
             .to_ascii_lowercase();
-        if mode == "text" {
+        if mode == "text" || mode == "preview_text" {
             let bytes = read(&path, 2 * 1024 * 1024)?;
             if digest(&bytes) != hash {
                 return Err("文件有变化，请重新验算".into());
+            }
+            // Preview preserves the verified bytes so the viewer can decode older text files.
+            if mode == "preview_text" {
+                return Ok(STANDARD.encode(bytes));
             }
             return String::from_utf8(bytes).map_err(|_| "请选择 UTF-8 文本".into());
         }

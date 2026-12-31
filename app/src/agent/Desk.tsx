@@ -665,6 +665,15 @@ export function Desk({
   useEffect(() => {
     onBusy?.(chat.pending || saving || !!guard.view);
   }, [chat.pending, saving, !!guard.view]);
+  const quick88=({
+    reference:["整理文献","整理这篇文献的方法和主要发现，标出可以回看的原文位置。"],
+    meeting:["提取待办","从这次会议中提取决定和待办，列出负责人和日期，没提到的留空。先给我预览。"],
+    experiment:["回顾记录","按时间梳理这份记录及其关联的批次和结果。"],
+    task:["检查安排","看看这项任务的前置条件和空闲时间，先列出可选安排。"],
+    paper:["审阅稿件","检查当前稿件里需要补充的引用和前后不一致的表述，标出具体段落。"],
+    dataset:["查看数据","介绍当前数据表的字段、缺失情况和来源。"],
+    project:["本周安排","根据这个项目的目标、待办和空闲时间，先给我一份本周安排草案。"]
+  } as Record<string,string[]>)[target?.kind||""]
   const priorLaunch = useRef(a.launch8);
   useEffect(() => {
     if (priorLaunch.current === a.launch8) return;
@@ -710,7 +719,7 @@ export function Desk({
           guard.title
         ) : (
           <div className="row session81">
-            <strong>AI 助手</strong><span className="spacer titleDrag"/>
+            <strong>Milo</strong><button className="icon" title="近况与记忆" aria-label="近况与记忆" onClick={()=>window.dispatchEvent(new Event("ros:milo"))}><Orbit size={17}/></button><span className="spacer titleDrag"/>
             <button
               className="icon"
               disabled={chat.pending || chat.localBusy}
@@ -755,6 +764,7 @@ export function Desk({
             {!batch && !form && (
               <div className="agentInput">
                 {chat.pending&&<div className="running11" role="status"><span className="working12"><i aria-hidden="true"/>{saving?"正在保存":chat.progress}</span><button type="button" className="icon stop71" title="停止" aria-label="停止" disabled={saving} onClick={chat.cancel}><Square size={12} fill="currentColor"/></button></div>}
+                {!q&&!chat.pending&&!chat.turns.length&&!a.fileTask&&quick88&&target?.id===active&&<button className="action10 contextSuggestion88" onClick={()=>{change(quick88[1]);composer.current?.focus()}}>{quick88[0]}</button>}
                 {!chat.pending && !a.fileTask && chat.attachment}
                 {!chat.pending&&!a.fileTask&&<div className="entryModes81">{ctx.bar}</div>}
                 <textarea
@@ -1204,6 +1214,7 @@ export function Desk({
           </>
         ) : stage === "历史" ? (
           <>
+            <button className="action10" onClick={()=>window.dispatchEvent(new CustomEvent("ros:show88",{detail:"足迹"}))}>查看项目足迹</button>
             {chat.history8(() => mode("任务"))}
             {suspended.map((t) => (
               <div className="cmdRow" key={t.id}>

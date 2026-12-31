@@ -23,8 +23,13 @@ const db = [p, note, task, other];
 const act = (name: string, v: any) => ({ name, arguments: v });
 const ref = (x: { id: string; rev: number }) => ({ id: x.id, rev: x.rev });
 describe("工作台", () => {
-  it("93 个工具均有严格字段定义", () => {
-    expect(new Set(defs.map((d) => d.function.name)).size).toBe(93);
+  it("96 个工具均有严格字段定义", () => {
+    const names = new Set(defs.map((d) => d.function.name));
+    expect(names.size).toBe(96);
+    expect(names.has("project_review")).toBe(true);
+    expect(names.size).toBe(defs.length);
+    expect(names.has("project_forecast")).toBe(true);
+    expect(names.has("task_estimate")).toBe(true);
     expect(
       defs.every((d) => d.function.parameters.additionalProperties === false),
     ).toBe(true);

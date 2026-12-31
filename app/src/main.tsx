@@ -1,6 +1,9 @@
+import {Tabs88} from "./Tabs88"
+import {PanelLeft,Minimize2,Maximize2} from "lucide-react"
 import { version as appVersion } from "../package.json";
-import {Side10,Create10,Top10} from "./Shell10"
-import {Studio10,views10} from "./Studio10"
+import {allocateNumbers} from "./workspace10";
+import {Side10,Top10} from "./Shell10"
+import {Studio10,views10,Detail10} from "./Studio10"
 import {opened10,owner10,personal10} from "./workspace10"
 import {Watch10} from "./Files10"
 import {Delivery} from "./studio/Delivery"
@@ -149,14 +152,21 @@ function App() {
     [previous, trail] = useState<string[]>([]),
     [modal, dialog] = useState(""),
     [draft, edit] = useState<Item>(),
-    [wide, expand] = useState(false);
+    [wide, expand] = useState(()=>window.innerWidth<991)
+  useEffect(()=>{
+    const breakpoint=matchMedia("(max-width:990px)")
+    const adapt=()=>expand(breakpoint.matches)
+    breakpoint.addEventListener("change",adapt)
+    return()=>breakpoint.removeEventListener("change",adapt)
+  },[])
+  const [focused88,focus88]=useState(false),was88=useRef({wide:false,dock:false});
   const [day, pick] = useState(dateKey()),
     [mode, interval] = useState(1),
     [project, filter] = useState("");
   const [settingsError, alert] = useState(""),
     [settingPane, pane] = useState("工作区");
   const state = useRef(snapshot),
-    saving = useRef(false);
+    saving = useRef(false), submittedCodes=useRef(new Map<string,Item>());
   function receive(s: Snapshot) {
     s = { ...s, items: s.items.map(normalize) };
     state.current = s;
@@ -247,7 +257,9 @@ function App() {
     return ()=>window.removeEventListener("ros:studio",openFiles);
   },[]);
   useEffect(()=>requestFiles(undefined),[snapshot?.workspaceId]);
-  const context10 = ["experiments","meetings"].includes(page)?items.find(x=>x.id===entry):undefined;
+  const writingRecord=start8&&["experiment","meeting"].includes(start8.kind)?start8:undefined
+  const notebook=writingRecord&&(items.find(t=>t.id===writingRecord.id)||writingRecord)
+  const context10 = notebook?.rev?notebook:["experiments","meetings"].includes(page)?items.find(x=>x.id===entry):undefined;
   const currentProject =
     labItem?.projectId || doc?.projectId || workspaceProject;
   function move8(to: string, tab = "", pid = "") {
@@ -293,7 +305,9 @@ function App() {
     close();
     edit(item);
   };
-  const create = (kind: string, init: Partial<Item> = {}) => {
+  const create = (kind: string, init: Partial<Item> = {}, section?: string) => {
+    // A sidebar shortcut belongs to the selected category, not the document behind it.
+    if (section) move8(section, init.section10 || "", scopeId10);
     if(kind==="event"&&!init.parentId){kind="task";init={date:day,time:"09:00",...init}}
     const next = makeItem(
       kind,
@@ -306,9 +320,10 @@ function App() {
     if (kind === "project")
       next.color = colors[projects.length % colors.length];
     const row = { ...next, ...init };
-    if(kind==="experiment")row.exp10=true;
-    if(page==="folder"&&entry&&kind!=="project")row.section10=entry;
-    if(context10&&currentProject===context10.projectId&&!init.origin&&["task","sourcefile","dataset","note"].includes(kind)){
+    if(kind==="experiment"){row.exp10=true;row.date ||=dateKey()}
+    if(kind==="meeting")row.date=init.date||dateKey()
+    if(!section&&page==="folder"&&entry&&kind!=="project")row.section10=entry;
+    if(!section&&context10&&currentProject===context10.projectId&&!init.origin&&["task","sourcefile","dataset","note"].includes(kind)){
       if(context10.kind==="meeting")row.discussionId=context10.id
       else {row.experimentId=context10.experimentId||context10.id;row.batchId=context10.experimentId?context10.id:undefined}
     }
@@ -327,6 +342,7 @@ function App() {
       !row.files?.length
     ) {
       close();
+      if(["experiment","meeting"].includes(kind)){selectDoc("");setLab("");bind("");attachPdf(undefined)}
       start(row);
     } else setDraft(row);
   };
@@ -362,6 +378,7 @@ function App() {
   }
   function open(x: Item) {
     close();
+    start(undefined);
     const real =
       state.current?.items.find((t) => t.id === x.id && !t.deleted) || x;
     opened10(real,snapshot?.workspaceId)
@@ -398,7 +415,7 @@ function App() {
       changes.some((row) => old.items.some((x) => x.id === row.id && x.locked8))
     )
       throw Error("已冻结，请创建修订");
-    changes = scheduleRows(changes, old.items).map((t) =>
+    changes = scheduleRows(allocateNumbers(changes,old.items), old.items).map((t) =>
       taskState(
         t,
         old.items.find((x) => x.id === t.id),
@@ -428,6 +445,7 @@ function App() {
         throw e;
       }
       finish(old.workspaceId, job, "已保存");
+      submittedCodes.current=new Map(changes.filter(t=>!t.rev&&t.number10).map(t=>[t.id,t]))
       receive(next);
       if (["meeting", "task", "event"].includes(changes[0].kind))
         last(changes[0].id);
@@ -506,6 +524,8 @@ function App() {
     ws: snapshot?.workspaceId,
     verify: (rows) =>
       rows.map((r) => {
+        const assigned=!r.rev?submittedCodes.current.get(r.id):undefined
+        if(assigned)r={...r,number10:assigned.number10,serial10:assigned.serial10,exp10:assigned.exp10}
         const x = state.current?.items.find((i) => i.id === r.id && !i.deleted);
         if (
           !x ||
@@ -601,6 +621,7 @@ function App() {
       if (d) pick(d);
     },
     agent: (q, t, pdf) => {
+      window.dispatchEvent(new Event("ros:chat88"))
       requestFiles(undefined);
       close();
       restrictTo(undefined);
@@ -675,8 +696,8 @@ function App() {
         }
         if (e.key.toLowerCase() === "n") {
           e.preventDefault();
-          if(e.shiftKey)move8("inbox","quick",scopeId10)
-          else add();
+          move8("inbox","quick",scopeId10)
+          requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>(".capture88 textarea")?.focus())
         }
       }
     };
@@ -732,8 +753,8 @@ function App() {
     );
   const active8 = target || labItem || doc || context10 || p || projects.find(t=>t.id===workspaceProject);
   const sa10=scopeId10===personal10?{...a,items:items.filter(t=>!t.projectId&&t.kind!=="project")}:a;
-  const at10=p?"overview":page;
-  const narrow10=wide;
+  const at10=notebook ? (notebook.kind === "experiment" ? "experiments" : "meetings") : p ? "overview" : page;
+  const narrow10=wide||focused88;
   const agentProject =
     agentScope !== undefined
       ? projects.find((x) => x.id === agentScope)
@@ -759,10 +780,10 @@ function App() {
   return (
     <div
       className={
-        "shell os8 v10 "+(narrow10?"mini10 ":"") + (dock ? "showDock8 " : "") + (large8 ? "fullAI8" : "")
+        "shell os8 v10 "+(narrow10?"fold88 ":"")+(focused88?"focus88 ":"") + (dock ? "showDock8 " : "") + (large8 ? "fullAI8" : "")
       }
     >
-      <Side10 a={a} page={at10} entry={entry} pid={scopeId10} settings={settings} avatar={()=>dialog("avatar")} collapsed={narrow10} toggle={()=>expand(!wide)} />
+      <Side10 key={snapshot.workspaceId} search={()=>dialog("search")} a={a} page={at10} entry={entry} pid={scopeId10} settings={settings} avatar={()=>dialog("avatar")} collapsed={narrow10} toggle={()=>expand(!wide)} />
       <Watch10 key={snapshot.workspaceId} a={a}/>
       {delivery&&fileTask&&<Delivery key={fileTask.key} a={a} task={fileTask} close={()=>requestFiles(undefined)}/>}
       <main className="column">
@@ -773,7 +794,8 @@ function App() {
               <ArrowLeft />
             </IconBtn>
           )}
-          <Top10 a={a} page={at10} entry={entry} pid={scopeId10}/>
+          {narrow10&&!focused88&&<button className="icon10" aria-label="展开目录" title="展开目录" onClick={()=>expand(false)}><PanelLeft/></button>}
+          <Top10 doc={notebook||doc||labItem} a={a} page={at10} entry={entry} pid={scopeId10}/>
           {labItem && labItem.kind !== "run" && (
             <IconBtn title="编辑记录" onClick={() => setDraft(labItem)}>
               <PencilLine />
@@ -792,19 +814,6 @@ function App() {
               草稿 {recoveries.length}
             </button>
           )}
-          <button
-            className="searchBtn" title={isMac?"全局搜索 ⌘ K":"全局搜索 Ctrl K"}
-            aria-label="全局搜索"
-            onClick={() => dialog("search")}
-          >
-            <Search />
-            <span>搜索、记录或安排日程</span>
-            <kbd>{isMac ? "⌘ K" : "Ctrl K"}</kbd>
-          </button>
-          <Companion
-            a={a}
-            project={p || projects.find((t) => t.id === currentProject)}
-          />
           <Due
             ws={snapshot.workspaceId}
             items={items}
@@ -826,7 +835,7 @@ function App() {
           >
             <Orbit />
           </IconBtn>
-          <Create10 a={a}/>
+          <button title={focused88?"退出专注":"专注模式"} aria-label={focused88?"退出专注":"专注模式"} className="icon10" onClick={()=>{if(!focused88){was88.current={wide,dock};expand(true);setDock(false)}else{expand(was88.current.wide);setDock(was88.current.dock)}focus88(!focused88)}}>{focused88?<Minimize2/>:<Maximize2/>}</button>
           {!dock && <WindowButtons />}
         </div>
         {snapshot.warning && (
@@ -840,12 +849,13 @@ function App() {
           items={items}
           open={open}
         />
+        <Tabs88 key={snapshot.workspaceId+scopeId10} a={sa10} active={doc||labItem||context10} close={()=>{if(doc){selectDoc("");bind("");attachPdf(undefined)}else move8(at10,"",scopeId10)}}/>
         <div className="stage grow">
           <Workbench
             key={snapshot.workspaceId}
             a={sa10}
             doc={doc}
-            start={start8}
+            start={notebook?undefined:start8}
             cancel={() => start(undefined)}
             close={() => {
               selectDoc("");
@@ -861,7 +871,7 @@ function App() {
             setCollapsed={expand}
             dock={dock}
           >
-            {labItem ? (
+            {notebook?<Detail10 key={notebook.id} fresh item={notebook} a={a} rows={items} back={()=>{start(undefined);if(notebook.rev)move8(notebook.kind==="experiment"?"experiments":"meetings","",notebook.projectId||personal10)}}/>:labItem ? (
               <div className="glass stretch labSurface">
                 <DataLab
                   key={labItem.id}
@@ -924,9 +934,9 @@ function App() {
           close={close}
         />
       )}
-      {mounted && (
-        <div hidden={!dock} className="agentContainer">
-          <Assistant
+        <div hidden={!dock} className="agentContainer" onClickCapture={e=>{if((e.target as Element).closest(".aiTop8 button:not([aria-label='近况与记忆'])"))window.dispatchEvent(new Event("ros:chat88"))}}>
+          <Companion key={"milo"+snapshot.workspaceId} a={a} project={agentProject}/>
+          {mounted&&<Assistant
             key={snapshot.workspaceId}
             pdf={pdfContext}
             settings={() => {
@@ -943,9 +953,8 @@ function App() {
               setDock(false);
               full(false);
             }}
-          />
+          />}
         </div>
-      )}
       {modal === "settings" && (
         <Modal
           label="设置"
@@ -998,6 +1007,7 @@ function App() {
                 <h3 className="settingsTitle71">{settingPane}</h3>
               )}
               {settingPane === "智能体" ? (
+                <><button className="action10" onClick={()=>{close();window.dispatchEvent(new CustomEvent("ros:show88",{detail:"记忆"}))}}>Milo 记忆与自动跟进</button>
                 <Preferences
                   items={items}
                   ws={snapshot.workspaceId}
@@ -1011,7 +1021,7 @@ function App() {
                     setDock(true);
                     wake((v) => v + 1);
                   }}
-                />
+                /></>
               ) : settingPane === "外观" ? (
                 <Looks end={close} />
               ) : settingPane === "操作历史" ? (
@@ -1204,3 +1214,7 @@ import "./dots91.css"
 import "./dots92.css"
 import "./studio10.css"
 import "./studio11.css"
+
+import "./workspace88.css"
+import "./polish89.css"
+import "./finish110.css"

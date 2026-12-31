@@ -36,9 +36,9 @@ beforeEach(()=>{
 afterEach(()=>vi.unstubAllGlobals())
 
 describe("项目数据 · 1.0",()=>{
-  it("W02/W03 目录入口与快速刷新、完整验算并列",()=>{
+  it("W02/W03 目录工具菜单与独立刷新入口",()=>{
     const html=render([local])
-    for(const label of ["更多数据操作","关联目录","快速刷新","完整验算","整理目录","project-directory"])expect(html).toContain(label)
+    for(const label of ["更多数据操作","管理目录 ","快速刷新","管理项目目录","project-directory"])expect(html).toContain(label)
   })
   it("W03 完整验算调用 verify 而自动刷新复用 refresh",async()=>{
     mock.call.mockResolvedValue(origin)

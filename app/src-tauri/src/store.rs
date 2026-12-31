@@ -390,10 +390,28 @@ impl Store {
                 return Err("依赖版本变化，请重新核对计划".into());
             }
         }
+        // Even deleted entries reserve their code. Older duplicates remain editable.
+        let code_key = |v: &Item| {
+            let code = v["number10"].as_str()?.trim().to_uppercase();
+            if code.is_empty() || !matches!(v["kind"].as_str(), Some("experiment" | "method")) {
+                return None;
+            }
+            let parent = if v["kind"] == "experiment" {
+                v["experimentId"].as_str().unwrap_or_default()
+            } else { "" };
+            Some((v["projectId"].as_str().unwrap_or_default().to_owned(),parent.to_owned(),code))
+        };
+        let mut reserved: BTreeSet<_> = current.values().filter_map(|entry| code_key(&entry.item)).collect();
         let mut ids = BTreeSet::new();
         for item in &items {
             validate(item)?;
             let i = id(item)?;
+            if let Some(key) = code_key(item) {
+                if current.get(i).and_then(|old| code_key(&old.item)).as_ref() != Some(&key)
+                    && !reserved.insert(key) {
+                    return Err("编号已占用，请刷新后重试".into());
+                }
+            }
             if !ids.insert(i.to_ascii_lowercase()) {
                 return Err("同一事务中记录重复".into());
             }

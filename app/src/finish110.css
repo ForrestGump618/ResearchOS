@@ -1,0 +1,361 @@
+/* Shared gutter for the calendar title, month and year. Day/week retain their time axis. */
+html
+  body
+  .shell.os8.v10
+  .plan10
+  .calendar
+  :is(.calendarTools, .monthGrid, .calendarPane .yearGrid) {
+  padding-inline: 22px;
+}
+@container calendar89 (max-width:1100px) {
+  html
+    body
+    .shell.os8.v10
+    .plan10
+    .calendar
+    :is(.calendarTools, .monthGrid, .calendarPane .yearGrid) {
+    padding-inline: 16px;
+  }
+}
+@container calendar89 (max-width:580px) {
+  html
+    body
+    .shell.os8.v10
+    .plan10
+    .calendar
+    :is(.calendarTools, .monthGrid, .calendarPane .yearGrid) {
+    padding-inline: 10px;
+  }
+}
+html body .shell.v10 .book88 .detailToggle110 {
+  margin-inline-start: auto;
+}
+html body .v10 .detail10 > .scroll10:has(.book88) {
+  container: notebook110 / inline-size;
+}
+html body .v10 .book88 .resources88[hidden] {
+  display: none;
+}
+html body .v10 .book88 .inspector110 {
+  flex: 0 0 clamp(214px, 24cqw, 276px);
+  min-width: 0;
+  position: sticky;
+  top: 8px;
+  overflow: auto;
+  max-height: min(66vh, 680px);
+  overscroll-behavior: contain;
+  padding: 0 0 8px 16px;
+  border-inline-start: 1px solid var(--line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  animation: reveal110 160ms ease-out;
+}
+@keyframes reveal110 {
+  from {
+    opacity: 0;
+    transform: translateX(5px);
+  }
+}
+html body .v10 .book88 .inspector110 :is(header, button, label) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+html body .v10 .book88 .inspector110 header {
+  justify-content: space-between;
+}
+html body .v10 .book88 .inspector110 h3 {
+  font-size: 14px;
+  line-height: 24px;
+  margin: 0;
+}
+html body .v10 .book88 .inspector110 :is(button, label) {
+  min-height: 28px;
+  border: 0;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 7px;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+}
+html body .v10 .book88 .inspector110 section > button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.inspector110 button span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inspector110 svg,
+.importTags110 svg,
+.deadlines110 svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.inspector110 dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 9px 14px;
+  padding: 2px 4px;
+}
+.inspector110 dd {
+  margin: 0;
+}
+.inspector110 :is(dt, small, p) {
+  font-size: 12px;
+  color: var(--muted);
+}
+.inspector110 p {
+  text-align: center;
+  padding: 10px;
+  background: var(--mist10);
+  border-radius: 8px;
+}
+html body .v10 .book88 .inspector110 section {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 12px 0;
+}
+.inspector110 details,
+.versionUses110 {
+  margin-top: 8px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.inspector110 summary,
+.versionUses110 summary {
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--brand7);
+}
+html body .v10 .book88 .inspector110 pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+}
+@container notebook110 (max-width:860px) {
+  html body .shell.v10 .detail10 .book88[data-details="true"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  html body .shell.v10 .detail10 .book88[data-details="true"] > nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  html body .v10 .book88 .inspector110 {
+    position: static;
+    grid-row: 1;
+    max-height: none;
+    border: 0;
+    background: var(--mist10);
+    padding: 10px 16px;
+    border-radius: 10px;
+  }
+}
+html body .shell.v10 .import88 .importTags110 {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex: 1 1 126px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+html body .shell.v10 .import88 .importTags110 input {
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+  padding: 6px;
+}
+html body .shell.v10 .modal.deadlines110 {
+  width: min(540px, calc(100vw - 32px));
+  height: auto;
+  max-height: min(660px, 90vh);
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+}
+html body .shell.v10 .deadlines110 .modalHead {
+  margin: 0;
+  padding: 0 0 10px;
+  min-height: 38px;
+}
+.deadlines110 .modalHead h2 {
+  font-size: 17px;
+}
+.deadlines110 :is(.deadlineTools110, .deadlineBar110, footer, label) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deadlines110 :is(.deadlineTools110, .deadlineBar110) {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.deadlines110 input[type="search"] {
+  flex: 1;
+  min-width: 116px;
+  font-size: 13px;
+}
+.deadlines110 .deadlineBar110 {
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 30px;
+}
+.deadlineRows110 {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-inline: -6px;
+}
+html body .v10 .deadlineRows110 label {
+  gap: 8px;
+  font-size: 13px;
+  min-height: 46px;
+  padding: 8px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.deadlineRows110 label:hover {
+  background: var(--mist10);
+}
+.deadlineRows110 label:has(:checked) {
+  background: color-mix(in srgb, var(--brand7) 8%, transparent);
+}
+.deadlineRows110 label span {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.deadlineRows110 small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.deadlineRows110 time {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.deadlineRows110 strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brand7);
+  font-variant-numeric: tabular-nums;
+}
+.deadlines110 [role="alert"] {
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: #a65445;
+}
+.deadlines110 footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+@media (max-width: 500px) {
+  .deadlineRows110 label {
+    flex-wrap: wrap;
+  }
+  .deadlineRows110 label span {
+    flex-basis: calc(100% - 36px);
+  }
+  .deadlineRows110 label time {
+    margin-left: 25px;
+  }
+}
+
+html body .shell.v10 .ProseMirror ul[data-type="taskList"] {
+  padding-left: 0;
+  list-style: none;
+}
+html body .shell.v10 .ProseMirror ul[data-type="taskList"] > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 5px 0;
+}
+html body .shell.v10 .ProseMirror ul[data-type="taskList"] > li > label {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 1.75em;
+  padding: 0;
+}
+html body .shell.v10 .ProseMirror ul[data-type="taskList"] > li > label input {
+  margin: 0;
+}
+html body .shell.v10 .ProseMirror ul[data-type="taskList"] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+html
+  body
+  .shell.v10
+  .ProseMirror
+  ul[data-type="taskList"]
+  > li
+  > div
+  > p:first-child {
+  margin: 0;
+  line-height: 1.75;
+}
+html
+  body
+  .shell.v10
+  .ProseMirror
+  ul[data-type="taskList"]
+  > li[data-checked="true"]
+  > div
+  > p {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+html body .v10 .book88 nav button {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+html body .v10 .book88 .bookTools88 {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+html body .v10 .book88 article textarea {
+  overflow-wrap: anywhere;
+}
+html body .v10 .book88 .inspector110 dl {
+  margin: 8px 0 12px;
+  gap: 6px 10px;
+}
+html body .v10 .book88 .inspector110 section {
+  padding: 8px 0;
+}
+html body .v10 .book88 .inspector110 p {
+  margin: 3px 0;
+}
+html body .v10 .book88 .inspector110 :is(summary, dd, dt, small) {
+  line-height: 1.5;
+}
+
+html body .miloPanel100 .prefs110 { padding-block:0 6px; }
+html body .miloPanel100 .prefs110 summary { font-size:13px; line-height:1.6; cursor:pointer; color:var(--brand7); }
+html body .miloPanel100 .prefs110 .miloPrefs100>label {
+  display:flex; align-items:center; justify-content:space-between; font-size:13px;
+  gap:16px; min-height:37px; margin:0; padding:4px 0; overflow-wrap:anywhere;
+}
+html body .miloPanel100 .prefs110 input { flex-shrink:0; }

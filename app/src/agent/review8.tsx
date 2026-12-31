@@ -396,6 +396,7 @@ export function useReview8(a: Actions) {
 }
 export type Review8 = ReturnType<typeof useReview8>;
 export function Result8({
+  forecast,
   text,
   title,
   a,
@@ -408,6 +409,7 @@ export function Result8({
   rev,
   selection,
 }: {
+  forecast?: boolean;
   text: string;
   title: string;
   a: Actions;
@@ -528,11 +530,14 @@ export function Result8({
       lock(false);
     }
   }
-  const primary = id ? [] : can
+  const primary = id || forecast ? [] : can
     ? [selection ? "替换选区" : "追加至文末", "生成修订"]
-    : target?.kind==="meeting"?["创建任务"]:target?.kind==="reference"?["关联至项目"]:["创建任务","加入日历"];
+    : target?.kind==="reference"?["关联至项目"]
+    : target?.kind==="meeting" || /待办清单|行动项|拆解任务/.test(title) ? ["创建任务"]
+    : /建议排期|可用时段|安排时间|规划下周/.test(title) ? ["加入日历"] : [];
   return (
     <div className="bar8 result8">
+      {forecast && a.route10&&<button onClick={()=>a.route10?.("tasks","计划",project?.id||a.scope10)}>查看计划</button>}
       {primary.map((s) => (
         <button key={s} disabled={busy} onClick={() => void apply(s)}>
           {s==="关联至项目"&&target?.kind==="reference"?"保存笔记":s}

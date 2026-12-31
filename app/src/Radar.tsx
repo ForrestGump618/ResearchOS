@@ -2,7 +2,7 @@ import {checkIn,chronicle} from "./agent/zhiwei"
 import {savedThreads,dotsKey,review} from "./agent/dots"
 import {read} from "./agent/runtime"
 import {restricted} from "./evidence/record"
-import {DotsPanel,useDots} from "./agent/DotsPanel"
+import {DotsPanel,useDots,MiloPreferences} from "./agent/DotsPanel"
 import {Pin,Pencil,Ellipsis} from "lucide-react"
 import { Breakdown, category } from "./Signals";
 import { useState, useEffect } from "react";
@@ -284,7 +284,15 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
     [day, date] = useState(""),
     [now, tick] = useState(dateKey());
   const [tab,page]=useState<"近况"|"足迹"|"记忆">("近况")
-  const display=(name:typeof tab="近况")=>{page(name);set(true)}
+  const display=(name:typeof tab="近况")=>{page(name);set(true);a.reveal8?.()}
+  useEffect(()=>{
+    const toggle=()=>set(v=>!v),hide=()=>set(false)
+    const openTab=(event:Event)=>display((event as CustomEvent).detail)
+    window.addEventListener("ros:show88",openTab)
+    window.addEventListener("ros:milo",toggle)
+    window.addEventListener("ros:chat88",hide)
+    return ()=>{window.removeEventListener("ros:show88",openTab);window.removeEventListener("ros:milo",toggle);window.removeEventListener("ros:chat88",hide)}
+  },[])
   const dots=useDots(a,()=>display(),project?.id)
   const [time,clock]=useState(""),[editing,beginEdit]=useState(""),[term,search]=useState("")
   useEffect(()=>{page("近况");edit("");date("");clock("");beginEdit("");search("")},[project?.id,a.ws])
@@ -383,21 +391,9 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
   }
   return (
     <>
-      <IconBtn
-        title="Milo"
-        className="agentLaunch pulse6"
-        onClick={() => display()}
-      >
-        {count ? <BellRing /> : <Radar />}
-        {!!count && <i />}
-      </IconBtn>
       {open && (
-        <Modal
-          label="Milo"
-          cls="panel6 column leafAgent miloPanel100"
-          onClose={() => set(false)}
-        >
-          <Head title="Milo" onClose={() => set(false)} />
+        <section aria-label="Milo" className="panel6 column leafAgent miloPanel100 embedded88">
+          <button className="back88" onClick={()=>set(false)}>‹ 返回对话{count?" · "+count+" 项动态":""}</button>
           <div className="weaveTabs" role="group" aria-label="Milo视图">
             {(["近况","足迹","记忆"] as const).map(name=><button key={name} aria-current={tab===name?"page":undefined} onClick={()=>page(name)}>{name}{name==="记忆"&&pending>0?<i>{pending}</i>:null}</button>)}
             <span>{project?.title||"工作区"}</span>
@@ -406,6 +402,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
             {tab!=="记忆"?<DotsPanel a={a} project={project} dots={dots} close={()=>set(false)}
               journal={tab==="足迹"} remember={text=>{edit(text.slice(0,600));date("");clock("");beginEdit("");page("记忆")}}/>:<>
 
+            <MiloPreferences a={a} project={project} dots={dots}/>
             <div className="box6 memo91">
               <input
                 placeholder="有什么想让我记住的？"
@@ -535,7 +532,7 @@ export function Companion({ a, project }: { a: Actions; project?: Item }) {
               })}
             </>}
           </div>
-        </Modal>
+        </section>
       )}
     </>
   );

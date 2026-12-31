@@ -34,7 +34,8 @@ export function useInline(a: Actions, item: Item) {
       pending.current = {};
       const before = base.current;
       try {
-        const live = api.current.items.find((t) => t.id === before.id);
+        const notebook=["experiment","meeting"].includes(before.kind)
+        const live = api.current.items.find((t) => t.id === before.id) || (notebook&&(!before.rev||!item.rev&&before.rev===1) ? before : undefined);
         if (!live) throw Error("记录已移除");
         const row = mergeDoc(
           before,
@@ -44,6 +45,15 @@ export function useInline(a: Actions, item: Item) {
         row.title =
           safeLabel(row.title) ||
           (row.kind === "idea" ? safeLabel(row.body.slice(0, 50)) : "");
+        if (notebook&&!row.title) {
+          const line=[row.body,row.design10,row.results10].find(t=>t?.trim())
+          if (!line&&!row.files?.length&&!before.rev) {
+            base.current={...row,rev:0}
+            if(alive.current)mark("")
+            return
+          }
+          row.title=safeLabel(line?.trim().split("\n")[0].replace(/^#+\s*/,"").slice(0,56))||before.title||row.files?.[0]?.name||"记录"
+        }
         if (!row.title) throw Error("请填写标题");
         if (alive.current) mark("保存中");
         await draftWrite(row);

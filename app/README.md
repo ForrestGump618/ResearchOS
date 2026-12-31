@@ -1,6 +1,6 @@
 # Research OS · 开发指南
 
-当前源码为 [1.0.0 · 项目目录、执行与交付](../docs/1.0.0.md)。
+当前源码为 [1.1.0 · 项目排期、文献补全与 Milo 复盘](../docs/1.1.0.md) · [逐项验收](../docs/checks-1.1.0.md)。
 
 [首页](../README.md) · [智能体架构](src/assistant/README.md) · [验收矩阵](../验收与能力矩阵.md)
 

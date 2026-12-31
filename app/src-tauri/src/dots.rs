@@ -53,7 +53,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
         .build()?;
     let mut icon = TrayIconBuilder::with_id("dots")
         .menu(&menu)
-        .tooltip("Research OS · DOTS");
+        .tooltip("Research OS · Milo");
     if let Some(image) = app.default_window_icon() {
         icon = icon.icon(image.clone())
     }

@@ -1,3 +1,5 @@
+import {Notebook,NumberOptions} from "./Notebook88"
+import {Quick88} from "./Quick88"
 import {Meeting11} from "./Meeting11";
 import {Cover11} from "./Files10";
 import {foldersOf,folderPath} from "./workspace11";
@@ -107,7 +109,7 @@ function Row10({ a, x, extra }: { a: Actions; x: Item; extra?: ReactNode }) {
   return (
     <div className="record10">
       <button className="title10" onClick={() => a.open(x)}>
-        <span>{x.template8 ? "模板" : labels[x.kind]}</span>
+        <span>{x.number10 || (x.template8 ? "模板" : labels[x.kind])}</span>
         <strong>{x.title}</strong>
       </button>
       {extra}
@@ -177,13 +179,14 @@ function Overview10({ a, rows }: { a: Actions; rows: Item[] }) {
   return (
     <div className="scroll10 overview10">
       <div className="toolbar10">
-        <h1>{p?.title || (a.scope10 ? "个人空间" : "全部项目")}</h1>
+        <h1 title={p?.title}>{p?.title || (a.scope10 ? "个人空间" : "全部项目")}</h1>
         <div className="row10">
           {p && (
             <button title="编辑项目" onClick={() => a.edit(p)}>
               <Pencil />
             </button>
           )}
+          <button aria-label="项目近况" title="项目近况" onClick={()=>window.dispatchEvent(new CustomEvent("ros:show88",{detail:"近况"}))}><Clock3/></button>
           <Pop title="自定义总览" cls="icon10" button={<Settings2 />}>
             {(close) => (
               <div className="menu10">
@@ -316,7 +319,8 @@ function Overview10({ a, rows }: { a: Actions; rows: Item[] }) {
     </div>
   );
 }
-function Detail10({
+export function Detail10({
+  fresh,
   a,
   item,
   rows,
@@ -326,11 +330,13 @@ function Detail10({
   item: Item;
   rows: Item[];
   back: () => void;
+  fresh?:boolean
 }) {
   const meeting = item.kind === "meeting",
     parent = rows.find((t) => t.id === item.experimentId);
-  const [tab, go] = useState("总览");
-  const { x, state, patch, flush } = useInline(a, item);
+  const [tab, go] = useState("正文"),[extra,editProps]=useState(false);
+  const { x, state, patch, flush,epoch } = useInline(a, item);
+  useEffect(()=>{if(fresh&&!item.rev&&(item.title||item.body))patch({body:item.body})},[])
   const linked = attached10(a.items, x),
     batches = linked.filter(
       (t) => t.kind === "experiment" && t.experimentId === x.id,
@@ -338,8 +344,8 @@ function Detail10({
   const tasks = openTasks(linked).filter((t) => t.kind !== "meeting"),
     notes = linked.filter((t) => ["idea", "note", "method"].includes(t.kind));
   const tabs = meeting
-    ? ["总览", "会议记录", "汇报材料"]
-    : ["总览", "实验设计", "实验记录", "实验数据", "结果与讨论"];
+    ? ["正文", "行动项", "汇报材料"]
+    : ["正文", "批次与任务", "实验数据"];
   const add = (kind: string) =>
     a.create(kind, {
       ...bindings(x),
@@ -389,12 +395,12 @@ function Detail10({
           >
             <Star fill={x.favorite10 ? "currentColor" : "none"} />
           </button>
-          {meeting && <button onClick={() => open(x)}>编辑会议</button>}
+          {x.rev>0&&meeting&&<button onClick={()=>open(x)}>会议详情</button>}
         </div>
       </div>
       <input
         className="name10"
-        aria-label="记录名称"
+        autoFocus={!!fresh} placeholder={meeting?"会议主题":item.experimentId?"批次名称":"实验名称"} aria-label="记录名称"
         value={x.title}
         onChange={(e) => patch({ title: e.target.value })}
         onBlur={() => void flush().catch(a.error)}
@@ -407,7 +413,7 @@ function Detail10({
           value={x.date || ""}
           onChange={(e) => patch({ date: e.target.value })}
         />
-        {meeting && (
+        {meeting && (extra||x.time) && (
           <DateInput
             type="time"
             placeholder="开始"
@@ -416,17 +422,19 @@ function Detail10({
             onChange={(e) => patch({ time: e.target.value })}
           />
         )}
-        {meeting&&<DateInput type="time" aria-label="会议结束" placeholder="结束" value={x.endTime||""} onChange={e=>patch({endTime:e.target.value})}/>}
-        {!meeting&&!parent&&<input aria-label="实验文件夹" placeholder="文件夹 / 子目录" value={x.folder11||""} onChange={e=>patch({folder11:e.target.value})} onBlur={e=>patch({folder11:folderPath(e.target.value)})}/>}
-        <input
+        {meeting&&(extra||x.endTime)&&<DateInput type="time" aria-label="会议结束" placeholder="结束" value={x.endTime||""} onChange={e=>patch({endTime:e.target.value})}/>}
+        {meeting&&(extra||x.meetingUrl88)&&<input aria-label="会议链接" type="url" placeholder="会议链接" value={x.meetingUrl88||""} onChange={e=>patch({meetingUrl88:e.target.value})}/>}
+        {!meeting&&!parent&&(extra||x.folder11)&&<input aria-label="实验文件夹" placeholder="文件夹 / 子目录" value={x.folder11||""} onChange={e=>patch({folder11:e.target.value})} onBlur={e=>patch({folder11:folderPath(e.target.value)})}/>}
+        {(extra||!!x.tags?.length)&&<input
           placeholder="标签"
           key={x.id}
           defaultValue={(x.tags || []).join(" ")}
           onBlur={(e) =>
             patch({ tags: e.target.value.split(/[#，,、\s]+/).filter(Boolean) })
           }
-        />
-        <Attach10
+        />}
+        <button onClick={()=>editProps(v=>!v)} className="action10" aria-pressed={extra}>{extra?"收起":<><Plus/>属性</>}</button>
+        {x.rev>0&&<Attach10
           a={a}
           target={x}
           types={
@@ -442,10 +450,10 @@ function Detail10({
                 ]
               : ["task", "method", "meeting", "note", "reference"]
           }
-        />
+        />}
       </div>
       <div className="tabs10">
-        {tabs.map((s) => (
+        {x.rev>0&&tabs.map((s) => (
           <button
             key={s}
             className={s === tab ? "sel10" : ""}
@@ -459,18 +467,18 @@ function Detail10({
         <Files10 a={a} target={x} />
       ) : (
         <div className="scroll10">
-          {tab === "总览" ? (
+          {tab !== "正文" ? (
             <>
               {meeting&&<Meeting11 a={a} x={x} flush={flush}/>}
               <div className="summary10">
-                <button onClick={() => go(meeting ? "汇报材料" : "实验数据")}>
+                {linked.some(isData)&&<button onClick={() => go(meeting ? "汇报材料" : "实验数据")}>
                   <Database />
                   {linked.filter(isData).length} 份资料
-                </button>
-                <span>
+                </button>}
+                {tasks.length>0&&<span>
                   {tasks.filter((t) => t.status === "done").length} /{" "}
                   {tasks.length} 项完成
-                </span>
+                </span>}
                 {!meeting && !parent && (
                   <button
                     onClick={() =>
@@ -536,40 +544,14 @@ function Detail10({
             </>
           ) : (
             <>
-              <textarea
-                className="body10"
-                placeholder={tab + "…"}
-                aria-label={tab}
-                value={
-                  x[
-                    tab === "实验设计"
-                      ? "design10"
-                      : tab === "结果与讨论"
-                        ? "results10"
-                        : "body"
-                  ] || ""
-                }
-                onChange={(e) =>
-                  patch({
-                    [tab === "实验设计"
-                      ? "design10"
-                      : tab === "结果与讨论"
-                        ? "results10"
-                        : "body"]: e.target.value,
-                  })
-                }
-              />
+              <Notebook key={epoch} x={x} a={a} patch={patch} flush={flush}/>
               {notes
                 .filter(
-                  (t) => !t.part10 || t.part10 === tab || t.part10 === "总览",
+                  (t) => t.kind!=="method",
                 )
                 .map((t) => (
                   <Row10 key={t.id} a={a} x={t} />
                 ))}
-              <button className="action10" onClick={() => add("note")}>
-                <Plus />
-                添加富文本记录
-              </button>
             </>
           )}
         </div>
@@ -630,8 +612,9 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
   );
   return (
     <div className="frame10">
-      <div className="toolbar10">
+      <div className="toolbar10 sectionTools89">
         <h2>{name}</h2>
+        {!meeting&&<NumberOptions a={a}/>}
         <button
           className="action10"
           onClick={() => a.create(meeting ? "meeting" : "experiment")}
@@ -640,7 +623,7 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
           新建{name}
         </button>
       </div>
-      <div className="row10 filter10">
+      {!!source.length&&<div className="row10 filter10">
         <input
           placeholder={
             meeting ? "搜索会议、日期或标签" : "搜索实验、编号、批次或日期"
@@ -673,7 +656,7 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
         <button title="切换视图" onClick={() => tiles(!grid)}>
           {grid ? <List /> : <LayoutGrid />}
         </button>
-      </div>
+      </div>}
       <div
         ref={box}
         className="scroll10"
@@ -719,15 +702,7 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
             );
           })}
         </div>
-        {!list.length && (
-          <button
-            className="empty10"
-            onClick={() => a.create(meeting ? "meeting" : "experiment")}
-          >
-            <Plus />
-            新建{name}
-          </button>
-        )}
+        {!list.length&&!!source.length&&<p className="empty10">没有匹配的记录</p>}
         {!!legacy.length && (
           <details>
             <summary>旧版实验任务 · {legacy.length}</summary>
@@ -737,56 +712,6 @@ function Catalog10({ a, rows, page, entry }: Props & { rows: Item[] }) {
           </details>
         )}
       </div>
-    </div>
-  );
-}
-function Quick10({ a }: { a: Actions }) {
-  const key = "quick10." + a.ws + "." + a.scope10;
-  const [text, type] = useState(localStorage.getItem(key) || ""),
-    [busy, lock] = useState(false);
-  async function submit() {
-    if (!text.trim() || busy) return;
-    lock(true);
-    try {
-      await a.save(
-        [
-          {
-            ...makeItem(
-              "idea",
-              text.trim().split("\n")[0].slice(0, 64),
-              owner10(a.scope10),
-            ),
-            body: text,
-          },
-        ],
-        "已收集",
-      );
-      type("");
-      localStorage.removeItem(key);
-    } catch (e) {
-      a.error(e);
-    } finally {
-      lock(false);
-    }
-  }
-  return (
-    <div className="quick10">
-      <textarea
-        autoFocus
-        disabled={busy}
-        value={text}
-        placeholder="记下一个想法…"
-        onChange={(e) => {
-          type(e.target.value);
-          localStorage.setItem(key, e.target.value);
-        }}
-        onKeyDown={(e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") void submit();
-        }}
-      />
-      <button title="保存随手记" onClick={() => void submit()}>
-        <Check />
-      </button>
     </div>
   );
 }
@@ -936,7 +861,7 @@ function Records10({ a, rows, page, entry }: Props & { rows: Item[] }) {
   };
   const [group, byGroup] = useState("");
   const recently = recent10(a.ws);
-  const list = (page === "templates" ? a.items : rows).filter(
+  const list = (["templates","methods"].includes(page) ? a.items : rows).filter(
     (t) =>
       !t.deleted &&
       (
@@ -988,42 +913,15 @@ function Records10({ a, rows, page, entry }: Props & { rows: Item[] }) {
         {!["favorites", "recent", "inbox", "knowledge"].includes(page) && (
           <button
             className="action10"
-            onClick={() => a.create(kind, { template8: page === "templates" })}
+            onClick={() => a.create(kind, { template8: page === "templates",...(page==="folder"?{section10:entry}:{}) })}
           >
             <Plus />
             {page === "templates" ? "模板" : labels[kind]}
           </button>
         )}
       </div>
-      {page === "inbox" && <Quick10 a={a} />}
-      {page === "records" && (
-        <div className="tabs10">
-          {sections10(a)
-            .filter((v) => !v.hidden && !v.parent)
-            .map((c) => (
-              <button
-                key={c.key}
-                onClick={() => {
-                  const standard = [
-                    "experiments",
-                    "files",
-                    "meetings",
-                    "writing",
-                    "papers",
-                  ].includes(c.key);
-                  a.route10?.(
-                    standard ? c.key : "folder",
-                    standard ? "" : c.key,
-                    a.scope10,
-                  );
-                }}
-              >
-                {c.title}
-              </button>
-            ))}
-        </div>
-      )}
-      <div className="row10 filter10">
+      {page === "inbox" && <Quick88 key={a.ws+"-"+a.scope10} a={a} />}
+      {(list.length>0||!!q||!!group)&&      <div className="row10 filter10">
         <input
           value={q}
           onChange={(e) => type(e.target.value)}
@@ -1077,7 +975,7 @@ function Records10({ a, rows, page, entry }: Props & { rows: Item[] }) {
             </button>
           </>
         )}
-      </div>
+      </div>}
       <div className="scroll10">
         {page === "knowledge" && !!selected.length && (
           <Knowledge10 a={a} refs={selected} format={format} />

@@ -5,7 +5,7 @@ import {readFile, storeFile} from "./bridge"
 import {references} from "./tasks"
 import {restricted} from "./evidence/record"
 
-type FileRef = Attachment & {grant?:string; path?:string; relative?:string}
+type FileRef = Attachment & {grant?:string; path?:string; relative?:string;mtime?:string}
 export type Usage = {t:Item; f?:FileRef; id:string}
 export function fileEntries(rows:Item[]): Usage[] {
   return rows.flatMap(t=>{
@@ -45,7 +45,7 @@ export function fileReferences(items:Item[]){
 }
 export function matchesUsage({t,f}:Usage,term:string,refs?:Set<Item>){
   if(!term.trim())return true
-  const provenance=(r:Item)=>[r.title,r.sourceLabel,r.trace?.origin,r.trace?.job,r.trace?.actor,r.trace?.notes]
+  const provenance=(r:Item)=>[r.title,r.number10,...(r.tags||[]),r.sourceLabel,r.trace?.origin,r.trace?.job,r.trace?.actor,r.trace?.notes]
   const haystack=[searchable(t),f?.name,f?.path,f?.relative,f?.hash,...provenance(t),
     ...(t.alternate10||[]),...Array.from(refs||[]).flatMap(provenance)]
   return haystack.join(" ").toLowerCase().includes(term.trim().toLowerCase())

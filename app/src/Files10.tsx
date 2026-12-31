@@ -1,3 +1,5 @@
+import {folderCopies, type DroppedFile} from "./folderDrop110";
+import {LocalText} from "./localPreview";
 import {unlink11} from "./workspace11";
 import {analysisFromFile,fileEntries,fileGroups,fileReferences,isTableFile,matchesUsage,tableIssue,tableQuestion,type Usage} from "./fileUsage";
 import {restricted} from "./evidence/record";
@@ -57,6 +59,7 @@ type Watch = {
   error?: string;
   last?: string;
   verification?: string;
+  count?:number;
 };
 const key = (a: Actions) => "ros.link10." + a.ws;
 const watches = (a: Actions): Watch[] =>
@@ -65,6 +68,10 @@ function write(a: Actions, rows: Watch[]) {
   localStorage.setItem(key(a), JSON.stringify(rows));
   window.dispatchEvent(new Event("ros:links"));
 }
+function modified(v:Usage) {
+  return v.f?.mtime ? Number(v.f.mtime)/1e6 : Date.parse(v.t.updatedAt||"")||0
+}
+function sizeText(n?:number) {return n==null?"":n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(1)+" MB"}
 const busy = new Set<string>();
 const pick = (mode: string, token?: string) =>
   call<Origin | null>("index_links", { mode, token });
@@ -107,10 +114,11 @@ export async function sync(a: Actions, w: Watch, mode:"refresh"|"verify"="refres
   if (busy.has(w.id)) return;
   if (w.pid && !a.projects.some((t) => t.id === w.pid && !t.archived)) return;
   busy.add(w.id);
-  let error = "", verification = w.verification;
+  let error = "", verification = mode==="verify"?undefined:w.verification, count=w.count;
   try {
     const result = await pick(mode, w.id);
     if (!result || !watches(a).some((t) => t.id === w.id)) return;
+    count = result.files.length;
     const changes = reconcile(
       a.items,
       result,
@@ -129,7 +137,7 @@ export async function sync(a: Actions, w: Watch, mode:"refresh"|"verify"="refres
       a,
       watches(a).map((t) =>
         t.id === w.id
-          ? { ...t, last: new Date().toLocaleTimeString(), error, verification }
+          ? { ...t, last: new Date().toLocaleTimeString(), error, verification,count }
           : t,
       ),
     );
@@ -316,6 +324,7 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
     return () => window.removeEventListener("ros:links", cb);
   }, [a.ws]);
   const pid = target?.projectId || owner10(a.scope10);
+  const folderDrop=dropFiles.some(f=>(f as DroppedFile).relative110?.includes("/"));
   const project = a.projects.find(p=>p.id===pid&&!p.archived&&!p.deleted)
   const rows = (
     target
@@ -327,6 +336,7 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
   const batches=scoped(a.items,a.scope10).filter(v=>v.kind==="experiment"&&v.experimentId)
   const day=(v:Item)=>v.date||(v.updatedAt?dateKey(new Date(v.updatedAt)):"")
   const chosen=batches.find(v=>v.id===batch)
+  const [sortFiles,sortBy]=useState("名称"), [numberRows,showNumbers]=useState(false)
   const shown = fileGroups(entries.filter(
     ({ t, f }) =>
       (!chosen||references(t).has(chosen.id)||references(chosen).has(t.id))&&
@@ -339,6 +349,9 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
           (isTableFile(f)||["dataset", "analysis", "run"].includes(t.kind))) ||
         (kind === "失联" && f?.path&&t.missing10)),
   )).filter(group=>group.some(entry=>matchesUsage(entry,q,linked.get(entry.t.id))));
+  const filename=(v:Usage)=>v.f?.relative||v.f?.name||v.t.title
+  const natural=new Intl.Collator("zh-CN",{numeric:true,sensitivity:"base"})
+  shown.sort(([x],[y])=>(sortFiles==="大小"?Number(y.f?.size||0)-Number(x.f?.size||0):sortFiles==="修改时间"?modified(y)-modified(x):0)||natural.compare(filename(x),filename(y)))
   const selected = entries.filter((v) => ids.includes(v.id)),
     images = selected.filter((v) => isImage(v.f?.name || ""));
   const createFromFolder=()=>window.dispatchEvent(new CustomEvent("ros:studio",{detail:{mode:"folder"}}))
@@ -387,7 +400,7 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
       if (mode === "folder")
         write(a, [
           ...watches(a),
-          { id: o.id, root: o.root, pid, target: target?.id },
+          { id: o.id, root: o.root,count:o.files.length, pid, target: target?.id },
         ]);
       say(
         "已索引 " +
@@ -401,18 +414,19 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
       lock(false);
     }
   }
-  async function copy(files: File[]) {
+  async function copy(files: DroppedFile[]) {
     if (!files.length) return;
     lock(true);
     try {
       const changes: Item[] = [];
       for (const f of files) {
-        const file = await storeFile(f);
+        const file = {...await storeFile(f), ...(f.relative110 ? {relative:f.relative110} : {})};
         if (changes.some((t) => t.files?.some((v) => v.hash === file.hash)))
           continue;
         let row = a.items.find(
           (t) =>
-            !t.studioRole && t.kind === "sourcefile" &&
+            !t.deleted && !t.archived && !t.studioRole && t.kind === "sourcefile" &&
+            (!t.projectId || !a.projects.some(p=>p.id===t.projectId && (p.archived || p.deleted))) &&
             t.files?.some((v) => v.hash === file.hash),
         ) || { ...makeItem("sourcefile", file.name, pid), files: [file] };
         if (pid && pid !== row.projectId)
@@ -423,6 +437,7 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
         changes.push(target ? link10(row, target) : row);
       }
       if (changes.length) await a.save(changes, "已保存副本");
+      hold([]);
     } catch (e) {
       a.error(e);
     } finally {
@@ -438,31 +453,25 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
       onDrop={(e) => {
         e.stopPropagation();
         e.preventDefault();
+        if(loading)return;
         const files = Array.from(e.dataTransfer.files);
-        if (
-          Array.from(e.dataTransfer.items).some(
-            (t) => t.webkitGetAsEntry?.()?.isDirectory,
-          )
-        )
-          void link("folder");
-        else if(files.length)hold(files)
+        const entries = Array.from(e.dataTransfer.items).flatMap(t=>t.webkitGetAsEntry?.() || []);
+        if(entries.some(t=>t.isDirectory)) {
+          hold([]);
+          lock(true);
+          void folderCopies(entries).then(hold).catch(a.error).finally(()=>lock(false));
+        } else if(files.length)hold(files)
       }}
     >
       <div className="toolbar10">
         {!target && <h2>数据</h2>}
         <div className="row10">
-          <button disabled={loading} onClick={() => void link("files")}>
-            <Link2 />
-            关联原件
-          </button>
-          <button disabled={loading} onClick={() => void link("folder")}>
-            <FolderOpen />
-            关联目录
-          </button>
           {target && <Attach10 a={a} target={target} />}
-          <Pop title="更多数据操作" cls="icon10" button={<Ellipsis />}>
+          <Pop title="更多数据操作" cls="action10" button={<><Plus/>添加</>}>
             {(close) => (
               <div className="menu10">
+                <button disabled={loading} onClick={()=>{close();void link("files")}}><Link2/>链接文件</button>
+                <button disabled={loading} onClick={()=>{close();void link("folder")}}><FolderOpen/>链接文件夹</button>
                 {!target&&<button disabled={loading} onClick={()=>{close();createFromFolder()}}>
                   <FolderOpen />从目录建项目
                 </button>}
@@ -511,22 +520,24 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
       </div>
       {!target&&project?.studio&&<div className="row10 fileFolder100">
         <FolderSync />
-        <span title={project.studio.root}>{project.studio.root||project.title}</span>
+        <span title={project.studio.root}>{project.studio.root||project.title} · {project.studio.files??0}</span>
         <button onClick={()=>folderAction("refresh",project.id)}>刷新</button>
-        <button onClick={()=>folderAction("verify",project.id)}>完整验算</button>
-        <button onClick={()=>folderAction("organize",project.id)}>整理目录</button>
+        <Pop cls="icon10" title="管理项目目录" button={<Ellipsis/>}>{close=><div className="menu10">
+          <button onClick={()=>{close();folderAction("verify",project.id)}}>完整验算</button>
+          <button onClick={()=>{close();folderAction("organize",project.id)}}>整理目录</button>
+        </div>}</Pop>
       </div>}
       {!!dropFiles.length&&<div className="row10 drop11">
         <strong>{dropFiles.length===1?dropFiles[0].name:dropFiles.length+" 个文件"}</strong>
-        <button onClick={()=>hold([])}>取消</button>
-        <button onClick={()=>{hold([]);void link("files")}}>选择原件关联</button>
-        <button className="action10" onClick={()=>{hold([]);void copy(dropFiles)}}>保存副本</button>
+        <button disabled={loading} onClick={()=>hold([])}>取消</button>
+        <button disabled={loading} onClick={()=>{hold([]);void link(folderDrop?"folder":"files")}}>{folderDrop?"链接文件夹":"选择原件关联"}</button>
+        <button disabled={loading} className="action10" onClick={()=>void copy(dropFiles)}>保存副本</button>
       </div>}
-      <div className="row10 filter10">
+      {!!entries.length&&<div className="row10 filter10">
         <label className="fileSearch100">
           <Search aria-hidden="true" />
           <input
-            placeholder="搜索文件、路径、任务或提交者"
+            placeholder="搜索文件、目录、标签或编号"
             aria-label="搜索文件、路径、任务、来源或提交者"
             value={q}
             onChange={(e) => type(e.target.value)}
@@ -542,11 +553,13 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
           ))}
         </Select>
         <button aria-expanded={filters} aria-pressed={filters||!!(since||until||chosen)} onClick={()=>expand(!filters)}>筛选{[since,until,chosen].filter(Boolean).length||""}</button>
+          <Select aria-label="文件排序" value={sortFiles} onChange={e=>sortBy(e.target.value)}>{["名称","修改时间","大小"].map(t=><option key={t}>{t}</option>)}</Select>
         <button aria-label="切换缩略图" onClick={() => set(!grid)}>
           {grid ? <List /> : <LayoutGrid />}
         </button>
-      </div>
-      {filters&&<div className="row10 filter10 expand11">
+      </div>}
+      {filters&&!!entries.length&&<div className="row10 filter10 expand11">
+        <button aria-pressed={numberRows} onClick={()=>showNumbers(!numberRows)}>{numberRows?"隐藏行号":"显示行号"}</button>
         {!!batches.length&&<Select aria-label="实验批次" value={chosen?.id||""} onChange={e=>track(e.target.value)}><option value="">全部批次</option>{batches.map(v=><option key={v.id} value={v.id}>{v.number10} {v.title}</option>)}</Select>}
         <DateInput type="date" aria-label="起始日期" placeholder="起始日期" value={since} onChange={e=>from(e.target.value)}/>至
         <DateInput type="date" aria-label="结束日期" placeholder="结束日期" value={until} onChange={e=>to(e.target.value)}/>
@@ -572,13 +585,14 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
           <div className="row10 fileWatch100" key={w.id}>
             <FolderSync />
             <div>
-              <span title={[w.root,w.last].filter(Boolean).join(" · ")}>{w.root}</span>
+              <span title={[w.root,w.last].filter(Boolean).join(" · ")}>{w.root}{w.count!=null?" · "+w.count:""}</span>
               {(w.error||w.verification)&&<small>{w.error||w.verification}</small>}
             </div>
             <button title="刷新目录" disabled={checking===w.id} onClick={() => void sync(a, w)}>
               <RefreshCw />快速刷新
             </button>
-            <button disabled={!!checking} title="逐件重新计算内容哈希" onClick={()=>void verifyFolder(w)}>
+            <Pop title={"管理目录 "+w.root} cls="icon10" button={<Ellipsis/>}>{close=><div className="menu10">
+            <button disabled={!!checking} title="逐件重新计算内容哈希" onClick={()=>{close();void verifyFolder(w)}}>
               {checking===w.id?"验算中…":"完整验算"}
             </button>
             <button
@@ -591,8 +605,8 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
                 )
               }
             >
-              <X />
-            </button>
+              <X />停止跟踪
+            </button></div>}</Pop>
           </div>
         ))}
       {!!selected.length && (
@@ -654,14 +668,14 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
           </div>
         )}
         <div className={grid ? "gallery10" : "fileList10"} data-selecting={!!selected.length}>
-          {shown.map(group => {
+          {shown.map((group,rowIndex) => {
             const current=group.find(v=>v.id===source)||group.find(v=>matchesUsage(v,q,linked.get(v.t.id)))||group[0]
             const { t, f, id }=current
-            const refs=Array.from(linked.get(t.id)||[])
+            const refs=Array.from(new Map(group.flatMap(u=>Array.from(linked.get(u.t.id)||[]).map(v=>[v.id,v] as const))).values())
             const problem=f&&isTableFile(f)?tableIssue(t,f):""
             const existing=group.some(v=>v.t.kind==="analysis"||v.t.kind==="run")
             const name=f?.name||t.title
-            const kindLabel=t.missing10&&f?.path?"失联":f?.path?f.grant?"原件":"待关联":f?"副本":labels[t.kind]
+            const kindLabel=t.missing10&&f?.path?"失联":f?.path?f.grant?"":"待关联":f?"副本":labels[t.kind]
             const analyzable=f&&isTableFile(f)&&!problem
             const opensAnalysis=t.kind==="analysis"&&!!f&&t.lab?.source?.hash===f.hash
             const privateTable=restricted(t,a.items)||localStorage.getItem("research.localOnly")==="1"
@@ -683,11 +697,12 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
                 >
                   {ids.includes(id)?<SquareCheck/>:<><File/><Square/></>}
                 </button>
-                <button className="fileName10" title={name} onClick={() => f?.grant?show(id):a.open(t)}
+                <button className="fileName10" title={name} onClick={() => f?.grant?show(v=>v===id?"":id):a.open(t)}
                  onDoubleClick={()=>{if(f?.grant)void view(f,"open").catch(a.error)}}
                  onContextMenu={e=>{if(f?.grant){e.preventDefault();void view(f,"reveal").catch(a.error)}}}>
                   {grid && f && isImage(f.name) && <Picture t={t} f={f} />}
-                  <strong>{name}</strong>
+                  <strong>{numberRows&&<span className="number88">{rowIndex+1}</span>}{name}</strong>
+                  {!grid&&f&&<span className="localMeta88">{modified(current)>0&&<time>{new Date(modified(current)).toLocaleDateString()}</time>}<span>{sizeText(f.size)}</span></span>}
                   <small>{[kindLabel,problem||(analyzable&&!existing?"未分析":"")].filter(Boolean).join(" · ")}</small>
                 </button>
                 </div>
@@ -699,12 +714,13 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
                   </button>
                 </>}
                 <button
-                  title="来源与关联"
+                  title={group.length>1?"来源与关联 · "+group.length+" 个用途":"来源与关联"}
+                  aria-label={"来源与关联 "+name+(group.length>1?" · "+group.length+" 个用途":"")}
                   aria-expanded={source===id}
                   onClick={() => show(source === id ? "" : id)}
                 >
                   {(group.length>1||refs.length>0)&&<Link2 />}
-                  {group.length>1?group.length+" 个用途":refs.length?refs.length+" 个关联":"详情"}
+                  {refs.find(r=>r.number10)?.number10||refs.find(r=>r.kind!=="project")?.title||(group.length>1?group.length+" 个用途":refs[0]?.title||"详情")}
                 </button>
                 {f?.grant ? (
                   <>
@@ -732,6 +748,7 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
                 </div>
                 {source === id && (
                   <div className="provenance10">
+                    {f?.grant&&!t.missing10&&<LocalText f={f}/>}
                     {group.length>1&&<div>
                       <strong>相同内容 · {group.length} 个用途</strong>
                       {group.map(v=><div className="row10 fileUse100" key={v.id}>
@@ -808,11 +825,8 @@ export function Files10({ a, target }: { a: Actions; target?: Item }) {
             );
           })}
         </div>
-        {!shown.length && (
-          <button className="empty10" onClick={() => void link("files")}>
-            <Link2 />
-            关联本地资料
-          </button>
+        {!shown.length && entries.length>0&& (
+          <button className="empty10" onClick={() => {track("");from("");to("");choose("全部");type("")}}>清除筛选</button>
         )}
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import {previewText} from "../localPreview";
 import { Pop } from "../ui";
 import {
   Search,
@@ -96,7 +97,7 @@ export function ProjectFiles({
     [search, query] = useState(""),
     [active, focus] = useState("");
   const [selection, select] = useState<string[]>([]),
-    [sample, preview] = useState("");
+    [sample, preview] = useState(""), [previewError, setPreviewError]=useState("");
   const [busy, progress] = useState(""),
     [error, warn] = useState(""),
     [msg, say] = useState("");
@@ -150,6 +151,7 @@ export function ProjectFiles({
     index(undefined);
     classify({});
     select([]);
+    showPeek(false);
     focus("");
     plan([]);
     approve(false);
@@ -249,18 +251,19 @@ export function ProjectFiles({
   useEffect(() => {
     let live = true;
     preview("");
-    if (file && textFile(file))
-      void view(file)
+    setPreviewError("");
+    if (peek && file && textFile(file))
+      void previewText(file)
         .then((v) => {
           if (live) preview(v);
         })
         .catch((e) => {
-          if (live) warn(String(e));
+          if (live) setPreviewError(String(e));
         });
     return () => {
       live = false;
     };
-  }, [file]);
+  }, [file,peek]);
   async function readDocs(fs: Source[], all = false) {
     const map = new Map<string, string>();
     let budget = all ? 8000000 : 2500000;
@@ -295,7 +298,8 @@ export function ProjectFiles({
       ...makeItem("project", title.trim()),
       restricted: local,
     };
-    const docs = await readDocs(o.files);
+    const known = new Set(oldRows(p.id).map(t=>JSON.stringify([t.sourceLocal?.relative,t.sourceLocal?.hash])))
+    const docs = await readDocs(o.files.filter(f=>!known.has(JSON.stringify([f.relative,f.hash]))));
     const rows = rowsFor(p, o, mapping, latest.current.items, docs, moves);
     const first = o.files[0];
     const revised = {
@@ -867,7 +871,7 @@ export function ProjectFiles({
                   <details open className="filePreview">
                     <summary>{file.name}</summary>
                     <pre>
-                      {sample.slice(0, 20000) ||
+                      {previewError || sample.slice(0, 20000) ||
                         (textFile(file)
                           ? "暂无文本"
                           : "此格式或大小仅登记索引")}

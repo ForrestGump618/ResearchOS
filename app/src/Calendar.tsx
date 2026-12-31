@@ -1,3 +1,5 @@
+import {TaskViews} from "./Planning88"
+import {unschedule,movable,estimate} from "./schedule88"
 import {Segments} from "./Segments"
 import { createPortal } from "react-dom";
 import { clock } from "./commands";
@@ -26,6 +28,7 @@ import {
   statuses,
   labels,
   parseDay,
+  plannable,
   dateKey,
   shift,
   weekStart,
@@ -37,10 +40,11 @@ import { milestones, planningHint, followUp } from "./planning";
 import { canMove, movePlan, stepPlan } from "./reschedule";
 import type { Actions } from "./types";
 
-import { PanelTop, Columns3, LayoutGrid } from "lucide-react";
+import { PanelTop, Columns3, LayoutGrid, ChevronDown } from "lucide-react";
 const modes = ["日", "周", "月", "年", "状态"];
 const dow = "一二三四五六日";
 type Node = { x: Item; d: string; t: string; name: string; derived: boolean };
+const spanIcons = [PanelTop, Columns3, CalendarDays, LayoutGrid];
 const minute = (t: string) => +t.slice(0, 2) * 60 + (+t.slice(3) || 0);
 function nodes(items: Item[]) {
   const entries: Node[] = [];
@@ -109,21 +113,37 @@ export function Calendar({
   filter: (p: string) => void;
 }) {
   const { items, projects, open, create, save } = a;
+  const SpanIcon = spanIcons[mode] || CalendarDays;
+  const container = useRef<HTMLElement>(null);
+  const sidebarKey="calendar.pending88."+a.ws
+  const pending=items.filter(x=>!x.date&&movable(x)&&(!project||x.projectId===project))
   const [now, setNow] = useState(new Date()),
-    [show, setShow] = useState(!matchMedia("(max-width:1100px)").matches),
+    [show, displaySide] = useState(()=>localStorage.getItem(sidebarKey)!=="off"&&!matchMedia("(max-width:1100px)").matches),
     [type, kind] = useState(""),
     [status, phase] = useState(""),
     [allDay, full] = useState(false);
+  const [compact, setCompact] = useState(false);
   useEffect(() => {
-    const it = setInterval(() => setNow(new Date()), 30000);
-    const media = matchMedia("(max-width:1100px)");
-    const resize = () => setShow(!media.matches);
-    media.addEventListener("change", resize);
-    return () => {
-      clearInterval(it);
-      media.removeEventListener("change", resize);
+    const el = container.current;
+    if (!el) return;
+    let wasCompact: boolean | undefined;
+    const resize = () => {
+      const small = el.clientWidth < 910;
+      if (small === wasCompact) return;
+      wasCompact = small;
+      setCompact(small);
+      displaySide(!small && localStorage.getItem(sidebarKey) !== "off");
     };
-  }, []);
+    const observer = new ResizeObserver(resize);
+    resize();
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [sidebarKey]);
+  const setShow=(v:boolean)=>{displaySide(v);if(!compact)localStorage.setItem(sidebarKey,v?"on":"off")}
+  useEffect(() => {
+    const it=setInterval(()=>setNow(new Date()),30000)
+    return ()=>clearInterval(it)
+  },[])
   const d = parseDay(day),
     today = dateKey(now),
     start = weekStart(d),
@@ -135,13 +155,19 @@ export function Calendar({
   );
   const filtered = items.filter(
     (x) =>
-      !x.inactive&&x.kind !== "project" && !x.exp10 &&
+      plannable(x) && !x.deleted && !x.exp10 &&
       (!project || x.projectId === project) &&
       (!type || x.kind === type) &&
       (!status || (x.status==="done"?"done":"todo")===status),
   );
-  const all = nodes(filtered),
-    on = (key: string) => all.filter((n) => n.d === key);
+  const all = nodes(filtered);
+  const dayIndex=new Map<string, Node[]>();
+  for (const node of all) {
+    const list=dayIndex.get(node.d)||[];
+    list.push(node);
+    dayIndex.set(node.d,list);
+  }
+  const on = (key:string) => dayIndex.get(key)||[];
   const scheduled = on(day),
     stats = occupied(scheduled.filter((n) => !n.derived).map((n) => n.x));
   const follows = filtered
@@ -157,7 +183,7 @@ export function Calendar({
     projects.find((p) => p.id === x.projectId)?.color || "#778491";
   const add = (key = day, time = "") => {
     pick(key);
-    a.create("task",{ date:key, time:time||undefined, projectId:project||undefined });
+    a.create("task",{ date:key, time:time||undefined, fixed:!!time, projectId:project||undefined });
   };
   function move(dir: number) {
     pick(
@@ -224,7 +250,13 @@ export function Calendar({
         dragging.current = undefined;
         setMoving(false);
         try {
-          applyMove(movePlan(x, dayKey, time, items));
+          const next=movePlan(x, dayKey, time, items)
+          if(time&&!next.endTime&&estimate(x)>0){
+            const end=minute(time)+estimate(x)
+            if(end>=1440)throw Error("请改选能容纳完整任务的时段")
+            next.endTime=clock(end)
+          }
+          applyMove(next);
         } catch (e) {
           a.error(e);
         }
@@ -341,7 +373,7 @@ export function Calendar({
     </button>
   );
   return (
-    <section className="calendar column stretch">
+    <section ref={container} className="calendar column stretch" data-compact={compact}>
       <div className="row toolbar calendarTools">
             {
               <>
@@ -362,13 +394,14 @@ export function Calendar({
             <div className="spacer" />
             <Pop
               title="筛选"
+              cls="btn scope89"
               button={
                 <>
                   <ListFilter />
-                  <span className="projFilter">
+                  {project&&<span className="projFilter" title={projects.find(p=>p.id===project)?.title}>
                     {projects.find((p) => p.id === project)?.title ||
                       "全部项目"}
-                  </span>
+                  </span>}
                   {(type || status) && <span className="dot" />}
                 </>
               }
@@ -446,50 +479,15 @@ export function Calendar({
                 </div>
               )}
             </Pop>
-            <Segments label="日程视图">
-              {modes.slice(0, 4).map((v, i) => (
-                <button
-                  key={v}
-                  aria-label={v}
-                  title={v + "视图"}
-                  className={mode === i ? "active" : ""}
-                  onClick={() => setMode(i)}
-                >
-                  {(() => {
-                    const Icon = [PanelTop, Columns3, CalendarDays, LayoutGrid][
-                      i
-                    ];
-                    return <Icon size={16} />;
-                  })()}
-                </button>
-              ))}
-            </Segments>
-            <Pop
-              title="更多视图"
-              button={<span>{mode === 4 ? "状态" : "···"}</span>}
-            >
-              {(end) => (
-                <div className="column">
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      setMode(4);
-                      end();
-                    }}
-                  >
-                    状态看板
-                  </button>
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      full(!allDay);
-                      end();
-                    }}
-                  >
-                    {allDay ? "收起空闲时段" : "显示全天 24 小时"}
-                  </button>
-                </div>
-              )}
+            <TaskViews a={a} current="日历"/>
+            <Pop title="切换时间跨度" cls="view89 span89" button={<>
+              <SpanIcon size={16}/><span>{modes[mode]}</span>
+              <ChevronDown aria-hidden="true" className="arrow89" size={13} />
+            </>}>
+              {end => <div className="menu10 switchMenu89 spanMenu89">{spanIcons.map((Icon,i) =>
+                <button key={modes[i]} aria-pressed={i===mode} onClick={()=>{setMode(i);end()}}>
+                  <Icon size={16}/><span>{modes[i]}</span>{i===mode&&<Check size={14}/>}
+                </button>)}</div>}
             </Pop>
             <IconBtn
               title={show ? "收起日程" : "展开日程"}
@@ -499,8 +497,7 @@ export function Calendar({
               <PanelRight />
             </IconBtn>
           </div>
-      {mode<3&&filtered.some(t=>t.kind==="task"&&!t.date&&t.status!=="done"&&!t.fixed)&&<div className="unplanned10"><span>待安排</span>{filtered.filter(t=>t.kind==="task"&&!t.date&&t.status!=="done"&&!t.fixed).map(t=><button key={t.id} title={t.title} onClick={()=>open(t)} {...drag({...t,date:day})}>{t.title}</button>)}</div>}
-      <div className="calendarLayout grow">
+      <div className="calendarLayout grow" data-dragging={moving}>
         <div className="glass calendarPane column">
           {mode===5?<div className="scroll grow agenda7">
           <div className="bar7"><h2 className="grow">本周安排</h2><button className="btn" onClick={()=>a.create("task",{date:day})}>新建任务</button><button className="btn primary" onClick={()=>a.create("event",{date:day})}>安排日程</button></div>
@@ -648,6 +645,7 @@ export function Calendar({
                           return (
                             <button
                               {...drag(x, derived)}
+                              aria-label={name+" "+t}
                               key={i}
                               title={
                                 name +
@@ -685,6 +683,7 @@ export function Calendar({
                                 open(x);
                               }}
                             >
+                              <span className="tiny89" aria-hidden="true">{(derived?t:x.time)?.slice(0,5).replace(":","\n")||Array.from(name.trim())[0]}</span>
                               <b>
                                 {x.status === "done" ? "✓ " : ""}
                                 {name}
@@ -801,7 +800,7 @@ export function Calendar({
                     (key === day ? "sel " : "") +
                     (parseDay(key).getMonth() !== d.getMonth() ? "dull" : "")
                   }
-                  onClick={() => pick(key)}
+                  onClick={e=>{if(e.target===e.currentTarget)add(key);else pick(key)}}
                 >
                   <button
                     className={key === today ? "today" : ""}
@@ -810,10 +809,13 @@ export function Calendar({
                     {parseDay(key).getDate()}
                   </button>
                   {on(key)
-                    .slice(0, 2)
+                    .slice(0, on(key).length>2?1:2)
                     .map((n, i) => renderNode(n, i, true))}
                   {on(key).length > 2 && (
-                    <small>另有 {on(key).length - 2} 项</small>
+                    <button className="moreDay89" aria-label={key+" 全部 "+on(key).length+" 项"}
+                      onClick={e=>{e.stopPropagation();pick(key);setShow(true)}}>
+                      +{on(key).length - 1} 项
+                    </button>
                   )}
                 </div>
               ))}
@@ -821,41 +823,28 @@ export function Calendar({
           ) : mode === 3 ? (
             <div className="yearGrid">
               {Array.from({ length: 12 }, (_, i) => {
-                const key = dateKey(new Date(d.getFullYear(), i, 1)),
-                  group = all.filter(
-                    (n) => n.d.slice(0, 7) === key.slice(0, 7),
-                  );
-                return (
-                  <section key={i}>
-                    <button
-                      onClick={() => {
-                        pick(key);
-                        setMode(2);
-                      }}
-                    >
-                      {i + 1} 月 <ChevronRight size={14} />
-                    </button>
-                    {group.slice(0, 5).map((n, j) => (
-                      <button
-                        className="yearLine"
-                        key={j}
-                        onClick={() => {
-                          pick(n.d);
-                          open(n.x);
-                        }}
-                      >
-                        <span
-                          className="dot"
-                          style={{ background: color(n.x) }}
-                        />
-                        {n.d.slice(-2)}　{n.name}
-                      </button>
-                    ))}
-                    {group.length > 5 && (
-                      <small>另有 {group.length - 5} 项</small>
-                    )}
-                  </section>
-                );
+                const begin=new Date(d.getFullYear(),i,1);
+                const key=dateKey(begin);
+                const dates=Array.from({length:new Date(d.getFullYear(),i+1,0).getDate()},(_,j)=>dateKey(shift(begin,j)));
+                const total=dates.reduce((n,k)=>n+on(k).length,0);
+                return <section key={key}>
+                  <button className="monthLink89" aria-label={i+1+" 月"} onClick={()=>{pick(key);setMode(2)}}>
+                    {i+1} 月 <ChevronRight size={14}/>{!!total&&<small>{total} 项</small>}
+                  </button>
+                  <div className="dates89">
+                    {[...dow].map(w=><span key={w}>{w}</span>)}
+                    {dates.map((k,j)=>{
+                      const list=on(k);
+                      return <button key={k} className="miniDay89" aria-label={k+(list.length?" · "+list.length+" 项":"")}
+                        aria-current={k===today?"date":undefined} data-busy={!!list.length} data-selected={k===day}
+                        title={[k,...list.slice(0,4).map(n=>(n.t+" "+n.name).trim())].join("\n")}
+                        style={!j?{gridColumn:((begin.getDay()+6)%7)+1}:undefined}
+                        onClick={()=>{pick(k);setMode(0);}}>
+                        {j+1}
+                      </button>;
+                    })}
+                  </div>
+                </section>
               })}
             </div>
           ) : (
@@ -912,7 +901,7 @@ export function Calendar({
             </div>
           )}
         </div>
-        {show && mode!==5 && (
+        {(show||moving&&dragging.current?.kind==="task"&&!!items.find(t=>t.id===dragging.current?.id)?.date) && mode!==5 && (
           <>
             <button
               className="drawerMask"
@@ -920,11 +909,21 @@ export function Calendar({
               onClick={() => setShow(false)}
             />
             <aside className="sideDay column">
+              {(pending.length>0||moving)&&<section className={"pending88"+(moving?" dropping88":"")}
+                onDragOver={e=>{if(dragging.current?.kind==="task"){e.preventDefault();e.dataTransfer.dropEffect="move"}}}
+                onDrop={e=>{
+                  const row=items.find(t=>t.id===dragging.current?.id)
+                  e.preventDefault();dragging.current=undefined;setMoving(false)
+                  if(!row?.date)return
+                  try{void save([unschedule(row)],"已移回待安排").catch(a.error)}catch(err){a.error(err)}
+                }}>
+                <h3>待安排 <small>{pending.length||""}</small></h3>
+                {pending.map(t=><button key={t.id} title={t.title} onClick={()=>open(t)} {...drag({...t,date:day})}>{t.title}</button>)}
+              </section>}
+
               <section className="glass padded grow scroll">
                 <div className="row">
-                  <h2>
-                    {format(d, "M 月 d 日")}　周{dow[(d.getDay() + 6) % 7]}
-                  </h2>
+                  <h2 className="dayTitle89">{format(d, "M 月 d 日")}<small>周{dow[(d.getDay() + 6) % 7]}</small></h2>
                   <span className="spacer" />
                   <IconBtn
                     title="新建日程"

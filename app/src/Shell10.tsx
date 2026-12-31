@@ -1,9 +1,9 @@
+import {ArrowUp,ArrowDown} from "lucide-react"
 import {mergeSections,parentChoices} from "./workspace11";
 import { Resize8 } from "./Workbench";
 import { useEffect, useState } from "react";
 import {
-  Archive,
-  ArchiveRestore,
+  Search,
   BookOpen,
   CalendarDays,
   ChevronDown,
@@ -69,100 +69,26 @@ const jump = (a: Actions, to: string, tab = "", pid = a.scope10) =>
   a.route10?.(to, tab, pid);
 export const sections10 = (a: Actions): Section[] =>
   a.projects.find((t) => t.id === a.scope10)?.sections10 || baseSections;
-export function Top10({ a, page, entry, pid }: Nav) {
-  const at =
-    page === "overview" || a.projects.some((x) => x.id === page)
-      ? "overview"
-      : ["tasks", "calendar", "today"].includes(page) &&
-          !["模板", "方法"].includes(entry)
-        ? "tasks"
-        : "records";
-  return (
-    <nav className="top10">
-      {(
-        [
-          ["overview", "总览", Home],
-          ["tasks", "日程与任务", CalendarDays],
-          ["records", "项目记录", Files],
-        ] as const
-      ).map(([id, title, Icon]) => (
-        <button
-          key={id}
-          aria-label={title}
-          title={title}
-          aria-current={at === id ? "page" : undefined}
-          onClick={() => jump(a, id, "", pid)}
-        >
-          <Icon />
-          <span>{title}</span>
-        </button>
-      ))}
-    </nav>
-  );
+const locations:Record<string,string>={overview:"总览",tasks:"日程与任务",calendar:"日历",today:"今日",reports:"报告",inbox:"收集箱",favorites:"收藏",recent:"最近使用",templates:"模板",methods:"方法库",assets:"数据",experiments:"实验",meetings:"会议与汇报",projects:"项目",writing:"写作",papers:"文献",explore:"发现",knowledge:"知识整理",records:"项目记录",files:"数据"}
+export function Top10({a,page,entry,pid,doc}:{doc?:Item}&Nav){
+  const here=a.projects.find(p=>p.id===pid), sub=a.items.find(t=>t.id===entry)
+  const name=locations[page]||sections10(a).find(t=>t.key===entry)?.title||"总览"
+  const active=doc||sub
+  return <nav className="path88" aria-label="页面路径">
+    <button title={here?.title} onClick={()=>jump(a,"overview","",pid)}>{here?.title||(pid===personal10?"个人空间":"全部项目")}</button>
+    <ChevronRight/><button onClick={()=>jump(a,page,page==="folder"?entry:"",pid)}>{name}</button>
+    {active&&<><ChevronRight/><strong>{active.title}</strong></>}
+  </nav>
 }
-export function Create10({ a }: { a: Actions }) {
-  return (
-    <Pop
-      title="新建"
-      cls="btn primary addBtn"
-      button={
-        <>
-          <Plus />
-          <span>新建</span>
-        </>
-      }
-    >
-      {(close) => (
-        <div className="menu10 create10">
-          {(
-            [
-              ["task", "任务", ListTodo],
-              ["event", "日程", CalendarDays],
-              ["idea", "随手记", Lightbulb],
-              ["experiment", "实验", FlaskConical],
-              ["note", "笔记", NotebookPen],
-              ["reference", "文献", BookOpen],
-              ["dataset", "数据集", Database],
-              ["sourcefile", "文件", Files],
-              ["meeting", "会议与汇报", Presentation],
-              ["paper", "文稿", FilePenLine],
-              ["project", "项目", FolderPlus],
-              ["method", "方法文档", Library],
-            ] as const
-          ).map(([k, l, I]) => (
-            <button
-              key={k}
-              onClick={() => {
-                close();
-                a.create(
-                  k,
-                  k === "event"
-                    ? { date: dateKey(), time: "09:00" }
-                    : k === "task"
-                        ? { date: dateKey() }
-                        : {},
-                );
-              }}
-            >
-              <I />
-              {l}
-            </button>
-          ))}
-          <button onClick={()=>{close();jump(a,"templates","",a.scope10)}}><ClipboardList/>模板</button>
-          <button onClick={()=>{close();jump(a,"methods","",a.scope10)}}><Library/>方法库</button>
-        </div>
-      )}
-    </Pop>
-  );
-}
+const quickRoutes=[["overview","总览",Home],["tasks","日程与任务",CalendarDays],["inbox","收集箱",Inbox],["recent","最近使用",History],["favorites","收藏",Star]] as const
+const creation:Record<string,string>={experiments:"experiment",meetings:"meeting",files:"dataset",papers:"reference",writing:"paper"}
 function Projects10({ a, page, pid, entry }: Nav) {
   const [q, type] = useState(""),
-    [archived, toggle] = useState(false),
     [sort, order] = useState("最近更新");
   const projects = a.projects
     .filter(
       (t) =>
-        !!t.archived === archived &&
+        !t.archived &&
         t.title.toLowerCase().includes(q.toLowerCase()),
     )
     .sort(
@@ -219,7 +145,7 @@ function Projects10({ a, page, pid, entry }: Nav) {
           ).map(([id, l, I]) => (
             <button
               key={id}
-              className={!archived && (pid || "") === id ? "sel10" : ""}
+              className={(pid || "") === id ? "sel10" : ""}
               onClick={() => {
                 select(id);
                 close();
@@ -229,13 +155,7 @@ function Projects10({ a, page, pid, entry }: Nav) {
               {l}
             </button>
           ))}
-          <button onClick={()=>{close();jump(a,"templates","",a.scope10)}}><ClipboardList/>模板</button>
-          <button onClick={()=>{close();jump(a,"methods","",a.scope10)}}><Library/>方法库</button>
           <div className="row10">
-            <button onClick={() => toggle(!archived)}>
-              <Archive />
-              {archived ? "查看活跃项目" : "已归档"}
-            </button>
             <button
               onClick={() => order(sort === "按名称" ? "最近更新" : "按名称")}
             >
@@ -253,15 +173,15 @@ function Projects10({ a, page, pid, entry }: Nav) {
                   title={t.title}
                   aria-current={t.id === pid ? "true" : undefined}
                   onClick={() => {
-                    if (!archived) {
-                      select(t.id);
-                      close();
-                    } else a.edit(t);
+                    select(t.id);
+                    close();
                   }}
                 >
                   <span className="projectIcon11" style={{color:t.color||"var(--brand7)"}}>{t.icon11||<Cat/>}</span>
                   <span className="projectName15">{t.title}</span>
                 </button>
+                <button className="projectAdd88" title="快速添加到项目" aria-label={"快速添加到"+t.title}
+                  onClick={()=>{close();jump(a,"inbox","quick",t.id)}}><Plus/></button>
                 <button
                   title={t.pinned ? "取消置顶" : "置顶"}
                   onClick={() =>
@@ -271,19 +191,6 @@ function Projects10({ a, page, pid, entry }: Nav) {
                   }
                 >
                   <Pin fill={t.pinned ? "currentColor" : "none"} />
-                </button>
-                <button
-                  title={archived ? "恢复项目" : "归档项目"}
-                  onClick={() =>
-                    void a
-                      .save([{ ...t, archived: !t.archived }])
-                      .then(() => {
-                        if (pid === t.id) select("");
-                      })
-                      .catch(a.error)
-                  }
-                >
-                  {archived ? <ArchiveRestore /> : <Archive />}
                 </button>
               </div>
             ))}
@@ -471,14 +378,32 @@ function Manage10({
 }
 export function Side10(
   props: Nav & {
+    search:()=>void;
     settings: () => void;
     avatar: () => void;
     collapsed: boolean;
     toggle: () => void;
   },
 ) {
+  const [closing, setClosing] = useState(false);
   const { a, pid, page, entry, settings, avatar, collapsed, toggle } = props,
     p = a.projects.find((t) => t.id === pid);
+  const prefKey="ros.shortcuts88."+a.ws
+  const defaults={order:quickRoutes.map(t=>String(t[0])),hide:[] as string[],task:"清单"}
+  const [pref,custom]=useState<typeof defaults>(()=>{
+   try{
+    const current=JSON.parse(localStorage.getItem(prefKey)||"null")
+    if(Array.isArray(current?.order)&&Array.isArray(current.hide)&&current.order.length===quickRoutes.length)return current
+   }catch{}
+   return defaults
+  })
+  const arrange=(value:typeof pref)=>{custom(value);localStorage.setItem(prefKey,JSON.stringify(value))}
+  const routes=pref.order.flatMap(k=>quickRoutes.filter(t=>t[0]===k))
+  function moveShortcut(index:number,step:number){
+   const order=[...pref.order]
+   order.splice(index+step,0,order.splice(index,1)[0])
+   arrange({...pref,order})
+  }
   const list = sections10(a),
     [drag, setDrag] = useState(""),
     [folded, fold] = useState<string[]>([]);
@@ -494,14 +419,14 @@ export function Side10(
           custom = !baseSections.some((t) => t.key === c.key);
         const active = custom
           ? page === "folder" && entry === c.key
-          : page === c.key ||
+          : page === c.key || (c.key==="experiments"&&["templates","methods"].includes(page)) ||
             (c.key === "papers" && page === "explore") ||
             (c.key === "files" && page === "assets");
         return (
           <div key={c.key}>
             <div
               className={"sideRow10 " + (active ? "sel10" : "")}
-              style={{ paddingLeft: collapsed ? 0 : Math.min(depth, 4) * 12 }}
+              style={{ paddingLeft: Math.min(depth, 4) * 12 }}
               draggable={!!p}
               onDragStart={(e) => {
                 setDrag(c.key);
@@ -533,6 +458,15 @@ export function Side10(
                 <Icon style={{ color: c.color }} />
                 <span>{c.title}</span>
               </button>
+              <button
+                className="addHere88"
+                aria-label={"在"+c.title+"中添加"}
+                title={"新建"+c.title}
+                onClick={() => a.create(creation[c.key] || "note", {
+                  projectId: pid && pid !== personal10 ? pid : undefined,
+                  ...(custom ? { section10: c.key } : {}),
+                }, custom ? "folder" : c.key)}
+              ><Plus/></button>
               {kids && (
                 <button
                   className="fold10"
@@ -558,32 +492,37 @@ export function Side10(
       });
   }
   return (
-    <aside className="side10">
+    <aside className="side10" data-closing={collapsed && closing || undefined}
+      onPointerLeave={() => setClosing(false)}>
       <Resize8 name="nav" min={190} max={300} initial={224} />
       <div className="sideTop10">
         <Projects10 {...props} />
-        <button title={collapsed ? "展开目录" : "收起目录"} onClick={toggle}>
+        <div id="outlineSwitch88"/>
+        <button
+          title={collapsed ? "固定目录" : "收起目录"}
+          aria-label={collapsed ? "固定目录" : "收起目录"}
+          aria-expanded={!collapsed}
+          onClick={(e) => {
+            const keyboard = e.detail === 0;
+            setClosing(!collapsed && !keyboard);
+            if (!collapsed) e.currentTarget.blur();
+            toggle();
+            if (!collapsed && keyboard)
+              requestAnimationFrame(() =>
+                document.querySelector<HTMLButtonElement>('.topbar button[aria-label="展开目录"]')?.focus(),
+              );
+          }}
+        >
           <PanelLeft />
         </button>
       </div>
+      <div id="outlineHost88"/>
       <div className="sideScroll10">
-        <div className={"sideRow10 " + (page === "inbox" ? "sel10" : "")}>
-          <button
-            aria-label="收集箱"
-            title="收集箱"
-            onClick={() => jump(a, "inbox")}
-          >
-            <Inbox />
-            <span>收集箱</span>
-          </button>
-          <button
-            className="fold10"
-            title="随手记"
-            onClick={() => jump(a, "inbox", "quick")}
-          >
-            <SquarePen />
-          </button>
-        </div>
+        <button className="search88" aria-label="全局搜索" title="全局搜索" onClick={props.search}><Search/><span>搜索</span><kbd>{navigator.platform.includes("Mac")?"⌘":"Ctrl"} K</kbd></button>
+        <nav className="shortcuts88" aria-label="工作区快捷入口">
+         {routes.filter(([id])=>!pref.hide.includes(id)).map(([id,label,I])=><button key={id} aria-label={label} title={label} aria-current={id===page||(id==="tasks"&&["today","calendar"].includes(page))?"page":undefined} onClick={()=>jump(a,id,id==="tasks"?pref.task:"")}><I/></button>)}
+        </nav>
+        <button className="collect88" title="快速添加" onClick={()=>{jump(a,"inbox","quick");requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>(".capture88 textarea")?.focus())}}><Plus/><span>快速添加</span></button>
         <div className="sideLabel10">
           <span>项目记录</span>
           {p && <>
@@ -601,30 +540,22 @@ export function Side10(
           </>}
         </div>
         {branch()}
-        <div className="sep10" />
-        {(
-          [
-            ["favorites", "收藏", Star],
-            ["recent", "最近使用", History],
-          ] as const
-        ).map(([id, title, I]) => (
-          <button
-            className={page === id ? "sel10" : ""}
-            key={id}
-            aria-label={title}
-            title={title}
-            onClick={() => jump(a, id)}
-          >
-            <I />
-            <span>{title}</span>
-          </button>
-        ))}
       </div>
       <div className="bottom10">
         <button onClick={avatar} title="个人头像">
           {a.avatar ? <img src={a.avatar} /> : <UserRound />}
           <span>个人资料</span>
         </button>
+        <Pop cls="icon10" title="工作区快捷设置" button={<MoreHorizontal/>}>{()=> <div className="menu10 shortPrefs88">
+          <strong>常用入口</strong>
+          {routes.map(([id,label,I],i)=><div className="row10" key={id}>
+             <button aria-pressed={!pref.hide.includes(id)} onClick={()=>arrange({...pref,hide:pref.hide.includes(id)?pref.hide.filter(k=>k!==id):[...pref.hide,id]})}><I/>{label}{!pref.hide.includes(id)&&<Check/>}</button>
+             <button aria-label={"上移 "+label} disabled={!i} onClick={()=>moveShortcut(i,-1)}><ArrowUp/></button>
+             <button aria-label={"下移 "+label} disabled={i===routes.length-1} onClick={()=>moveShortcut(i,1)}><ArrowDown/></button>
+          </div>)}
+          <label className="row10">任务默认视图<Select aria-label="任务默认视图" value={pref.task} onChange={e=>arrange({...pref,task:e.target.value})}>{["清单","计划","看板","日历","时间线"].map(t=><option key={t}>{t}</option>)}</Select></label>
+          <button onClick={()=>arrange(defaults)}>恢复默认</button>
+        </div>}</Pop>
         <button title="设置" onClick={settings}>
           <Settings2 />
         </button>
@@ -710,24 +641,22 @@ export function Sections10({
       ["knowledge", "", "知识整理"],
     ],
     assets: [
-      ["files", "", "全部数据"],
+      ["files", "", "文件"],
       ["assets", "数据与分析"],
       ["assets", "分析结果"],
-      ["assets", "全部资产"],
+      ["assets", "全部资产","项目资源"],
     ],
-    writing: ["全部文稿", "论文", "报告", "投稿与修订"].map((t) => [
-      "writing",
-      t,
-    ]),
+    experiments:[["experiments","","实验记录"],["methods","","方法库"],["templates","","模板"]],
   };
   const options =
     opts[
-      page === "explore" || page === "knowledge"
+      ["methods","templates"].includes(page)?"experiments":page === "explore" || page === "knowledge"
         ? "papers"
         : page === "files"
           ? "assets"
           : page
     ];
+  if(["experiments","meetings"].includes(page)&&entry)return null;
   return options ? (
     <div className="tabs10">
       {options.map(([id, t, l], i) => (

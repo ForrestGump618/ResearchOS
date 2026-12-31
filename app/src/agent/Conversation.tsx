@@ -9,6 +9,13 @@ import {isReadRequest,relevantMemory} from "./intent9"
 import {Sessions9} from "./Sessions9"
 type Thread8 = { id: string; name?:string; pinned?:boolean; at?:number; turns: Exchange[] };
 const sessions8 = new Map<string, Thread8[]>();
+// Closed panels may still have a cached list. Reopen them from the shared history
+// when a different WebView has updated that project.
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("storage", e=>{
+    if (e.key?.endsWith(".list8")) sessions8.delete(e.key.slice(0,-6));
+  });
+}
 import { Inbox } from "./inbox";
 import { catalog, sourceTools, type Directory } from "./directory";
 import {
@@ -474,9 +481,41 @@ export function useConversation(
       void run();
     }
   }, [again8]);
+  const pendingHistory = useRef(false);
+  useEffect(()=>{
+    const receive = (e:StorageEvent)=>{
+      if(e.key!==k+".list8" || !read(groupKey(ws,"history"),true))return;
+      pendingHistory.current=true;
+      sync();
+    };
+    function sync(){
+      if (!pendingHistory.current || busy || request || localBusy || !read(groupKey(ws,"history"),true))return;
+      pendingHistory.current=false;
+      const list=read<Thread8[]>(k+".list8",[]);
+      if(!Array.isArray(list))return;
+      sessions8.set(k,list);
+      setThreads(list);
+      const updated=list.find(t=>t.id===thread);
+      if(updated) show(updated.turns);
+      else if(threads.some(t=>t.id===thread)) {
+        // Preserve any unsent text, but do not recreate a removed session.
+        show([]); selectThread(crypto.randomUUID()); reply("");
+      }
+    }
+    sync();
+    window.addEventListener("storage",receive);
+    return ()=>window.removeEventListener("storage",receive);
+  },[k,thread,threads,busy,request,localBusy,ws]);
   const append = (q: string, text: string, ids?: string[]) => {
+    // A reply can finish after the other window has appended or renamed a session.
+    const currentList = read(groupKey(ws,"history"),true) ?
+      read<Thread8[]>(k+".list8", threads) : threads;
+    const currentSession = currentList.find(t=>t.id===thread);
+    const removed = !currentSession && threads.some(t=>t.id===thread);
+    const destination = removed ? crypto.randomUUID() : thread;
+    if(removed)selectThread(destination);
     const next = [
-      ...turns,
+      ...(currentSession?.turns || (removed ? [] : turns)),
       {
         q,
         at92: Date.now(),
@@ -495,10 +534,10 @@ export function useConversation(
         trace: trace.current,
       },
     ].slice(-20);
-    const others=threads.filter(t=>t.id!==thread)
+    const others=currentList.filter(t=>t.id!==destination)
     const index=others.length>=20?others.map(t=>!!t.pinned).lastIndexOf(false):-1
     if(index>=0)others.splice(index,1)
-    cache([{ ...threads.find(t=>t.id===thread),id:thread,at:Date.now(),turns:next }, ...others].slice(0,20))
+    cache([{ ...currentSession,id:destination,at:Date.now(),turns:next }, ...others].slice(0,20))
     show(next);
   };
   // Preparing a prompt can await an editor flush or a spreadsheet read. Drop a stale
@@ -910,6 +949,7 @@ export function useConversation(
             key={thread + "-" + i}
             text={v.text}
             title={v.q}
+            forecast={v.trace?.some(s=>s.includes("估算项目工期"))}
             a={a}
             project={project}
             target={target}

@@ -75,6 +75,7 @@ function InlineReader({children,cls}:{children:React.ReactNode,cls?:string,label
 }
 export function Room({
   embedded=false,
+  split88=false,
   x,
   file,
   a,
@@ -83,7 +84,7 @@ export function Room({
   handoff,
   change,
   close,
-}: Props & { close: () => void,embedded?:boolean }) {
+}: Props & { close: () => void,embedded?:boolean,split88?:boolean }) {
   const Container=embedded?InlineReader:Modal
   const jumping =
     a.reading?.id === x.id && a.reading.hash === file.hash ? a.reading.page : 0;
@@ -97,9 +98,10 @@ export function Room({
   const [bounds, measure] = useState([720, 700]),
     [ratio, shape] = useState(1.4),
     [side, show] = useState(""),
-    [right, pane] = useState("批注"),
+    [right, pane] = useState(split88?"":"批注"),
     [continuous, flow] = useState(false),
     [full, expand] = useState(false);
+  useEffect(()=>{if(split88)pane("")},[split88])
   const [outline, toc] = useState<Outline[]>([]),
     [raw, extract] = useState(""),
     [error, warn] = useState(""),
@@ -310,10 +312,14 @@ export function Room({
   useEffect(() => {
     let dead = false,
       dispose = () => {};
+    const opening = new AbortController();
     void (async () => {
-      const task = await openDocument(file, readFile);
+      const task = await openDocument(file, readFile, opening.signal);
       dispose = () => void task.destroy().catch(() => {});
       if (dead) {
+        // Closing during the asynchronous read can precede attachment of the normal await.
+        // PDF.js rejects the loading promise independently from destroy() in that case.
+        void task.promise.catch(() => {});
         dispose();
         return;
       }
@@ -329,6 +335,7 @@ export function Room({
     });
     return () => {
       dead = true;
+      opening.abort();
       dispose();
       signal.current?.abort();
     };

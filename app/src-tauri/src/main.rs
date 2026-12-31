@@ -5,6 +5,7 @@ mod assistant;
 mod backup;
 mod directory;
 mod links;
+mod citation_ocr;
 mod meeting;
 mod drafts;
 mod dots;
@@ -416,6 +417,7 @@ fn main() {
             locate_source,
             links::index_links,
             links::view_link,
+            citation_ocr::read_citation_image,
             links::studio::studio_change,
             links::studio::studio_run,
             links::studio::studio_stop,

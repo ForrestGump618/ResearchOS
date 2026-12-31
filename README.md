@@ -1,11 +1,11 @@
 <div align="center">
   <img src="app/icon.svg" alt="Research OS" width="76">
   <h1>Research OS</h1>
-<p><a href="docs/1.0.0.md"><strong>1.0.0 · 在原助手中处理项目文件</strong></a></p>
+<p><a href="docs/1.1.0.md"><strong>1.1.0 · 项目排期、文献补全与 Milo 复盘</strong></a></p>
   <p><strong>从读到一篇文献，到复核一张结果表。</strong></p>
   <p>一款面向个人研究者的桌面科研工作台，支持 Windows 和 macOS。</p>
   <p>
-    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v1.0.0"><strong>下载 1.0.0</strong></a> ·
+    <a href="https://github.com/ForrestGump618/ResearchOS/releases/tag/v1.1.0"><strong>下载 1.1.0</strong></a> ·
     <a href="docs/quick-start.md">跟做示例</a> ·
     <a href="使用与升级.md">使用手册</a> ·
     <a href="app/README.md">开发指南</a> ·
@@ -17,7 +17,15 @@
 
 打开课题，先看上次更新了什么、哪些结果需要复核、今天有什么安排。选中一条结果，可以继续查看对应的分析运行、数据集和来源记录。文献、笔记和任务也可以从同一课题中打开。
 
-## 1.0.0 的使用方式
+## 1.1.0 新功能
+
+- **项目排期**　结合任务依赖、日历占用和每天可投入的时间，查看预计完成日。调整期限前可预览并保留最初约定。
+- **文献与记录**　从截图、DOI 或 PMID 补全题录。并排看原文和笔记，在实验或会议正文中引用带版本的方法。
+- **Milo**　跨会话跟进进度，按周复盘。两周计划可以逐条排入日历，日程保留所属任务。
+
+[使用说明](docs/1.1.0.md) · [88 项验收记录](docs/checks-1.1.0.md)
+
+## 从已有目录接手课题
 
 在「数据」的更多菜单中点「从目录建项目」，或者打开原来的右侧助手，从「＋」关联项目目录。文件用途显示在右侧，点击文字即可更正。选中文件后，直接在原输入框描述想完成的任务。
 
@@ -28,15 +36,15 @@
 
 [1.0.0 操作与验收](docs/1.0.0.md) · [数据分析](docs/DATA-1.0.0.md) · [智能体](docs/AGENT-1.0.0.md) · [Milo 与文件操作](docs/MILO-1.0.0.md)
 
-## 下载 · 1.0.0
+## 下载 · 1.1.0
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/Research-OS-1.0.0-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
-| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/Research-OS-1.0.0-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
-| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/Research-OS-1.0.0-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
+| Windows x64 | [安装程序](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.1.0/Research-OS-1.1.0-Windows-x64-Setup.exe) | 运行安装程序，需要 Edge WebView2 |
+| Windows x64 | [免安装包](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.1.0/Research-OS-1.1.0-Windows-x64-Portable.zip) | 完整解压，打开 `ResearchOS.exe` |
+| macOS | [Universal 应用](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.1.0/Research-OS-1.1.0-macOS-Universal.zip) | 包含 Apple Silicon 和 Intel 两种架构 |
 
-Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/SHA256SUMS.txt)
+Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构和包内容，使用本地签名，尚未公证或在 Mac 真机验证。[查看校验值](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.1.0/SHA256SUMS.txt)
 
 第一次使用，建议先在 **设置 → 工作区** 新建一个空工作区，再用 [四行虚构数据](TNBC_QA.csv) 跑一遍[随访研究示例](docs/quick-start.md)。创建课题、整理资料和安排任务都可以直接在界面中完成。
 
@@ -55,7 +63,7 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 - 计划支持两周、一个月、三个月。从批次安排任务，会保留实验和批次的关联。
 - 开启后台提醒后，关闭窗口保留托盘应用。完全退出后，只有已交给系统的定时提醒继续生效。
 
-[使用 Milo 与功能对照](docs/milo-0.11.3.md) · [下载 1.0.0 测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.0.0/Research-OS-1.0.0-QA.zip)
+[使用 Milo 与功能对照](docs/1.1.0.md) · [下载 1.1.0 测试记录](https://github.com/ForrestGump618/ResearchOS/releases/download/v1.1.0/Research-OS-1.1.0-QA.zip)
 
 ## 交给研究助手
 
@@ -110,6 +118,7 @@ Windows 版已启动验证，未做发行商签名。macOS 版已核对双架构
 
 ## 文档
 
+- [1.1.0 项目排期、文献补全与 Milo 复盘](docs/1.1.0.md)
 - [1.0.0 在原助手中处理项目文件](docs/1.0.0.md) · 目录、执行、交付和复核
 - [0.11.4 助手对话](docs/chat-0.11.4.md) · 直接发送与项目切换
 - [0.11.3 Milo](docs/milo-0.11.3.md) · 项目记忆、阶段计划与持续跟进
